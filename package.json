@@ -4,6 +4,7 @@
   "description": "Read-only verifier and watcher for TapeOut circuits: checks a circuit against a declared spec, exports a reproducible report, and watches for drift. No signing, no transactions.",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },

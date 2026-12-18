@@ -11,7 +11,7 @@ TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches 
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)](#4-requirements--prerequisites)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-1b49c9)](#3-technology-stack)
 [![Languages](https://img.shields.io/badge/UI-%E4%B8%AD%E6%96%87%20%7C%20EN%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-3730a3)](#2-features--architecture)
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-516075)](#license)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 <p align="center"><img src="preview/teaser.gif" alt="TapeMind showcase teaser" width="640"></p>
 
@@ -299,7 +299,7 @@ Open an [issue](https://github.com/meftaa/tapemind-mvp/issues) for bugs, wrong c
 
 ## License
 
-Copyright © 2026 meftaa. All rights reserved. No license is granted to copy, modify or redistribute this code. You may view it on GitHub and run the public demo.
+Released under the [MIT License](LICENSE). Copyright © 2026 MEFTA (meftaa).
 
 ---
 
