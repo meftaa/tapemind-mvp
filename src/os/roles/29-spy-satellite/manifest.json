@@ -1,0 +1,46 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 29,
+  "key": "spy-satellite",
+  "unitId": "tapemind.role.29.spy-satellite",
+  "name": "Spy Satellite",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT; OVERLAPS PUBLIC-RESEARCH/MONITORING",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Track public ecosystem events from fixtures, rate-limited; no surveillance claims.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    28,
+    2
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.network"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Public-data and privacy review."
+  },
+  "tests": "test/roles/29-spy-satellite.test.js"
+}

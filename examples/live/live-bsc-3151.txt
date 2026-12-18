@@ -1,0 +1,65 @@
+TapeMind Verifier 0.1.0 - verification report (tapemind-report/1)
+------------------------------------------------------------------------
+RESULT: VERIFIED AGAINST SPEC
+  All 256 input combinations match the spec on-chain at block 139689068, and a local TAP-02 simulation of the netlist (sha256 0x37527bf7d0d74e51…) reproduces every output.
+
+Chain
+  network:        BNB Smart Chain (expected chain ID 56, node reported 56)
+  pinned block:   139689068 at 2026-12-16T13:26:30.000Z (hash 0x7543253ad9b00e53be19464bc66d5771c7a882f8a51bd0b77c538fe16f41bcbd)
+  RPC:            https://bsc-dataseed.bnbchain.org
+  addresses from: https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)
+
+Circuit
+  processor:      0xb1024b89886b9a34aa4ff5f31c411d708b20a14c
+  circuit ID:     3151
+  dimensions:     8 in / 4 out / 0 state bits / 55 gates (circuitInfo)
+  processor name: TapeOut (on-chain name(), unverified label)
+  circuit owner:  0x0c03188fe395fffc27dd2c13ba7c91a03faade7d
+  netlist:        385 bytes, sha256 0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6
+  decoded:        55 NAND, 0 LATCH, 0 REF (TAP-02 Draft (2026-10-04))
+
+Implementation state at the pinned block
+  circuit impl:   0x8e1d125def6d3826c278299273a0760d47626068 (matches pinned list)
+  proxy codehash: 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992 (matches)
+  factory impl:   0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4 (DIFFERS)
+  factory sealed: NO - code can still be upgraded
+
+Spec
+  name:           POPCOUNT8
+  sha256:         0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0
+  inputs:         in0, in1, in2, in3, in4, in5, in6, in7
+  outputs:        count0, count1, count2, count3
+
+Method and coverage
+  Exhaustive: all 256 input combinations evaluated on-chain at block 139689068.
+  local TAP-02 cross-check: agree (256/256 agree)
+
+Checks
+  [PASS   ] Chain ID: eth_chainId = 56
+  [PASS   ] Block freshness: pinned block 139689068, 3s old
+  [PASS   ] Processor registered with factory: factory 0x68224f668083c29e9800be2a646d42d18cedf7e2.isCPU(0xb1024b89886b9a34aa4ff5f31c411d708b20a14c) = true
+  [PASS   ] Circuit implementation matches pinned list: beacon.implementation() = 0x8e1d125def6d3826c278299273a0760d47626068; listed 0x8e1d125def6d3826c278299273a0760d47626068
+  [PASS   ] Processor proxy code hash matches pinned list: keccak256(code) = 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992; listed 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992
+  [WARN   ] Factory implementation matches pinned list: ERC-1967 slot = 0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4; listed 0xa68ccf4931d98ad0a4be15ee40542edc0dec6422
+  [WARN   ] Factory sealed (no further upgrades): isSealed() = false: the factory owner can still upgrade circuit code
+  [PASS   ] Netlist decodes and is well-formed (TAP-02 §3): 55 NAND, 0 LATCH, 0 REF
+  [PASS   ] circuitInfo matches decoded netlist: circuitInfo nState=0, gateCount=55; decoded nState=0, gates=55
+  [PASS   ] Spec dimensions match circuit: 8 in / 4 out
+  [PASS   ] On-chain outputs match spec: 256 of 256 checked inputs match
+  [PASS   ] Local TAP-02 simulation of fetched netlist agrees with on-chain eval(): 256/256 agree
+
+Warnings
+  - The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).
+  - The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only.
+
+RPC usage: 44 HTTP requests, 268 calls, 0 retries, rate limited: no
+
+Reproduce (from the project folder)
+  node bin/tapemind.js verify --network bsc --processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c --circuit 3151 --spec examples/specs/popcount8.json
+  Run in the project folder. The spec file must hash to 0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0. A re-run reads the latest block, not block 139689068.
+
+------------------------------------------------------------------------
+Created 2026-12-16T13:26:40.797Z. Report sha256 0x9e8b0f49f2cd77f2e13aed35c4d90ce8553e853f4e5f2a52e9ff7ca056a80425.
+This report was not published on-chain or anywhere else by TapeMind.
+
+This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.

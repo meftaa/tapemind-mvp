@@ -1,0 +1,43 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 42,
+  "key": "fusion",
+  "unitId": "tapemind.role.42.fusion",
+  "name": "Fusion",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Combine specialist outputs with explicit conflict rules; a failed hard invariant is never averaged away.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    52
+  ],
+  "permissions": {
+    "can": [
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Conflict-resolution rules reviewed."
+  },
+  "tests": "test/roles/42-fusion.test.js"
+}

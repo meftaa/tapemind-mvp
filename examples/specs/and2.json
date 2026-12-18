@@ -1,0 +1,11 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "AND2",
+  "description": "Two-input AND gate.",
+  "kind": "combinational",
+  "definition": {
+    "type": "builtin",
+    "id": "AND2"
+  },
+  "assumptions": []
+}

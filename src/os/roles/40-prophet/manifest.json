@@ -1,0 +1,43 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 40,
+  "key": "prophet",
+  "unitId": "tapemind.role.40.prophet",
+  "name": "Prophet",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT / FORECASTING ONLY",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Forecasts with uncertainty ranges; never facts, never authorisation.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control"
+  ],
+  "dependsOn": [
+    39
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/40-prophet.test.js"
+}

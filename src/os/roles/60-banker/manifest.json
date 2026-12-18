@@ -1,0 +1,46 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 60,
+  "key": "banker",
+  "unitId": "tapemind.role.60.banker",
+  "name": "Banker",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT / HIGH-RISK",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "human-controlled",
+  "purpose": "Human-run savings/loan model calculator; lending disabled.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    51
+  ],
+  "permissions": {
+    "can": [
+      "compute.simulate"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.funds"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Dedicated safeguards and qualified review."
+  },
+  "tests": "test/roles/60-banker.test.js"
+}

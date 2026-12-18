@@ -1,0 +1,30 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "PARITY12",
+  "description": "XOR of 12 inputs. Above the default exhaustive limit, used to show UNSUPPORTED and sampled checks.",
+  "kind": "combinational",
+  "inputs": [
+    "i0",
+    "i1",
+    "i2",
+    "i3",
+    "i4",
+    "i5",
+    "i6",
+    "i7",
+    "i8",
+    "i9",
+    "i10",
+    "i11"
+  ],
+  "outputs": [
+    "parity"
+  ],
+  "definition": {
+    "type": "expr",
+    "outputs": {
+      "parity": "i0 ^ i1 ^ i2 ^ i3 ^ i4 ^ i5 ^ i6 ^ i7 ^ i8 ^ i9 ^ i10 ^ i11"
+    }
+  },
+  "assumptions": []
+}

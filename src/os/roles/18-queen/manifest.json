@@ -1,0 +1,44 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 18,
+  "key": "queen",
+  "unitId": "tapemind.role.18.queen",
+  "name": "Queen",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT; MERGE WITH PLANNER",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Long-term strategy proposals checked against hard constraints; human approval required.",
+  "gate": {
+    "home": "Gate 5",
+    "cross": [
+      "Later (unnumbered)"
+    ]
+  },
+  "restrictions": [
+    "human control"
+  ],
+  "dependsOn": [
+    14
+  ],
+  "permissions": {
+    "can": [
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/18-queen.test.js"
+}

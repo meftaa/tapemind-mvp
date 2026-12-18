@@ -1,0 +1,230 @@
+{
+  "format": "tapemind-local-candidate/1",
+  "stage": "LOCAL CANDIDATE — NOT TAPED OUT",
+  "onChain": false,
+  "tapedOut": false,
+  "liveVerification": null,
+  "networkAccess": "none",
+  "notice": "Not evaluated on any chain. Not taped out. Not deployed. Not audited. Not a live verification report.",
+  "compiler": {
+    "name": "tapemind-candidate-compiler",
+    "version": "0.1.0"
+  },
+  "policy": {
+    "id": "amount-le-cap-4bit",
+    "title": "Amount within cap (4-bit, per transaction)",
+    "rule": "allow = 1 exactly when amount <= cap; otherwise allow = 0",
+    "domain": "Amount and cap must each be whole numbers from 0 to 15 in the same units. Any value above 15 (or negative, or fractional) must be rejected by the caller before the circuit is evaluated. The circuit cannot see such values: 4 input bits can only hold 0 to 15.",
+    "limitations": [
+      "Per-transaction comparator only: it compares one amount with one cap.",
+      "It is not a daily budget, a balance tracker, a payment executor or a wallet policy, and it does not enforce any spending limit by itself.",
+      "It is not a real-money safety guarantee. Whoever feeds the inputs must report them truthfully; the circuit cannot check that.",
+      "Amount and cap must each be whole numbers from 0 to 15 in the same units. Any value above 15 (or negative, or fractional) must be rejected by the caller before the circuit is evaluated. The circuit cannot see such values: 4 input bits can only hold 0 to 15."
+    ]
+  },
+  "spec": {
+    "name": "Spending cap (4-bit)",
+    "sha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+    "document": {
+      "format": "tapemind-spec/1",
+      "name": "Spending cap (4-bit)",
+      "description": "Allow a payment only when amount <= cap. Both are unsigned 4-bit values, LSB first.",
+      "kind": "combinational",
+      "inputs": [
+        "amount0",
+        "amount1",
+        "amount2",
+        "amount3",
+        "cap0",
+        "cap1",
+        "cap2",
+        "cap3"
+      ],
+      "outputs": [
+        "allow"
+      ],
+      "definition": {
+        "type": "compare",
+        "op": "<=",
+        "left": {
+          "lsb": 0,
+          "width": 4
+        },
+        "right": {
+          "lsb": 4,
+          "width": 4
+        }
+      },
+      "inputSemantics": {
+        "amount0": "requested amount, least significant bit (inputs 0-3)",
+        "cap0": "cap, least significant bit (inputs 4-7)",
+        "allow": "1 = payment allowed"
+      },
+      "assumptions": [
+        "Amount and cap are in the same units.",
+        "Whoever feeds these inputs (an agent, an oracle, a relay) reports them truthfully; this spec says nothing about that.",
+        "Amounts above 15 units must be rejected before reaching this circuit."
+      ]
+    }
+  },
+  "pinMap": {
+    "packing": "TAP-02 §5 LSB-first: input pin i is bit (i mod 8) of input byte floor(i/8). With 8 inputs the packed input is one byte: amount + 16 * cap.",
+    "inputs": [
+      {
+        "pin": 0,
+        "name": "amount0",
+        "field": "amount",
+        "bit": 0,
+        "weight": 1
+      },
+      {
+        "pin": 1,
+        "name": "amount1",
+        "field": "amount",
+        "bit": 1,
+        "weight": 2
+      },
+      {
+        "pin": 2,
+        "name": "amount2",
+        "field": "amount",
+        "bit": 2,
+        "weight": 4
+      },
+      {
+        "pin": 3,
+        "name": "amount3",
+        "field": "amount",
+        "bit": 3,
+        "weight": 8
+      },
+      {
+        "pin": 4,
+        "name": "cap0",
+        "field": "cap",
+        "bit": 0,
+        "weight": 1
+      },
+      {
+        "pin": 5,
+        "name": "cap1",
+        "field": "cap",
+        "bit": 1,
+        "weight": 2
+      },
+      {
+        "pin": 6,
+        "name": "cap2",
+        "field": "cap",
+        "bit": 2,
+        "weight": 4
+      },
+      {
+        "pin": 7,
+        "name": "cap3",
+        "field": "cap",
+        "bit": 3,
+        "weight": 8
+      }
+    ],
+    "outputs": [
+      {
+        "pin": 0,
+        "name": "allow",
+        "meaning": "1 = amount <= cap; 0 = amount > cap"
+      }
+    ],
+    "outputPadding": "One output byte; bit 0 is allow, bits 1-7 must be zero (checked on every combination)."
+  },
+  "selection": {
+    "rule": "Every construction is checked on all 256 inputs first. Only if all pass is the one with the fewest NAND gates selected (ties by name). If any fails, nothing is selected.",
+    "selected": "borrow-ripple",
+    "candidates": [
+      {
+        "construction": "borrow-ripple",
+        "gateCount": 20,
+        "netlistSha256": "0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723",
+        "status": "LOCAL_CHECK_PASSED",
+        "coverage": "256/256"
+      },
+      {
+        "construction": "mux-chain",
+        "gateCount": 30,
+        "netlistSha256": "0x6b735f8f18b83f312caa543b021b2178d4cb54e5b63659f514ef97d880e79b8a",
+        "status": "LOCAL_CHECK_PASSED",
+        "coverage": "256/256"
+      }
+    ]
+  },
+  "netlist": {
+    "encoding": "TAP-02 Draft (2026-10-04) records, NAND only (opcode 0x00); no LATCH, no REF",
+    "nIn": 8,
+    "nOut": 1,
+    "nState": 0,
+    "gateCount": 20,
+    "counts": {
+      "nand": 20,
+      "latch": 0,
+      "ref": 0
+    },
+    "byteLength": 140,
+    "hex": "0x000000010000060000000200000a00000001000003000000010000070000000300000d0000000700000c0000000b00000e0000000f000010000000010000040000000100000800000004000013000000080000120000001100001400000015000016000000010000050000000100000900000005000019000000090000180000001700001a0000001b00001c",
+    "sha256": "0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723"
+  },
+  "check": {
+    "status": "LOCAL_CHECK_PASSED",
+    "label": "VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN",
+    "badge": "LOCAL CHECK PASSED — NOT ON-CHAIN",
+    "passed": true,
+    "reasons": [],
+    "coverage": {
+      "checked": 256,
+      "total": 256,
+      "method": "exhaustive local check: every (amount, cap) pair, amount 0-15 x cap 0-15",
+      "text": "256/256"
+    },
+    "witnesses": [
+      "reference",
+      "tap02-simulator",
+      "declared-spec",
+      "compiler-ir"
+    ],
+    "mismatchCount": 0,
+    "mismatches": [],
+    "errors": []
+  },
+  "lifecycle": [
+    {
+      "id": "generated_local_candidate",
+      "label": "Generated local candidate",
+      "reached": true
+    },
+    {
+      "id": "local_exhaustive_check_passed",
+      "label": "Local exhaustive check passed (256/256)",
+      "reached": true
+    },
+    {
+      "id": "live_onchain_verification",
+      "label": "Live on-chain verification",
+      "reached": false
+    },
+    {
+      "id": "taped_out_deployed",
+      "label": "Taped out / deployed",
+      "reached": false
+    }
+  ],
+  "guardian": {
+    "promotion": "never automatic",
+    "note": "A later Guardian/release-gate stage may read this artifact as one input. It must re-run `tapemind candidate --check` (or the same checks) itself, and it must not promote the candidate to tape-out or deployment on the strength of this file. Tape-out, on-chain registration and any live verification are separate, human-approved steps outside this tool.",
+    "requiredBeforeRelease": [
+      "A person reviews the policy, its 0-15 domain and its scope limits.",
+      "The circuit is taped out by its owner through TapeOut (not by TapeMind).",
+      "A live read-only verification (`tapemind verify`) of the deployed circuit passes on-chain, and the deployed netlist hash equals this candidate's netlist hash.",
+      "Wallet permissions and spending limits are enforced where funds actually move; this circuit enforces nothing by itself."
+    ]
+  },
+  "reproduce": "node bin/tapemind.js candidate --spec examples/specs/spend-cap.json --out candidate.json",
+  "artifactSha256": "0x7d29a13b2fd335bb739f1edabbbb9d1c482f6f7c922453eddb88b50ce446aaf8"
+}

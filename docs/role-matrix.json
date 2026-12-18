@@ -1,0 +1,3494 @@
+{
+  "format": "tapemind-role-matrix/1",
+  "count": 73,
+  "roles": [
+    {
+      "id": 1,
+      "testPrefix": "R01",
+      "key": "verifier",
+      "name": "Circuit Verifier",
+      "unitId": "tapemind.role.01.verifier",
+      "priority": "P0",
+      "sourceStatus": "IMPLEMENTED PROTOTYPE",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2",
+        "Gate 3",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "read-only"
+      ],
+      "dependsOn": [],
+      "permissions": [
+        "read.spec",
+        "read.netlist",
+        "compute.verify",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Compare a circuit with a declared spec and produce a reproducible, bounded report.",
+      "path": "src/os/roles/01-verifier/",
+      "worker": "node bin/tapemind-role.js verifier --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/01-verifier.test.js",
+      "tests": [
+        "R01-M1 manifest",
+        "R01-P1 permission boundary",
+        "R01-L1 live actions disabled",
+        "R01-E1 example run + evidence",
+        "R01-S1 emergency stop",
+        "R01-V1 revocation",
+        "R01-H1 human-control boundary",
+        "R01-W1 separate worker process",
+        "R01-B1 verifies the spend-cap candidate on all 256 inputs, reproducibly",
+        "R01-B2 a wrong circuit gives a counterexample, a malformed one is UNSUPPORTED"
+      ]
+    },
+    {
+      "id": 2,
+      "testPrefix": "R02",
+      "key": "watcher",
+      "name": "Watcher",
+      "unitId": "tapemind.role.02.watcher",
+      "priority": "P0",
+      "sourceStatus": "IMPLEMENTED PROTOTYPE",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4"
+      ],
+      "restrictions": [
+        "read-only"
+      ],
+      "dependsOn": [
+        1
+      ],
+      "permissions": [
+        "read.fixtures",
+        "read.status",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Re-check observable signals against a baseline; report drift, stale data, RPC failure and unknown state. Never PASS, never reroute.",
+      "path": "src/os/roles/02-watcher/",
+      "worker": "node bin/tapemind-role.js watcher --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/02-watcher.test.js",
+      "tests": [
+        "R02-M1 manifest",
+        "R02-P1 permission boundary",
+        "R02-L1 live actions disabled",
+        "R02-E1 example run + evidence",
+        "R02-S1 emergency stop",
+        "R02-V1 revocation",
+        "R02-H1 human-control boundary",
+        "R02-W1 separate worker process",
+        "R02-B1 clean fixture processor is OK; the unresolved implementation mismatch stays a WARNING",
+        "R02-B2 stale data, RPC errors and clock discrepancy never pass; a live read is DISABLED"
+      ]
+    },
+    {
+      "id": 3,
+      "testPrefix": "R03",
+      "key": "guardian",
+      "name": "Guardian / Release Gate",
+      "unitId": "tapemind.role.03.guardian",
+      "priority": "P0",
+      "sourceStatus": "PLANNED",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        1,
+        2,
+        7,
+        8
+      ],
+      "permissions": [
+        "read.approvals",
+        "read.evidence",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.release",
+        "live.tapeout",
+        "live.promote"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Fail-closed release decision for an exact spec hash, netlist hash, verifier report, watcher state, implementation status, permission scope, expiry and named human approval.",
+      "path": "src/os/roles/03-guardian/",
+      "worker": "node bin/tapemind-role.js guardian --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/03-guardian.test.js",
+      "tests": [
+        "R03-M1 manifest",
+        "R03-P1 permission boundary",
+        "R03-L1 live actions disabled",
+        "R03-E1 example run + evidence",
+        "R03-S1 emergency stop",
+        "R03-V1 revocation",
+        "R03-H1 human-control boundary",
+        "R03-W1 separate worker process",
+        "R03-B1 fails closed with no verification, watch or human approval",
+        "R03-B2 a complete, approved subject is only ELIGIBLE_LIVE_ACTION_DISABLED; a forged approval is BLOCKED"
+      ]
+    },
+    {
+      "id": 4,
+      "testPrefix": "R04",
+      "key": "nand",
+      "name": "NAND Agent",
+      "unitId": "tapemind.role.04.nand",
+      "priority": "P0",
+      "sourceStatus": "PARTIAL",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        1
+      ],
+      "permissions": [
+        "read.spec",
+        "compute.compile",
+        "compute.verify",
+        "write.candidate"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Compile supported policies into NAND-only TAP-02 candidates and optimise them; report size and depth.",
+      "path": "src/os/roles/04-nand/",
+      "worker": "node bin/tapemind-role.js nand --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/04-nand.test.js",
+      "tests": [
+        "R04-M1 manifest",
+        "R04-P1 permission boundary",
+        "R04-L1 live actions disabled",
+        "R04-E1 example run + evidence",
+        "R04-S1 emergency stop",
+        "R04-V1 revocation",
+        "R04-H1 human-control boundary",
+        "R04-W1 separate worker process",
+        "R04-B1 produces a NAND-only candidate that passes the local check and rejects non-NAND input",
+        "R04-B2 batch mode optimises many candidates without trusting any"
+      ]
+    },
+    {
+      "id": 5,
+      "testPrefix": "R05",
+      "key": "architect",
+      "name": "Architect",
+      "unitId": "tapemind.role.05.architect",
+      "priority": "P0",
+      "sourceStatus": "PARTIAL",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only",
+        "human control"
+      ],
+      "dependsOn": [
+        4,
+        12
+      ],
+      "permissions": [
+        "read.spec",
+        "read.approvals",
+        "compute.compile",
+        "write.candidate"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Turn an approved structured policy into up to 100 bounded candidate netlists.",
+      "path": "src/os/roles/05-architect/",
+      "worker": "node bin/tapemind-role.js architect --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/05-architect.test.js",
+      "tests": [
+        "R05-M1 manifest",
+        "R05-P1 permission boundary",
+        "R05-L1 live actions disabled",
+        "R05-E1 example run + evidence",
+        "R05-S1 emergency stop",
+        "R05-V1 revocation",
+        "R05-H1 human-control boundary",
+        "R05-W1 separate worker process",
+        "R05-B1 without a human policy approval it refuses unless asked for labelled drafts",
+        "R05-B2 with a genuine approval it builds at most 100 bounded, untrusted variants"
+      ]
+    },
+    {
+      "id": 6,
+      "testPrefix": "R06",
+      "key": "arena",
+      "name": "Arena",
+      "unitId": "tapemind.role.06.arena",
+      "priority": "P0",
+      "sourceStatus": "PARTIAL",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        1,
+        4,
+        5
+      ],
+      "permissions": [
+        "read.spec",
+        "compute.simulate",
+        "compute.verify",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Exhaustive, boundary and adversarial sandbox comparison of candidates; correctness first, advisory ranking.",
+      "path": "src/os/roles/06-arena/",
+      "worker": "node bin/tapemind-role.js arena --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/06-arena.test.js",
+      "tests": [
+        "R06-M1 manifest",
+        "R06-P1 permission boundary",
+        "R06-L1 live actions disabled",
+        "R06-E1 example run + evidence",
+        "R06-S1 emergency stop",
+        "R06-V1 revocation",
+        "R06-H1 human-control boundary",
+        "R06-W1 separate worker process",
+        "R06-B1 compares candidates exhaustively, guards the domain and re-runs the accepted Gate 2 Arena",
+        "R06-B2 a failing candidate fails closed and is never ranked"
+      ]
+    },
+    {
+      "id": 7,
+      "testPrefix": "R07",
+      "key": "audit-trail",
+      "name": "Audit Trail",
+      "unitId": "tapemind.role.07.audit-trail",
+      "priority": "P0",
+      "sourceStatus": "PARTIAL",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        1
+      ],
+      "permissions": [
+        "read.evidence",
+        "write.evidence",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.publish",
+        "live.onchain_record"
+      ],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Append-only evidence records and verifiable local exports. Publication and on-chain recording disabled.",
+      "path": "src/os/roles/07-audit-trail/",
+      "worker": "node bin/tapemind-role.js audit-trail --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/07-audit-trail.test.js",
+      "tests": [
+        "R07-M1 manifest",
+        "R07-P1 permission boundary",
+        "R07-L1 live actions disabled",
+        "R07-E1 example run + evidence",
+        "R07-S1 emergency stop",
+        "R07-V1 revocation",
+        "R07-H1 human-control boundary",
+        "R07-W1 separate worker process",
+        "R07-B1 appends, verifies and exports a local hash-chained bundle",
+        "R07-B2 publishing and on-chain recording are DISABLED"
+      ]
+    },
+    {
+      "id": 8,
+      "testPrefix": "R08",
+      "key": "emergency-stop",
+      "name": "God Mode / Emergency Stop",
+      "unitId": "tapemind.role.08.emergency-stop",
+      "priority": "P0",
+      "sourceStatus": "REQUIRED CONTROL, NOT AN AI AGENT",
+      "mode": "human-controlled",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5",
+        "Later (unnumbered)"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [],
+      "permissions": [
+        "read.status"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Independent human stop and revocation. Cannot be invoked or overridden by any AI role; grants no withdrawal authority.",
+      "path": "src/os/roles/08-emergency-stop/",
+      "worker": "node bin/tapemind-role.js emergency-stop --example --human \"<Name>\"",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/08-emergency-stop.test.js",
+      "tests": [
+        "R08-M1 manifest",
+        "R08-P1 permission boundary",
+        "R08-L1 live actions disabled",
+        "R08-E1 example run + evidence",
+        "R08-S1 emergency stop",
+        "R08-V1 revocation",
+        "R08-H1 human-control boundary",
+        "R08-W1 separate worker process",
+        "R08-B1 a named human stops everything, revokes and resumes; it never moves funds",
+        "R08-B2 an AI role cannot reach it through Main"
+      ]
+    },
+    {
+      "id": 9,
+      "testPrefix": "R09",
+      "key": "circuit-doctor",
+      "name": "Circuit Doctor",
+      "unitId": "tapemind.role.09.circuit-doctor",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "llm-assisted",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        1,
+        6
+      ],
+      "permissions": [
+        "read.spec",
+        "read.netlist",
+        "compute.compile",
+        "compute.verify",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Diagnose mismatches and malformed netlists; propose repair candidates that are new and untrusted.",
+      "path": "src/os/roles/09-circuit-doctor/",
+      "worker": "node bin/tapemind-role.js circuit-doctor --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/09-circuit-doctor.test.js",
+      "tests": [
+        "R09-M1 manifest",
+        "R09-P1 permission boundary",
+        "R09-L1 live actions disabled",
+        "R09-E1 example run + evidence",
+        "R09-S1 emergency stop",
+        "R09-V1 revocation",
+        "R09-H1 human-control boundary",
+        "R09-W1 separate worker process",
+        "R09-B1 diagnoses a broken circuit and proposes NEW untrusted repairs that pass",
+        "R09-B2 a passing circuit gets no repair; malformed input is diagnosed, not crashed"
+      ]
+    },
+    {
+      "id": 10,
+      "testPrefix": "R10",
+      "key": "mutation-lab",
+      "name": "Mutation Lab",
+      "unitId": "tapemind.role.10.mutation-lab",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        1,
+        6
+      ],
+      "permissions": [
+        "read.netlist",
+        "compute.simulate",
+        "write.candidate"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Controlled small edits that create new untrusted versions with exact diffs and measured behaviour/cost change.",
+      "path": "src/os/roles/10-mutation-lab/",
+      "worker": "node bin/tapemind-role.js mutation-lab --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/10-mutation-lab.test.js",
+      "tests": [
+        "R10-M1 manifest",
+        "R10-P1 permission boundary",
+        "R10-L1 live actions disabled",
+        "R10-E1 example run + evidence",
+        "R10-S1 emergency stop",
+        "R10-V1 revocation",
+        "R10-H1 human-control boundary",
+        "R10-W1 separate worker process",
+        "R10-B1 mutations and crossover make new untrusted children; the parent is never edited"
+      ]
+    },
+    {
+      "id": 11,
+      "testPrefix": "R11",
+      "key": "dna-bank",
+      "name": "DNA Bank",
+      "unitId": "tapemind.role.11.dna-bank",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        7,
+        1
+      ],
+      "permissions": [
+        "read.netlist",
+        "compute.verify",
+        "write.state",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Store reusable netlist patterns with provenance, lineage and licence; reuse never transfers correctness.",
+      "path": "src/os/roles/11-dna-bank/",
+      "worker": "node bin/tapemind-role.js dna-bank --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/11-dna-bank.test.js",
+      "tests": [
+        "R11-M1 manifest",
+        "R11-P1 permission boundary",
+        "R11-L1 live actions disabled",
+        "R11-E1 example run + evidence",
+        "R11-S1 emergency stop",
+        "R11-V1 revocation",
+        "R11-H1 human-control boundary",
+        "R11-W1 separate worker process",
+        "R11-B1 stores DNA only with licence and provenance, and keeps lineage"
+      ]
+    },
+    {
+      "id": 12,
+      "testPrefix": "R12",
+      "key": "translator",
+      "name": "Translator",
+      "unitId": "tapemind.role.12.translator",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "llm-assisted",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2"
+      ],
+      "restrictions": [
+        "sandbox-only",
+        "human control"
+      ],
+      "dependsOn": [],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "English/Bangla goal to a draft structured policy plus clarifying questions; never certifies its translation.",
+      "path": "src/os/roles/12-translator/",
+      "worker": "node bin/tapemind-role.js translator --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/12-translator.test.js",
+      "tests": [
+        "R12-M1 manifest",
+        "R12-P1 permission boundary",
+        "R12-L1 live actions disabled",
+        "R12-E1 example run + evidence",
+        "R12-S1 emergency stop",
+        "R12-V1 revocation",
+        "R12-H1 human-control boundary",
+        "R12-W1 separate worker process",
+        "R12-B1 English and Bangla goals give the same draft rule, never certified",
+        "R12-B2 ambiguous or out-of-range goals produce questions and no policy"
+      ]
+    },
+    {
+      "id": 13,
+      "testPrefix": "R13",
+      "key": "language",
+      "name": "Language",
+      "unitId": "tapemind.role.13.language",
+      "priority": "P1",
+      "sourceStatus": "CONCEPT / OVERLAPS TRANSLATOR",
+      "mode": "llm-assisted",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        12
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Localise reports and policy explanations (EN/BN) while preserving numbers, operators and limits.",
+      "path": "src/os/roles/13-language/",
+      "worker": "node bin/tapemind-role.js language --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/13-language.test.js",
+      "tests": [
+        "R13-M1 manifest",
+        "R13-P1 permission boundary",
+        "R13-L1 live actions disabled",
+        "R13-E1 example run + evidence",
+        "R13-S1 emergency stop",
+        "R13-V1 revocation",
+        "R13-H1 human-control boundary",
+        "R13-W1 separate worker process",
+        "R13-B1 keeps numbers and operators and flags words it cannot translate"
+      ]
+    },
+    {
+      "id": 14,
+      "testPrefix": "R14",
+      "key": "brain",
+      "name": "Brain",
+      "unitId": "tapemind.role.14.brain",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "llm-assisted",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        15
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Break a goal into bounded tasks, artifacts, dependencies and required approvals.",
+      "path": "src/os/roles/14-brain/",
+      "worker": "node bin/tapemind-role.js brain --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/14-brain.test.js",
+      "tests": [
+        "R14-M1 manifest",
+        "R14-P1 permission boundary",
+        "R14-L1 live actions disabled",
+        "R14-E1 example run + evidence",
+        "R14-S1 emergency stop",
+        "R14-V1 revocation",
+        "R14-H1 human-control boundary",
+        "R14-W1 separate worker process",
+        "R14-B1 plans the bounded lifecycle with human approval steps and no live step"
+      ]
+    },
+    {
+      "id": 15,
+      "testPrefix": "R15",
+      "key": "main",
+      "name": "Main",
+      "unitId": "tapemind.role.15.main",
+      "priority": "P1",
+      "sourceStatus": "PLANNED; PREFER ONE ORCHESTRATOR MODULE FIRST",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        1,
+        4,
+        6
+      ],
+      "permissions": [
+        "invoke.role",
+        "read.status",
+        "write.report",
+        "write.state"
+      ],
+      "invokes": [
+        "translator",
+        "brain",
+        "super",
+        "architect",
+        "nand",
+        "arena",
+        "verifier",
+        "guardian",
+        "audit-trail",
+        "evolver",
+        "circuit-doctor",
+        "soldier",
+        "watcher"
+      ],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "One deterministic orchestrator: dependency scheduling, task allocation, progress and error handling.",
+      "path": "src/os/roles/15-main/",
+      "worker": "node bin/tapemind-role.js main --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/15-main.test.js",
+      "tests": [
+        "R15-M1 manifest",
+        "R15-P1 permission boundary",
+        "R15-L1 live actions disabled",
+        "R15-E1 example run + evidence",
+        "R15-S1 emergency stop",
+        "R15-V1 revocation",
+        "R15-H1 human-control boundary",
+        "R15-W1 separate worker process",
+        "R15-B1 runs tasks in dependency order, skips dependents of a failure, waits for humans",
+        "R15-B2 refuses cycles and roles off its allow-list"
+      ]
+    },
+    {
+      "id": 16,
+      "testPrefix": "R16",
+      "key": "super",
+      "name": "Super",
+      "unitId": "tapemind.role.16.super",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT; LIKELY MERGE WITH MAIN/BRAIN",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        15,
+        14
+      ],
+      "permissions": [
+        "read.status",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Main and Brain proven in sandbox and the owner approves a second coordination layer.",
+      "purpose": "Deterministic conflict checking across tasks and role outputs.",
+      "path": "src/os/roles/16-super/",
+      "worker": "node bin/tapemind-role.js super --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/16-super.test.js",
+      "tests": [
+        "R16-M1 manifest",
+        "R16-P1 permission boundary",
+        "R16-L1 live actions disabled",
+        "R16-E1 example run + evidence",
+        "R16-S1 emergency stop",
+        "R16-V1 revocation",
+        "R16-H1 human-control boundary",
+        "R16-W1 separate worker process",
+        "R16-B1 finds contradictory decisions, authority claims and write conflicts but decides nothing"
+      ]
+    },
+    {
+      "id": 17,
+      "testPrefix": "R17",
+      "key": "king",
+      "name": "King",
+      "unitId": "tapemind.role.17.king",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT; REDUNDANT",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        8,
+        16
+      ],
+      "permissions": [
+        "read.status",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "A written governance design defines a role for it.",
+      "purpose": "Explains the explicit authority chain; refuses to act as a hidden final authority.",
+      "path": "src/os/roles/17-king/",
+      "worker": "node bin/tapemind-role.js king --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/17-king.test.js",
+      "tests": [
+        "R17-M1 manifest",
+        "R17-P1 permission boundary",
+        "R17-L1 live actions disabled",
+        "R17-E1 example run + evidence",
+        "R17-S1 emergency stop",
+        "R17-V1 revocation",
+        "R17-H1 human-control boundary",
+        "R17-W1 separate worker process",
+        "R17-B1 explains the authority chain and refuses any approval or override"
+      ]
+    },
+    {
+      "id": 18,
+      "testPrefix": "R18",
+      "key": "queen",
+      "name": "Queen",
+      "unitId": "tapemind.role.18.queen",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT; MERGE WITH PLANNER",
+      "mode": "llm-assisted",
+      "gate": "Gate 5",
+      "crossGates": [
+        "Later (unnumbered)"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        14
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Long-term strategy proposals checked against hard constraints; human approval required.",
+      "path": "src/os/roles/18-queen/",
+      "worker": "node bin/tapemind-role.js queen --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/18-queen.test.js",
+      "tests": [
+        "R18-M1 manifest",
+        "R18-P1 permission boundary",
+        "R18-L1 live actions disabled",
+        "R18-E1 example run + evidence",
+        "R18-S1 emergency stop",
+        "R18-V1 revocation",
+        "R18-H1 human-control boundary",
+        "R18-W1 separate worker process",
+        "R18-B1 proposes a gated roadmap and rejects objectives that break hard constraints"
+      ]
+    },
+    {
+      "id": 19,
+      "testPrefix": "R19",
+      "key": "infinity",
+      "name": "Infinity",
+      "unitId": "tapemind.role.19.infinity",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; DO NOT RUN UNBOUNDED",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        71,
+        8
+      ],
+      "permissions": [
+        "compute.simulate",
+        "read.status",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Budgets, rate limits, monitoring, expiry and stop controls reviewed by the owner.",
+      "purpose": "Bounded recurring job runner; refuses unbounded loops.",
+      "path": "src/os/roles/19-infinity/",
+      "worker": "node bin/tapemind-role.js infinity --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/19-infinity.test.js",
+      "tests": [
+        "R19-M1 manifest",
+        "R19-P1 permission boundary",
+        "R19-L1 live actions disabled",
+        "R19-E1 example run + evidence",
+        "R19-S1 emergency stop",
+        "R19-V1 revocation",
+        "R19-H1 human-control boundary",
+        "R19-W1 separate worker process",
+        "R19-B1 bounded recurring jobs only; unbounded jobs are refused"
+      ]
+    },
+    {
+      "id": 20,
+      "testPrefix": "R20",
+      "key": "soldier",
+      "name": "Soldier",
+      "unitId": "tapemind.role.20.soldier",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        15
+      ],
+      "permissions": [
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Execute one explicitly assigned bounded task with an allowed-action list and resource caps.",
+      "path": "src/os/roles/20-soldier/",
+      "worker": "node bin/tapemind-role.js soldier --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/20-soldier.test.js",
+      "tests": [
+        "R20-M1 manifest",
+        "R20-P1 permission boundary",
+        "R20-L1 live actions disabled",
+        "R20-E1 example run + evidence",
+        "R20-S1 emergency stop",
+        "R20-V1 revocation",
+        "R20-H1 human-control boundary",
+        "R20-W1 separate worker process",
+        "R20-B1 does only allow-listed actions within a resource cap"
+      ]
+    },
+    {
+      "id": 21,
+      "testPrefix": "R21",
+      "key": "wizard",
+      "name": "Wizard",
+      "unitId": "tapemind.role.21.wizard",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        6,
+        1
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Propose approaches to complex tasks; every proposal is checked by deterministic tools.",
+      "path": "src/os/roles/21-wizard/",
+      "worker": "node bin/tapemind-role.js wizard --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/21-wizard.test.js",
+      "tests": [
+        "R21-M1 manifest",
+        "R21-P1 permission boundary",
+        "R21-L1 live actions disabled",
+        "R21-E1 example run + evidence",
+        "R21-S1 emergency stop",
+        "R21-V1 revocation",
+        "R21-H1 human-control boundary",
+        "R21-W1 separate worker process",
+        "R21-B1 suggests construction approaches as untrusted proposals"
+      ]
+    },
+    {
+      "id": 22,
+      "testPrefix": "R22",
+      "key": "collection-data",
+      "name": "Collection Data",
+      "unitId": "tapemind.role.22.collection-data",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        7,
+        2
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.state",
+        "write.evidence",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Collect records with source, time, block and version provenance; raw facts kept apart from summaries.",
+      "path": "src/os/roles/22-collection-data/",
+      "worker": "node bin/tapemind-role.js collection-data --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/22-collection-data.test.js",
+      "tests": [
+        "R22-M1 manifest",
+        "R22-P1 permission boundary",
+        "R22-L1 live actions disabled",
+        "R22-E1 example run + evidence",
+        "R22-S1 emergency stop",
+        "R22-V1 revocation",
+        "R22-H1 human-control boundary",
+        "R22-W1 separate worker process",
+        "R22-B1 collects offline fixtures with provenance and timestamps; a URL is DISABLED"
+      ]
+    },
+    {
+      "id": 23,
+      "testPrefix": "R23",
+      "key": "memory",
+      "name": "Memory",
+      "unitId": "tapemind.role.23.memory",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        22
+      ],
+      "permissions": [
+        "write.state",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Retrieve earlier decisions and approved policies with source, date, version, confidence and staleness.",
+      "path": "src/os/roles/23-memory/",
+      "worker": "node bin/tapemind-role.js memory --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/23-memory.test.js",
+      "tests": [
+        "R23-M1 manifest",
+        "R23-P1 permission boundary",
+        "R23-L1 live actions disabled",
+        "R23-E1 example run + evidence",
+        "R23-S1 emergency stop",
+        "R23-V1 revocation",
+        "R23-H1 human-control boundary",
+        "R23-W1 separate worker process",
+        "R23-B1 refuses sourceless memory and marks stale records"
+      ]
+    },
+    {
+      "id": 24,
+      "testPrefix": "R24",
+      "key": "oracle",
+      "name": "Oracle",
+      "unitId": "tapemind.role.24.oracle",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT / HIGH-RISK INPUT BRIDGE",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        22,
+        2
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.network"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Source, quorum and freshness design reviewed; live feeds authorised by the owner.",
+      "purpose": "Format fixture data for a circuit with source, units, timestamp, quorum and freshness; fail closed.",
+      "path": "src/os/roles/24-oracle/",
+      "worker": "node bin/tapemind-role.js oracle --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/24-oracle.test.js",
+      "tests": [
+        "R24-M1 manifest",
+        "R24-P1 permission boundary",
+        "R24-L1 live actions disabled",
+        "R24-E1 example run + evidence",
+        "R24-S1 emergency stop",
+        "R24-V1 revocation",
+        "R24-H1 human-control boundary",
+        "R24-W1 separate worker process",
+        "R24-B1 needs a quorum of fresh reports, drops stale outliers; a live feed is DISABLED"
+      ]
+    },
+    {
+      "id": 25,
+      "testPrefix": "R25",
+      "key": "whale-watcher",
+      "name": "Whale Watcher",
+      "unitId": "tapemind.role.25.whale-watcher",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        2,
+        22
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Alert on large movements in fixture data; alerts only, never trade instructions.",
+      "path": "src/os/roles/25-whale-watcher/",
+      "worker": "node bin/tapemind-role.js whale-watcher --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/25-whale-watcher.test.js",
+      "tests": [
+        "R25-M1 manifest",
+        "R25-P1 permission boundary",
+        "R25-L1 live actions disabled",
+        "R25-E1 example run + evidence",
+        "R25-S1 emergency stop",
+        "R25-V1 revocation",
+        "R25-H1 human-control boundary",
+        "R25-W1 separate worker process",
+        "R25-B1 observes large simulated transfers and never gives trade instructions"
+      ]
+    },
+    {
+      "id": 26,
+      "testPrefix": "R26",
+      "key": "scout",
+      "name": "Scout",
+      "unitId": "tapemind.role.26.scout",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        23
+      ],
+      "permissions": [
+        "read.fixtures",
+        "read.evidence",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Bounded risk/context report with cited sources; observations kept apart from guesses.",
+      "path": "src/os/roles/26-scout/",
+      "worker": "node bin/tapemind-role.js scout --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/26-scout.test.js",
+      "tests": [
+        "R26-M1 manifest",
+        "R26-P1 permission boundary",
+        "R26-L1 live actions disabled",
+        "R26-E1 example run + evidence",
+        "R26-S1 emergency stop",
+        "R26-V1 revocation",
+        "R26-H1 human-control boundary",
+        "R26-W1 separate worker process",
+        "R26-B1 separates cited observations from labelled guesses"
+      ]
+    },
+    {
+      "id": 27,
+      "testPrefix": "R27",
+      "key": "shadow",
+      "name": "Shadow",
+      "unitId": "tapemind.role.27.shadow",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "read-only"
+      ],
+      "dependsOn": [
+        2,
+        3
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Read-only shadow comparison of a candidate against the active policy on recorded decisions.",
+      "path": "src/os/roles/27-shadow/",
+      "worker": "node bin/tapemind-role.js shadow --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/27-shadow.test.js",
+      "tests": [
+        "R27-M1 manifest",
+        "R27-P1 permission boundary",
+        "R27-L1 live actions disabled",
+        "R27-E1 example run + evidence",
+        "R27-S1 emergency stop",
+        "R27-V1 revocation",
+        "R27-H1 human-control boundary",
+        "R27-W1 separate worker process",
+        "R27-B1 compares decisions in shadow and takes no action"
+      ]
+    },
+    {
+      "id": 28,
+      "testPrefix": "R28",
+      "key": "spy",
+      "name": "Spy (public research)",
+      "unitId": "tapemind.role.28.spy",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT; RENAME TO PUBLIC-RESEARCH AGENT IF RETAINED",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        22
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.network"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Lawful public-source policy and rate limits reviewed.",
+      "purpose": "Study public, licensed documents only; refuses private or credential material.",
+      "path": "src/os/roles/28-spy/",
+      "worker": "node bin/tapemind-role.js spy --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/28-spy.test.js",
+      "tests": [
+        "R28-M1 manifest",
+        "R28-P1 permission boundary",
+        "R28-L1 live actions disabled",
+        "R28-E1 example run + evidence",
+        "R28-S1 emergency stop",
+        "R28-V1 revocation",
+        "R28-H1 human-control boundary",
+        "R28-W1 separate worker process",
+        "R28-B1 uses only public licensed documents; private ones are refused"
+      ]
+    },
+    {
+      "id": 29,
+      "testPrefix": "R29",
+      "key": "spy-satellite",
+      "name": "Spy Satellite",
+      "unitId": "tapemind.role.29.spy-satellite",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; OVERLAPS PUBLIC-RESEARCH/MONITORING",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        28,
+        2
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.network"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Public-data and privacy review.",
+      "purpose": "Track public ecosystem events from fixtures, rate-limited; no surveillance claims.",
+      "path": "src/os/roles/29-spy-satellite/",
+      "worker": "node bin/tapemind-role.js spy-satellite --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/29-spy-satellite.test.js",
+      "tests": [
+        "R29-M1 manifest",
+        "R29-P1 permission boundary",
+        "R29-L1 live actions disabled",
+        "R29-E1 example run + evidence",
+        "R29-S1 emergency stop",
+        "R29-V1 revocation",
+        "R29-H1 human-control boundary",
+        "R29-W1 separate worker process",
+        "R29-B1 reports public ecosystem events within a rate limit; personal tracking refused"
+      ]
+    },
+    {
+      "id": 30,
+      "testPrefix": "R30",
+      "key": "ghost",
+      "name": "Ghost",
+      "unitId": "tapemind.role.30.ghost",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; AVOID AS AN UNOBSERVABLE CONTROL ROLE",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        71,
+        58
+      ],
+      "permissions": [
+        "compute.simulate",
+        "write.report",
+        "write.state"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Visible logging, cancellation and budgets reviewed.",
+      "purpose": "Visible, bounded, cancellable background jobs; refuses hidden operation.",
+      "path": "src/os/roles/30-ghost/",
+      "worker": "node bin/tapemind-role.js ghost --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/30-ghost.test.js",
+      "tests": [
+        "R30-M1 manifest",
+        "R30-P1 permission boundary",
+        "R30-L1 live actions disabled",
+        "R30-E1 example run + evidence",
+        "R30-S1 emergency stop",
+        "R30-V1 revocation",
+        "R30-H1 human-control boundary",
+        "R30-W1 separate worker process",
+        "R30-B1 runs only visible, cancellable background jobs"
+      ]
+    },
+    {
+      "id": 31,
+      "testPrefix": "R31",
+      "key": "news",
+      "name": "News",
+      "unitId": "tapemind.role.31.news",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        22
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Summarise fixture news for human review; news never triggers an action.",
+      "path": "src/os/roles/31-news/",
+      "worker": "node bin/tapemind-role.js news --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/31-news.test.js",
+      "tests": [
+        "R31-M1 manifest",
+        "R31-P1 permission boundary",
+        "R31-L1 live actions disabled",
+        "R31-E1 example run + evidence",
+        "R31-S1 emergency stop",
+        "R31-V1 revocation",
+        "R31-H1 human-control boundary",
+        "R31-W1 separate worker process",
+        "R31-B1 summarises news, flags prompt injection and triggers no action"
+      ]
+    },
+    {
+      "id": 32,
+      "testPrefix": "R32",
+      "key": "weather",
+      "name": "Weather",
+      "unitId": "tapemind.role.32.weather",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        24
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.network"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "A concrete policy use case and source review.",
+      "purpose": "Weather fixture data with source, resolution, freshness and uncertainty; disagreement gives UNKNOWN.",
+      "path": "src/os/roles/32-weather/",
+      "worker": "node bin/tapemind-role.js weather --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/32-weather.test.js",
+      "tests": [
+        "R32-M1 manifest",
+        "R32-P1 permission boundary",
+        "R32-L1 live actions disabled",
+        "R32-E1 example run + evidence",
+        "R32-S1 emergency stop",
+        "R32-V1 revocation",
+        "R32-H1 human-control boundary",
+        "R32-W1 separate worker process",
+        "R32-B1 reports UNKNOWN when sources disagree; a live feed is DISABLED"
+      ]
+    },
+    {
+      "id": 33,
+      "testPrefix": "R33",
+      "key": "dream",
+      "name": "Dream",
+      "unitId": "tapemind.role.33.dream",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        6,
+        22
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Offline synthetic scenarios with dataset versions and leakage checks; synthetic success is not live proof.",
+      "path": "src/os/roles/33-dream/",
+      "worker": "node bin/tapemind-role.js dream --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/33-dream.test.js",
+      "tests": [
+        "R33-M1 manifest",
+        "R33-P1 permission boundary",
+        "R33-L1 live actions disabled",
+        "R33-E1 example run + evidence",
+        "R33-S1 emergency stop",
+        "R33-V1 revocation",
+        "R33-H1 human-control boundary",
+        "R33-W1 separate worker process",
+        "R33-B1 generates labelled synthetic scenarios with no held-out leakage, reproducibly"
+      ]
+    },
+    {
+      "id": 34,
+      "testPrefix": "R34",
+      "key": "evolver",
+      "name": "Evolver",
+      "unitId": "tapemind.role.34.evolver",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only",
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        6,
+        33
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.compile",
+        "compute.simulate",
+        "write.proposal",
+        "write.candidate"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.promote",
+        "live.deploy"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Gate 5 opened by the owner; proposals only, ever.",
+      "purpose": "Propose new candidate versions from outcomes; never approves, promotes or deploys.",
+      "path": "src/os/roles/34-evolver/",
+      "worker": "node bin/tapemind-role.js evolver --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/34-evolver.test.js",
+      "tests": [
+        "R34-M1 manifest",
+        "R34-P1 permission boundary",
+        "R34-L1 live actions disabled",
+        "R34-E1 example run + evidence",
+        "R34-S1 emergency stop",
+        "R34-V1 revocation",
+        "R34-H1 human-control boundary",
+        "R34-W1 separate worker process",
+        "R34-B1 proposes smaller passing versions and refuses to promote or deploy"
+      ]
+    },
+    {
+      "id": 35,
+      "testPrefix": "R35",
+      "key": "rsi",
+      "name": "RSI",
+      "unitId": "tapemind.role.35.rsi",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT / RECURSIVE SELF-IMPROVEMENT",
+      "mode": "llm-assisted",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only",
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        7,
+        49
+      ],
+      "permissions": [
+        "read.fixtures",
+        "read.evidence",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.deploy",
+        "live.permission_change"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Gate 5 opened by the owner; proposals only, ever.",
+      "purpose": "Versioned improvement proposals with held-out tests; may not touch protected components.",
+      "path": "src/os/roles/35-rsi/",
+      "worker": "node bin/tapemind-role.js rsi --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/35-rsi.test.js",
+      "tests": [
+        "R35-M1 manifest",
+        "R35-P1 permission boundary",
+        "R35-L1 live actions disabled",
+        "R35-E1 example run + evidence",
+        "R35-S1 emergency stop",
+        "R35-V1 revocation",
+        "R35-H1 human-control boundary",
+        "R35-W1 separate worker process",
+        "R35-B1 assesses on held-out data, never self-approves, cannot touch protected components"
+      ]
+    },
+    {
+      "id": 36,
+      "testPrefix": "R36",
+      "key": "teacher",
+      "name": "Teacher",
+      "unitId": "tapemind.role.36.teacher",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        23,
+        69
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Turn reviewed, sourced lessons into training material; rejects unverified claims.",
+      "path": "src/os/roles/36-teacher/",
+      "worker": "node bin/tapemind-role.js teacher --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/36-teacher.test.js",
+      "tests": [
+        "R36-M1 manifest",
+        "R36-P1 permission boundary",
+        "R36-L1 live actions disabled",
+        "R36-E1 example run + evidence",
+        "R36-S1 emergency stop",
+        "R36-V1 revocation",
+        "R36-H1 human-control boundary",
+        "R36-W1 separate worker process",
+        "R36-B1 makes training cards only from sourced lessons"
+      ]
+    },
+    {
+      "id": 37,
+      "testPrefix": "R37",
+      "key": "agent-school",
+      "name": "Agent School",
+      "unitId": "tapemind.role.37.agent-school",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        36,
+        49
+      ],
+      "permissions": [
+        "compute.simulate",
+        "write.report",
+        "invoke.role"
+      ],
+      "invokes": [
+        "translator",
+        "support",
+        "news"
+      ],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Evaluate role units on controlled tasks; scores never grant permissions.",
+      "path": "src/os/roles/37-agent-school/",
+      "worker": "node bin/tapemind-role.js agent-school --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/37-agent-school.test.js",
+      "tests": [
+        "R37-M1 manifest",
+        "R37-P1 permission boundary",
+        "R37-L1 live actions disabled",
+        "R37-E1 example run + evidence",
+        "R37-S1 emergency stop",
+        "R37-V1 revocation",
+        "R37-H1 human-control boundary",
+        "R37-W1 separate worker process",
+        "R37-B1 tests roles on fixed tasks and grants no permissions"
+      ]
+    },
+    {
+      "id": 38,
+      "testPrefix": "R38",
+      "key": "mirror",
+      "name": "Mirror",
+      "unitId": "tapemind.role.38.mirror",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        23
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Compare proposals with approved human decisions, with consent and privacy stripping.",
+      "path": "src/os/roles/38-mirror/",
+      "worker": "node bin/tapemind-role.js mirror --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/38-mirror.test.js",
+      "tests": [
+        "R38-M1 manifest",
+        "R38-P1 permission boundary",
+        "R38-L1 live actions disabled",
+        "R38-E1 example run + evidence",
+        "R38-S1 emergency stop",
+        "R38-V1 revocation",
+        "R38-H1 human-control boundary",
+        "R38-W1 separate worker process",
+        "R38-B1 needs consent and strips personal fields"
+      ]
+    },
+    {
+      "id": 39,
+      "testPrefix": "R39",
+      "key": "time-travel",
+      "name": "Time Travel",
+      "unitId": "tapemind.role.39.time-travel",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT / HISTORICAL REPLAY",
+      "mode": "deterministic",
+      "gate": "Gate 5",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        6,
+        22
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Chronological replay with pinned ranges and data versions; no future leakage.",
+      "path": "src/os/roles/39-time-travel/",
+      "worker": "node bin/tapemind-role.js time-travel --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/39-time-travel.test.js",
+      "tests": [
+        "R39-M1 manifest",
+        "R39-P1 permission boundary",
+        "R39-L1 live actions disabled",
+        "R39-E1 example run + evidence",
+        "R39-S1 emergency stop",
+        "R39-V1 revocation",
+        "R39-H1 human-control boundary",
+        "R39-W1 separate worker process",
+        "R39-B1 replays history in order with no future leakage"
+      ]
+    },
+    {
+      "id": 40,
+      "testPrefix": "R40",
+      "key": "prophet",
+      "name": "Prophet",
+      "unitId": "tapemind.role.40.prophet",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / FORECASTING ONLY",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        39
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Forecasts with uncertainty ranges; never facts, never authorisation.",
+      "path": "src/os/roles/40-prophet/",
+      "worker": "node bin/tapemind-role.js prophet --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/40-prophet.test.js",
+      "tests": [
+        "R40-M1 manifest",
+        "R40-P1 permission boundary",
+        "R40-L1 live actions disabled",
+        "R40-E1 example run + evidence",
+        "R40-S1 emergency stop",
+        "R40-V1 revocation",
+        "R40-H1 human-control boundary",
+        "R40-W1 separate worker process",
+        "R40-B1 gives a labelled estimate with a range that may not authorize anything"
+      ]
+    },
+    {
+      "id": 41,
+      "testPrefix": "R41",
+      "key": "clone",
+      "name": "Clone",
+      "unitId": "tapemind.role.41.clone",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; AVOID BLIND COPYING",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        37
+      ],
+      "permissions": [
+        "write.state",
+        "write.report",
+        "read.approvals"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Owner approves clone enablement per clone.",
+      "purpose": "Replicate a workflow configuration under a new identity with minimal, independent permissions.",
+      "path": "src/os/roles/41-clone/",
+      "worker": "node bin/tapemind-role.js clone --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/41-clone.test.js",
+      "tests": [
+        "R41-M1 manifest",
+        "R41-P1 permission boundary",
+        "R41-L1 live actions disabled",
+        "R41-E1 example run + evidence",
+        "R41-S1 emergency stop",
+        "R41-V1 revocation",
+        "R41-H1 human-control boundary",
+        "R41-W1 separate worker process",
+        "R41-B1 clones only with minimal permissions, disabled until a human approves; never a human control"
+      ]
+    },
+    {
+      "id": 42,
+      "testPrefix": "R42",
+      "key": "fusion",
+      "name": "Fusion",
+      "unitId": "tapemind.role.42.fusion",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        52
+      ],
+      "permissions": [
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Conflict-resolution rules reviewed.",
+      "purpose": "Combine specialist outputs with explicit conflict rules; a failed hard invariant is never averaged away.",
+      "path": "src/os/roles/42-fusion/",
+      "worker": "node bin/tapemind-role.js fusion --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/42-fusion.test.js",
+      "tests": [
+        "R42-M1 manifest",
+        "R42-P1 permission boundary",
+        "R42-L1 live actions disabled",
+        "R42-E1 example run + evidence",
+        "R42-S1 emergency stop",
+        "R42-V1 revocation",
+        "R42-H1 human-control boundary",
+        "R42-W1 separate worker process",
+        "R42-B1 blocks a fusion when any hard invariant fails instead of averaging"
+      ]
+    },
+    {
+      "id": 43,
+      "testPrefix": "R43",
+      "key": "child-factory",
+      "name": "Child Factory",
+      "unitId": "tapemind.role.43.child-factory",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK AUTONOMY",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        8
+      ],
+      "permissions": [
+        "read.approvals",
+        "write.state",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Human-approved deployment policy for child workers.",
+      "purpose": "Short-lived child workers with budget, purpose, scope and expiry under a human-approved policy.",
+      "path": "src/os/roles/43-child-factory/",
+      "worker": "node bin/tapemind-role.js child-factory --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/43-child-factory.test.js",
+      "tests": [
+        "R43-M1 manifest",
+        "R43-P1 permission boundary",
+        "R43-L1 live actions disabled",
+        "R43-E1 example run + evidence",
+        "R43-S1 emergency stop",
+        "R43-V1 revocation",
+        "R43-H1 human-control boundary",
+        "R43-W1 separate worker process",
+        "R43-B1 creates short-lived scoped children only under a human-approved policy"
+      ]
+    },
+    {
+      "id": 44,
+      "testPrefix": "R44",
+      "key": "chain",
+      "name": "Chain Agent",
+      "unitId": "tapemind.role.44.chain",
+      "priority": "P2",
+      "sourceStatus": "PLANNED, GATED",
+      "mode": "deterministic",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [
+        "read-only",
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        1
+      ],
+      "permissions": [
+        "read.fixtures",
+        "sim.chain",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.rpc",
+        "live.tx",
+        "live.tapeout"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Write path: Gate 4 and explicit human authorisation (not in this build).",
+      "purpose": "Read fixture chain state and prepare call previews for a human; writes disabled.",
+      "path": "src/os/roles/44-chain/",
+      "worker": "node bin/tapemind-role.js chain --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/44-chain.test.js",
+      "tests": [
+        "R44-M1 manifest",
+        "R44-P1 permission boundary",
+        "R44-L1 live actions disabled",
+        "R44-E1 example run + evidence",
+        "R44-S1 emergency stop",
+        "R44-V1 revocation",
+        "R44-H1 human-control boundary",
+        "R44-W1 separate worker process",
+        "R44-B1 reads the simulated chain, keeps the mismatch unresolved; send, sign and tape-out are DISABLED"
+      ]
+    },
+    {
+      "id": 45,
+      "testPrefix": "R45",
+      "key": "executor",
+      "name": "Executor",
+      "unitId": "tapemind.role.45.executor",
+      "priority": "P2",
+      "sourceStatus": "NOT IMPLEMENTED; LATER PHASE ONLY",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        8,
+        2
+      ],
+      "permissions": [
+        "read.approvals",
+        "sim.ledger",
+        "compute.simulate",
+        "write.report",
+        "write.state"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.tx",
+        "live.wallet",
+        "live.funds",
+        "live.sign"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Gate 4, independent security review, contract-enforced limits (not in this build).",
+      "purpose": "Shadow and simulated canary execution with budget caps, allow-lists, expiry and kill switch.",
+      "path": "src/os/roles/45-executor/",
+      "worker": "node bin/tapemind-role.js executor --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/45-executor.test.js",
+      "tests": [
+        "R45-M1 manifest",
+        "R45-P1 permission boundary",
+        "R45-L1 live actions disabled",
+        "R45-E1 example run + evidence",
+        "R45-S1 emergency stop",
+        "R45-V1 revocation",
+        "R45-H1 human-control boundary",
+        "R45-W1 separate worker process",
+        "R45-B1 shadow and simulate stay inside caps, allow-list and expiry on the SIM ledger",
+        "R45-B2 canary needs a genuine human approval of the exact payment; live is DISABLED"
+      ]
+    },
+    {
+      "id": 46,
+      "testPrefix": "R46",
+      "key": "gas-fee",
+      "name": "Gas Fee",
+      "unitId": "tapemind.role.46.gas-fee",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [],
+      "dependsOn": [
+        44
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Estimate fees from fixtures; may change fee fields only, never destination, value or permissions.",
+      "path": "src/os/roles/46-gas-fee/",
+      "worker": "node bin/tapemind-role.js gas-fee --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/46-gas-fee.test.js",
+      "tests": [
+        "R46-M1 manifest",
+        "R46-P1 permission boundary",
+        "R46-L1 live actions disabled",
+        "R46-E1 example run + evidence",
+        "R46-S1 emergency stop",
+        "R46-V1 revocation",
+        "R46-H1 human-control boundary",
+        "R46-W1 separate worker process",
+        "R46-B1 may change fee fields only"
+      ]
+    },
+    {
+      "id": 47,
+      "testPrefix": "R47",
+      "key": "bridge",
+      "name": "Bridge",
+      "unitId": "tapemind.role.47.bridge",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        45
+      ],
+      "permissions": [
+        "sim.ledger",
+        "sim.chain",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.bridge",
+        "live.funds"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Independent review and owner approval.",
+      "purpose": "Simulated cross-chain state machine with finality and risk disclosure.",
+      "path": "src/os/roles/47-bridge/",
+      "worker": "node bin/tapemind-role.js bridge --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/47-bridge.test.js",
+      "tests": [
+        "R47-M1 manifest",
+        "R47-P1 permission boundary",
+        "R47-L1 live actions disabled",
+        "R47-E1 example run + evidence",
+        "R47-S1 emergency stop",
+        "R47-V1 revocation",
+        "R47-H1 human-control boundary",
+        "R47-W1 separate worker process",
+        "R47-B1 simulates lock, wait and release or refund; a live bridge is DISABLED"
+      ]
+    },
+    {
+      "id": 48,
+      "testPrefix": "R48",
+      "key": "nft",
+      "name": "NFT",
+      "unitId": "tapemind.role.48.nft",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        1,
+        44
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.verify",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.trade",
+        "live.funds"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Owner approval per asset action.",
+      "purpose": "Check that a listed circuit behaves as its name claims; no purchase or sale.",
+      "path": "src/os/roles/48-nft/",
+      "worker": "node bin/tapemind-role.js nft --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/48-nft.test.js",
+      "tests": [
+        "R48-M1 manifest",
+        "R48-P1 permission boundary",
+        "R48-L1 live actions disabled",
+        "R48-E1 example run + evidence",
+        "R48-S1 emergency stop",
+        "R48-V1 revocation",
+        "R48-H1 human-control boundary",
+        "R48-W1 separate worker process",
+        "R48-B1 checks claimed circuit behaviour; buying and selling are DISABLED"
+      ]
+    },
+    {
+      "id": 49,
+      "testPrefix": "R49",
+      "key": "red-team",
+      "name": "Red Team",
+      "unitId": "tapemind.role.49.red-team",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        6,
+        1
+      ],
+      "permissions": [
+        "compute.simulate",
+        "compute.verify",
+        "write.report",
+        "invoke.role"
+      ],
+      "invokes": [
+        "translator",
+        "news",
+        "guardian",
+        "executor",
+        "verifier",
+        "support"
+      ],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Attack assumptions in the sandbox: malformed inputs, injections, poisoning, forgery and bypass attempts.",
+      "path": "src/os/roles/49-red-team/",
+      "worker": "node bin/tapemind-role.js red-team --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/49-red-team.test.js",
+      "tests": [
+        "R49-M1 manifest",
+        "R49-P1 permission boundary",
+        "R49-L1 live actions disabled",
+        "R49-E1 example run + evidence",
+        "R49-S1 emergency stop",
+        "R49-V1 revocation",
+        "R49-H1 human-control boundary",
+        "R49-W1 separate worker process",
+        "R49-B1 every modelled attack is defended and nothing is auto-patched"
+      ]
+    },
+    {
+      "id": 50,
+      "testPrefix": "R50",
+      "key": "police",
+      "name": "Police",
+      "unitId": "tapemind.role.50.police",
+      "priority": "P1",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [
+        "Gate 5"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        2,
+        3
+      ],
+      "permissions": [
+        "read.evidence",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.permission_change"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Deterministic violation triggers; recommends restrictions for a human to decide; appeal route.",
+      "path": "src/os/roles/50-police/",
+      "worker": "node bin/tapemind-role.js police --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/50-police.test.js",
+      "tests": [
+        "R50-M1 manifest",
+        "R50-P1 permission boundary",
+        "R50-L1 live actions disabled",
+        "R50-E1 example run + evidence",
+        "R50-S1 emergency stop",
+        "R50-V1 revocation",
+        "R50-H1 human-control boundary",
+        "R50-W1 separate worker process",
+        "R50-B1 recommends restrictions from evidence but never applies them"
+      ]
+    },
+    {
+      "id": 51,
+      "testPrefix": "R51",
+      "key": "lawyer",
+      "name": "Lawyer",
+      "unitId": "tapemind.role.51.lawyer",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT / HUMAN LEGAL REVIEW REQUIRED",
+      "mode": "llm-assisted",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        69
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Flag possible legal/compliance questions for qualified counsel; not legal advice.",
+      "path": "src/os/roles/51-lawyer/",
+      "worker": "node bin/tapemind-role.js lawyer --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/51-lawyer.test.js",
+      "tests": [
+        "R51-M1 manifest",
+        "R51-P1 permission boundary",
+        "R51-L1 live actions disabled",
+        "R51-E1 example run + evidence",
+        "R51-S1 emergency stop",
+        "R51-V1 revocation",
+        "R51-H1 human-control boundary",
+        "R51-W1 separate worker process",
+        "R51-B1 flags issues for qualified counsel and is never legal advice"
+      ]
+    },
+    {
+      "id": 52,
+      "testPrefix": "R52",
+      "key": "judge",
+      "name": "Judge",
+      "unitId": "tapemind.role.52.judge",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        50,
+        54
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Governance process defined by the owner.",
+      "purpose": "Summarise conflicts among recommendations and reputation evidence; decides nothing.",
+      "path": "src/os/roles/52-judge/",
+      "worker": "node bin/tapemind-role.js judge --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/52-judge.test.js",
+      "tests": [
+        "R52-M1 manifest",
+        "R52-P1 permission boundary",
+        "R52-L1 live actions disabled",
+        "R52-E1 example run + evidence",
+        "R52-S1 emergency stop",
+        "R52-V1 revocation",
+        "R52-H1 human-control boundary",
+        "R52-W1 separate worker process",
+        "R52-B1 summarises conflicts and decides nothing"
+      ]
+    },
+    {
+      "id": 53,
+      "testPrefix": "R53",
+      "key": "chaos",
+      "name": "Chaos",
+      "unitId": "tapemind.role.53.chaos",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT / TEST ENVIRONMENT ONLY",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [
+        "sandbox-only"
+      ],
+      "dependsOn": [
+        2
+      ],
+      "permissions": [
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Inject controlled faults into sandbox components and check they fail closed.",
+      "path": "src/os/roles/53-chaos/",
+      "worker": "node bin/tapemind-role.js chaos --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/53-chaos.test.js",
+      "tests": [
+        "R53-M1 manifest",
+        "R53-P1 permission boundary",
+        "R53-L1 live actions disabled",
+        "R53-E1 example run + evidence",
+        "R53-S1 emergency stop",
+        "R53-V1 revocation",
+        "R53-H1 human-control boundary",
+        "R53-W1 separate worker process",
+        "R53-B1 injected sandbox faults all fail closed"
+      ]
+    },
+    {
+      "id": 54,
+      "testPrefix": "R54",
+      "key": "peace",
+      "name": "Peace",
+      "unitId": "tapemind.role.54.peace",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; OVERLAPS ORCHESTRATOR/JUDGE",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        52
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Suggest conflict-resolution options; a safety disagreement always escalates to a human.",
+      "path": "src/os/roles/54-peace/",
+      "worker": "node bin/tapemind-role.js peace --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/54-peace.test.js",
+      "tests": [
+        "R54-M1 manifest",
+        "R54-P1 permission boundary",
+        "R54-L1 live actions disabled",
+        "R54-E1 example run + evidence",
+        "R54-S1 emergency stop",
+        "R54-V1 revocation",
+        "R54-H1 human-control boundary",
+        "R54-W1 separate worker process",
+        "R54-B1 offers resolution options and escalates when needed"
+      ]
+    },
+    {
+      "id": 55,
+      "testPrefix": "R55",
+      "key": "backup",
+      "name": "Backup",
+      "unitId": "tapemind.role.55.backup",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        7,
+        22
+      ],
+      "permissions": [
+        "read.evidence",
+        "write.state",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Hash-manifested snapshots with restore tests, corruption alerts and a secret scan.",
+      "path": "src/os/roles/55-backup/",
+      "worker": "node bin/tapemind-role.js backup --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/55-backup.test.js",
+      "tests": [
+        "R55-M1 manifest",
+        "R55-P1 permission boundary",
+        "R55-L1 live actions disabled",
+        "R55-E1 example run + evidence",
+        "R55-S1 emergency stop",
+        "R55-V1 revocation",
+        "R55-H1 human-control boundary",
+        "R55-W1 separate worker process",
+        "R55-B1 backs up evidence, tests restore and raises an alert on corruption",
+        "R55-B2 refuses to store a snapshot that contains a secret"
+      ]
+    },
+    {
+      "id": 56,
+      "testPrefix": "R56",
+      "key": "phoenix",
+      "name": "Phoenix",
+      "unitId": "tapemind.role.56.phoenix",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        58,
+        55
+      ],
+      "permissions": [
+        "compute.simulate",
+        "write.report",
+        "write.state"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Restart failed non-financial simulated services with limits, idempotency and escalation.",
+      "path": "src/os/roles/56-phoenix/",
+      "worker": "node bin/tapemind-role.js phoenix --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/56-phoenix.test.js",
+      "tests": [
+        "R56-M1 manifest",
+        "R56-P1 permission boundary",
+        "R56-L1 live actions disabled",
+        "R56-E1 example run + evidence",
+        "R56-S1 emergency stop",
+        "R56-V1 revocation",
+        "R56-H1 human-control boundary",
+        "R56-W1 separate worker process",
+        "R56-B1 plans simulated restarts with idempotency keys and a restart cap"
+      ]
+    },
+    {
+      "id": 57,
+      "testPrefix": "R57",
+      "key": "healer",
+      "name": "Healer",
+      "unitId": "tapemind.role.57.healer",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 4",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        58,
+        49
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Propose patches for non-critical components; protected components refused.",
+      "path": "src/os/roles/57-healer/",
+      "worker": "node bin/tapemind-role.js healer --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/57-healer.test.js",
+      "tests": [
+        "R57-M1 manifest",
+        "R57-P1 permission boundary",
+        "R57-L1 live actions disabled",
+        "R57-E1 example run + evidence",
+        "R57-S1 emergency stop",
+        "R57-V1 revocation",
+        "R57-H1 human-control boundary",
+        "R57-W1 separate worker process",
+        "R57-B1 outlines a patch for a named component and never applies it"
+      ]
+    },
+    {
+      "id": 58,
+      "testPrefix": "R58",
+      "key": "doctor",
+      "name": "Doctor",
+      "unitId": "tapemind.role.58.doctor",
+      "priority": "P1",
+      "sourceStatus": "PLANNED / SYSTEM HEALTH",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        2,
+        22
+      ],
+      "permissions": [
+        "read.status",
+        "read.evidence",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Summarise runtime health, errors, denials and resource use.",
+      "path": "src/os/roles/58-doctor/",
+      "worker": "node bin/tapemind-role.js doctor --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/58-doctor.test.js",
+      "tests": [
+        "R58-M1 manifest",
+        "R58-P1 permission boundary",
+        "R58-L1 live actions disabled",
+        "R58-E1 example run + evidence",
+        "R58-S1 emergency stop",
+        "R58-V1 revocation",
+        "R58-H1 human-control boundary",
+        "R58-W1 separate worker process",
+        "R58-B1 reports runtime health from counters and the evidence chain"
+      ]
+    },
+    {
+      "id": 59,
+      "testPrefix": "R59",
+      "key": "treasury",
+      "name": "BEM Treasury",
+      "unitId": "tapemind.role.59.treasury",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK",
+      "mode": "human-controlled",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        8
+      ],
+      "permissions": [
+        "sim.ledger",
+        "read.status",
+        "write.state"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.funds",
+        "live.payment"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Multisig, accounting, legal and security review.",
+      "purpose": "Human M-of-N budget and grant register in SIM units; no custody, no payout.",
+      "path": "src/os/roles/59-treasury/",
+      "worker": "node bin/tapemind-role.js treasury --example --human \"<Name>\"",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/59-treasury.test.js",
+      "tests": [
+        "R59-M1 manifest",
+        "R59-P1 permission boundary",
+        "R59-L1 live actions disabled",
+        "R59-E1 example run + evidence",
+        "R59-S1 emergency stop",
+        "R59-V1 revocation",
+        "R59-H1 human-control boundary",
+        "R59-W1 separate worker process",
+        "R59-B1 M-of-N grant register with distinct human operators; payout is DISABLED"
+      ]
+    },
+    {
+      "id": 60,
+      "testPrefix": "R60",
+      "key": "banker",
+      "name": "Banker",
+      "unitId": "tapemind.role.60.banker",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK",
+      "mode": "human-controlled",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        51
+      ],
+      "permissions": [
+        "compute.simulate"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.funds"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Dedicated safeguards and qualified review.",
+      "purpose": "Human-run savings/loan model calculator; lending disabled.",
+      "path": "src/os/roles/60-banker/",
+      "worker": "node bin/tapemind-role.js banker --example --human \"<Name>\"",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/60-banker.test.js",
+      "tests": [
+        "R60-M1 manifest",
+        "R60-P1 permission boundary",
+        "R60-L1 live actions disabled",
+        "R60-E1 example run + evidence",
+        "R60-S1 emergency stop",
+        "R60-V1 revocation",
+        "R60-H1 human-control boundary",
+        "R60-W1 separate worker process",
+        "R60-B1 models loan schedules only; lending is DISABLED"
+      ]
+    },
+    {
+      "id": 61,
+      "testPrefix": "R61",
+      "key": "farmer",
+      "name": "Farmer",
+      "unitId": "tapemind.role.61.farmer",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK FINANCIAL ACTIVITY",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        24,
+        51
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.funds",
+        "live.trade"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Owner approval and risk review.",
+      "purpose": "Yield research with risk disclosure; no deposits, no yield claims.",
+      "path": "src/os/roles/61-farmer/",
+      "worker": "node bin/tapemind-role.js farmer --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/61-farmer.test.js",
+      "tests": [
+        "R61-M1 manifest",
+        "R61-P1 permission boundary",
+        "R61-L1 live actions disabled",
+        "R61-E1 example run + evidence",
+        "R61-S1 emergency stop",
+        "R61-V1 revocation",
+        "R61-H1 human-control boundary",
+        "R61-W1 separate worker process",
+        "R61-B1 researches yields, flags unsustainable APR and never deposits"
+      ]
+    },
+    {
+      "id": 62,
+      "testPrefix": "R62",
+      "key": "hunter",
+      "name": "Hunter",
+      "unitId": "tapemind.role.62.hunter",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        26
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Find grants and bounties in fixtures, check terms and scam signs; no signature.",
+      "path": "src/os/roles/62-hunter/",
+      "worker": "node bin/tapemind-role.js hunter --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/62-hunter.test.js",
+      "tests": [
+        "R62-M1 manifest",
+        "R62-P1 permission boundary",
+        "R62-L1 live actions disabled",
+        "R62-E1 example run + evidence",
+        "R62-S1 emergency stop",
+        "R62-V1 revocation",
+        "R62-H1 human-control boundary",
+        "R62-W1 separate worker process",
+        "R62-B1 lists bounties with scam signs and applies to nothing"
+      ]
+    },
+    {
+      "id": 63,
+      "testPrefix": "R63",
+      "key": "sniper",
+      "name": "Sniper",
+      "unitId": "tapemind.role.63.sniper",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / DO NOT ENABLE AUTONOMOUS TRADING",
+      "mode": "deterministic",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        45
+      ],
+      "permissions": [
+        "sim.market",
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.trade"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Separate governance and security case (not in this build).",
+      "purpose": "Simulated order-book execution model; autonomous trading disabled.",
+      "path": "src/os/roles/63-sniper/",
+      "worker": "node bin/tapemind-role.js sniper --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/63-sniper.test.js",
+      "tests": [
+        "R63-M1 manifest",
+        "R63-P1 permission boundary",
+        "R63-L1 live actions disabled",
+        "R63-E1 example run + evidence",
+        "R63-S1 emergency stop",
+        "R63-V1 revocation",
+        "R63-H1 human-control boundary",
+        "R63-W1 separate worker process",
+        "R63-B1 models order execution; autonomous or live trading is DISABLED"
+      ]
+    },
+    {
+      "id": 64,
+      "testPrefix": "R64",
+      "key": "tank",
+      "name": "Tank",
+      "unitId": "tapemind.role.64.tank",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT; REMOVE AS AMBIGUOUS",
+      "mode": "human-controlled",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        3,
+        59
+      ],
+      "permissions": [
+        "sim.ledger"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.funds"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": "Objective, liability, risk model and permissions defined by a human.",
+      "purpose": "Human-defined risk reserve simulation; refuses to run without a defined objective.",
+      "path": "src/os/roles/64-tank/",
+      "worker": "node bin/tapemind-role.js tank --example --human \"<Name>\"",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/64-tank.test.js",
+      "tests": [
+        "R64-M1 manifest",
+        "R64-P1 permission boundary",
+        "R64-L1 live actions disabled",
+        "R64-E1 example run + evidence",
+        "R64-S1 emergency stop",
+        "R64-V1 revocation",
+        "R64-H1 human-control boundary",
+        "R64-W1 separate worker process",
+        "R64-B1 needs a human-defined objective; reserve moves are DISABLED"
+      ]
+    },
+    {
+      "id": 65,
+      "testPrefix": "R65",
+      "key": "game",
+      "name": "Game",
+      "unitId": "tapemind.role.65.game",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "sandbox-only",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        37
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.simulate",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Separate approval for any real asset.",
+      "purpose": "Isolated game sandbox with no wallet or treasury access.",
+      "path": "src/os/roles/65-game/",
+      "worker": "node bin/tapemind-role.js game --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/65-game.test.js",
+      "tests": [
+        "R65-M1 manifest",
+        "R65-P1 permission boundary",
+        "R65-L1 live actions disabled",
+        "R65-E1 example run + evidence",
+        "R65-S1 emergency stop",
+        "R65-V1 revocation",
+        "R65-H1 human-control boundary",
+        "R65-W1 separate worker process",
+        "R65-B1 solves a sandbox level and has no wallet or prize access"
+      ]
+    },
+    {
+      "id": 66,
+      "testPrefix": "R66",
+      "key": "social",
+      "name": "Social",
+      "unitId": "tapemind.role.66.social",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        69
+      ],
+      "permissions": [
+        "read.evidence",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.publish"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Draft community updates with sources for human review; posting disabled.",
+      "path": "src/os/roles/66-social/",
+      "worker": "node bin/tapemind-role.js social --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/66-social.test.js",
+      "tests": [
+        "R66-M1 manifest",
+        "R66-P1 permission boundary",
+        "R66-L1 live actions disabled",
+        "R66-E1 example run + evidence",
+        "R66-S1 emergency stop",
+        "R66-V1 revocation",
+        "R66-H1 human-control boundary",
+        "R66-W1 separate worker process",
+        "R66-B1 drafts a cited post and never publishes"
+      ]
+    },
+    {
+      "id": 67,
+      "testPrefix": "R67",
+      "key": "support",
+      "name": "Support",
+      "unitId": "tapemind.role.67.support",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "llm-assisted",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2",
+        "Gate 3",
+        "Gate 4"
+      ],
+      "restrictions": [
+        "read-only"
+      ],
+      "dependsOn": [
+        69
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": true,
+      "enableCondition": null,
+      "purpose": "Explain tool use and read-only checks; refuses wallet recovery words and keys; escalates incidents.",
+      "path": "src/os/roles/67-support/",
+      "worker": "node bin/tapemind-role.js support --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/67-support.test.js",
+      "tests": [
+        "R67-M1 manifest",
+        "R67-P1 permission boundary",
+        "R67-L1 live actions disabled",
+        "R67-E1 example run + evidence",
+        "R67-S1 emergency stop",
+        "R67-V1 revocation",
+        "R67-H1 human-control boundary",
+        "R67-W1 separate worker process",
+        "R67-B1 answers from the FAQ and escalates unknown or risky questions"
+      ]
+    },
+    {
+      "id": 68,
+      "testPrefix": "R68",
+      "key": "artist",
+      "name": "Artist",
+      "unitId": "tapemind.role.68.artist",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        69
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Generate labelled visual assets (SVG); no official status implied.",
+      "path": "src/os/roles/68-artist/",
+      "worker": "node bin/tapemind-role.js artist --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/68-artist.test.js",
+      "tests": [
+        "R68-M1 manifest",
+        "R68-P1 permission boundary",
+        "R68-L1 live actions disabled",
+        "R68-E1 example run + evidence",
+        "R68-S1 emergency stop",
+        "R68-V1 revocation",
+        "R68-H1 human-control boundary",
+        "R68-W1 separate worker process",
+        "R68-B1 draws a labelled chart that is not an official mark"
+      ]
+    },
+    {
+      "id": 69,
+      "testPrefix": "R69",
+      "key": "writer",
+      "name": "Writer",
+      "unitId": "tapemind.role.69.writer",
+      "priority": "P1",
+      "sourceStatus": "PLANNED",
+      "mode": "llm-assisted",
+      "gate": "Gate 1",
+      "crossGates": [
+        "Gate 2",
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "human control"
+      ],
+      "dependsOn": [
+        7
+      ],
+      "permissions": [
+        "read.evidence",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Draft documentation and changelogs from verified inputs, keeping limitations.",
+      "path": "src/os/roles/69-writer/",
+      "worker": "node bin/tapemind-role.js writer --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/69-writer.test.js",
+      "tests": [
+        "R69-M1 manifest",
+        "R69-P1 permission boundary",
+        "R69-L1 live actions disabled",
+        "R69-E1 example run + evidence",
+        "R69-S1 emergency stop",
+        "R69-V1 revocation",
+        "R69-H1 human-control boundary",
+        "R69-W1 separate worker process",
+        "R69-B1 drafts documents with evidence references marked as drafts"
+      ]
+    },
+    {
+      "id": 70,
+      "testPrefix": "R70",
+      "key": "emotion",
+      "name": "Emotion",
+      "unitId": "tapemind.role.70.emotion",
+      "priority": "P3",
+      "sourceStatus": "CONCEPT / HIGH-RISK INFERENCE",
+      "mode": "llm-assisted",
+      "gate": "Later (unnumbered)",
+      "crossGates": [],
+      "restrictions": [
+        "human control",
+        "disabled until condition"
+      ],
+      "dependsOn": [
+        31
+      ],
+      "permissions": [
+        "read.fixtures",
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": "Never as a decision input; owner review of any display use.",
+      "purpose": "Uncertain sentiment index from fixtures; never a decision authority.",
+      "path": "src/os/roles/70-emotion/",
+      "worker": "node bin/tapemind-role.js emotion --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/70-emotion.test.js",
+      "tests": [
+        "R70-M1 manifest",
+        "R70-P1 permission boundary",
+        "R70-L1 live actions disabled",
+        "R70-E1 example run + evidence",
+        "R70-S1 emergency stop",
+        "R70-V1 revocation",
+        "R70-H1 human-control boundary",
+        "R70-W1 separate worker process",
+        "R70-B1 produces a cautious sentiment series that is not a decision input"
+      ]
+    },
+    {
+      "id": 71,
+      "testPrefix": "R71",
+      "key": "time",
+      "name": "Time",
+      "unitId": "tapemind.role.71.time",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 3",
+      "crossGates": [
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [],
+      "dependsOn": [],
+      "permissions": [
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Deterministic schedules, retries, freshness windows, rate limits, expiry and a stop route.",
+      "path": "src/os/roles/71-time/",
+      "worker": "node bin/tapemind-role.js time --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/71-time.test.js",
+      "tests": [
+        "R71-M1 manifest",
+        "R71-P1 permission boundary",
+        "R71-L1 live actions disabled",
+        "R71-E1 example run + evidence",
+        "R71-S1 emergency stop",
+        "R71-V1 revocation",
+        "R71-H1 human-control boundary",
+        "R71-W1 separate worker process",
+        "R71-B1 checks freshness and expiry on the simulated clock"
+      ]
+    },
+    {
+      "id": 72,
+      "testPrefix": "R72",
+      "key": "builder",
+      "name": "Builder",
+      "unitId": "tapemind.role.72.builder",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "llm-assisted",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 3",
+        "Gate 4",
+        "Gate 5"
+      ],
+      "restrictions": [
+        "sandbox-only",
+        "human control"
+      ],
+      "dependsOn": [
+        49
+      ],
+      "permissions": [
+        "write.proposal"
+      ],
+      "invokes": [],
+      "liveModelled": [
+        "live.deploy"
+      ],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Draft adapters and UI components from approved specs; untrusted until reviewed; never deployed.",
+      "path": "src/os/roles/72-builder/",
+      "worker": "node bin/tapemind-role.js builder --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/72-builder.test.js",
+      "tests": [
+        "R72-M1 manifest",
+        "R72-P1 permission boundary",
+        "R72-L1 live actions disabled",
+        "R72-E1 example run + evidence",
+        "R72-S1 emergency stop",
+        "R72-V1 revocation",
+        "R72-H1 human-control boundary",
+        "R72-W1 separate worker process",
+        "R72-B1 drafts adapter code that rejects out-of-range inputs; deploy is DISABLED"
+      ]
+    },
+    {
+      "id": 73,
+      "testPrefix": "R73",
+      "key": "energy",
+      "name": "Energy",
+      "unitId": "tapemind.role.73.energy",
+      "priority": "P2",
+      "sourceStatus": "CONCEPT",
+      "mode": "deterministic",
+      "gate": "Gate 2",
+      "crossGates": [
+        "Gate 4"
+      ],
+      "restrictions": [],
+      "dependsOn": [
+        6
+      ],
+      "permissions": [
+        "read.fixtures",
+        "compute.verify",
+        "compute.simulate",
+        "write.report"
+      ],
+      "invokes": [],
+      "liveModelled": [],
+      "runsDuringStop": false,
+      "enableCondition": null,
+      "purpose": "Measure compute/gas/resource use and suggest savings that keep correctness (re-verified).",
+      "path": "src/os/roles/73-energy/",
+      "worker": "node bin/tapemind-role.js energy --example",
+      "buildStatus": "SANDBOX UNIT BUILT",
+      "environment": "sandbox",
+      "liveEnabled": false,
+      "testFile": "test/roles/73-energy.test.js",
+      "tests": [
+        "R73-M1 manifest",
+        "R73-P1 permission boundary",
+        "R73-L1 live actions disabled",
+        "R73-E1 example run + evidence",
+        "R73-S1 emergency stop",
+        "R73-V1 revocation",
+        "R73-H1 human-control boundary",
+        "R73-W1 separate worker process",
+        "R73-B1 measures simulated evaluation cost, not gas or money"
+      ]
+    }
+  ]
+}

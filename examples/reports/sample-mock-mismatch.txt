@@ -1,0 +1,70 @@
+*** MOCK DATA - NOT A BLOCKCHAIN VERIFICATION. Every value below comes from an in-memory fake node and fake addresses. ***
+
+TapeMind Verifier 0.1.0 - verification report (tapemind-report/1)
+------------------------------------------------------------------------
+RESULT: MOCK DATA (mock outcome: MISMATCH)
+  MOCK DATA, not a chain verification. With these fixtures the outcome would be MISMATCH: The circuit's on-chain outputs differ from the spec on 3 of 4 checked inputs.
+
+Chain
+  network:        MOCK (no chain, local fixtures) (expected chain ID 31337, node reported 31337)
+  pinned block:   1000000 at 2026-12-16T12:56:36.000Z (hash 0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbf4240)
+  RPC:            mock://tapemind-fixtures
+  addresses from: fake addresses, mock only
+
+Circuit
+  processor:      0x000000000000000000000000000000000000aa01
+  circuit ID:     2
+  dimensions:     2 in / 1 out / 0 state bits / 4 gates (circuitInfo)
+  processor name: MockFixtures (not a real processor) (on-chain name(), unverified label)
+  circuit owner:  0x000000000000000000000000000000000000beef
+  netlist:        28 bytes, sha256 0xd3f8f3a8316a49023a82436e92607f77a51e7f1b96b614b3d71417372f3f6a9f
+  decoded:        4 NAND, 0 LATCH, 0 REF (TAP-02 Draft (2026-10-04))
+
+Implementation state at the pinned block
+  circuit impl:   0x000000000000000000000000000000000000c1c1 (matches pinned list)
+  proxy codehash: 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182 (matches)
+  factory impl:   0x000000000000000000000000000000000000f1f1 (matches)
+  factory sealed: NO - code can still be upgraded
+
+Spec
+  name:           AND2
+  sha256:         0x76d2b29c7bebdbcd3f7fe4ec39a0e7f210a6eaf5af12053e239d4435e6394ea8
+  inputs:         a, b
+  outputs:        y
+
+Method and coverage
+  Exhaustive: all 4 input combinations evaluated on-chain at block 1000000.
+  local TAP-02 cross-check: agree (4/4 agree)
+
+Checks
+  [PASS   ] Chain ID: eth_chainId = 31337
+  [PASS   ] Block freshness: pinned block 1000000, 0s old
+  [PASS   ] Processor registered with factory: factory 0x000000000000000000000000000000000000f0f0.isCPU(0x000000000000000000000000000000000000aa01) = true
+  [PASS   ] Circuit implementation matches pinned list: beacon.implementation() = 0x000000000000000000000000000000000000c1c1; listed 0x000000000000000000000000000000000000c1c1
+  [PASS   ] Processor proxy code hash matches pinned list: keccak256(code) = 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182; listed 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182
+  [PASS   ] Factory implementation matches pinned list: ERC-1967 slot = 0x000000000000000000000000000000000000f1f1; listed 0x000000000000000000000000000000000000f1f1
+  [WARN   ] Factory sealed (no further upgrades): isSealed() = false: the factory owner can still upgrade circuit code
+  [PASS   ] Netlist decodes and is well-formed (TAP-02 §3): 4 NAND, 0 LATCH, 0 REF
+  [PASS   ] circuitInfo matches decoded netlist: circuitInfo nState=0, gateCount=4; decoded nState=0, gates=4
+  [PASS   ] Spec dimensions match circuit: 2 in / 1 out
+  [FAIL   ] On-chain outputs match spec: 3 of 4 checked inputs differ
+
+Counterexamples (3 shown of 3)
+  input 1 [a=1 b=0]  expected y=0  got y=1
+  input 2 [a=0 b=1]  expected y=0  got y=1
+  input 3 [a=1 b=1]  expected y=1  got y=0
+
+Warnings
+  - The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only.
+
+RPC usage: 13 HTTP requests, 16 calls, 0 retries, rate limited: no
+
+Reproduce (from the project folder)
+  node bin/tapemind.js verify --network mock --scenario xor-vs-and --spec examples/specs/and2.json
+  Run in the project folder. The spec file must hash to 0x76d2b29c7bebdbcd3f7fe4ec39a0e7f210a6eaf5af12053e239d4435e6394ea8.
+
+------------------------------------------------------------------------
+Created 2026-12-16T12:56:36.869Z. Report sha256 0x49757c20a027776574b164c27b553885a12ee02f3dca9bf6c67f51af46e2630e.
+This report was not published on-chain or anywhere else by TapeMind.
+
+This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.

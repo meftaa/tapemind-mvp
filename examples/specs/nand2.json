@@ -1,0 +1,17 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "NAND2",
+  "description": "Two-input NAND gate.",
+  "kind": "combinational",
+  "definition": {
+    "type": "builtin",
+    "id": "NAND2"
+  },
+  "inputSemantics": {
+    "a": "input bit 0 (TAP-02 LSB-first packing)",
+    "b": "input bit 1"
+  },
+  "assumptions": [
+    "The circuit has exactly 2 inputs and 1 output."
+  ]
+}

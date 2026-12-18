@@ -1,0 +1,36 @@
+{
+  "name": "tapemind-mvp",
+  "version": "0.1.0",
+  "description": "Read-only verifier and watcher for TapeOut circuits: checks a circuit against a declared spec, exports a reproducible report, and watches for drift. No signing, no transactions.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "tapemind": "bin/tapemind.js"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node scripts/run-tests.js",
+    "verify": "node bin/tapemind.js verify",
+    "watch": "node bin/tapemind.js watch",
+    "sample-report": "node scripts/sample-reports.js",
+    "candidate": "node bin/tapemind.js candidate --spec examples/specs/spend-cap.json",
+    "arena": "node bin/tapemind.js arena --spec examples/specs/spend-cap.json --builtin",
+    "arena:check": "node bin/tapemind.js arena --check examples/arena/arena-spend-cap.json --spec examples/specs/spend-cap.json examples/arena/candidates/borrow-ripple.json examples/arena/candidates/mux-chain.json",
+    "test:os": "node scripts/run-tests.js test/os",
+    "test:roles": "node scripts/run-tests.js test/roles",
+    "os": "node bin/tapemind.js os",
+    "os:roles": "node bin/tapemind.js os roles",
+    "os:run": "node bin/tapemind.js os run --goal \"Allow a payment only when the amount is at most the cap\"",
+    "os:demo": "node bin/tapemind.js os demo",
+    "os:qualify": "node bin/tapemind.js os qualify",
+    "os:relays": "node bin/tapemind.js os relays",
+    "os:manifests": "node scripts/gen-os-manifests.js",
+    "os:manifests:check": "node scripts/gen-os-manifests.js --check",
+    "role": "node bin/tapemind-role.js",
+    "os:matrix": "node scripts/gen-role-matrix.js",
+    "os:matrix:check": "node scripts/gen-role-matrix.js --check"
+  }
+}

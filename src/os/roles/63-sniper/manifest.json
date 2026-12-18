@@ -1,0 +1,48 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 63,
+  "key": "sniper",
+  "unitId": "tapemind.role.63.sniper",
+  "name": "Sniper",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT / DO NOT ENABLE AUTONOMOUS TRADING",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Simulated order-book execution model; autonomous trading disabled.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    45
+  ],
+  "permissions": {
+    "can": [
+      "sim.market",
+      "compute.simulate",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.trade"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Separate governance and security case (not in this build)."
+  },
+  "tests": "test/roles/63-sniper.test.js"
+}

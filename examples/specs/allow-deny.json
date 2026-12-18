@@ -1,0 +1,30 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "Allow/deny policy",
+  "description": "Allow when the recipient is allowlisted, the amount is within the cap and the kill switch is off. A denylisted recipient is always denied.",
+  "kind": "combinational",
+  "inputs": [
+    "allowlisted",
+    "denylisted",
+    "within_cap",
+    "kill_switch"
+  ],
+  "outputs": [
+    "allow"
+  ],
+  "definition": {
+    "type": "expr",
+    "outputs": {
+      "allow": "allowlisted and not denylisted and within_cap and not kill_switch"
+    }
+  },
+  "inputSemantics": {
+    "allowlisted": "recipient is on the allowlist",
+    "denylisted": "recipient is on the denylist",
+    "within_cap": "amount is within the spending cap",
+    "kill_switch": "1 = a human has paused all payments"
+  },
+  "assumptions": [
+    "The flags are computed correctly by whatever feeds this circuit. The circuit cannot check that."
+  ]
+}

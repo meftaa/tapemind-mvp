@@ -1,0 +1,5345 @@
+TapeMind MVP + TapeMind OS local sandbox runtime - full output of 'npm test' from a clean extraction
+Timestamp (UTC, build container system clock): 2026-12-17T10:05:04Z. The 8 vs 16 December date discrepancy is unresolved; see 'Dates' in README.md.
+Node: v22.23.5   npm: 10.9.9   OS: Linux x86_64, Ubuntu 24.04.5 LTS, kernel 6.18.44-fc-v2771
+Run by: the agent, in the build container. Not run on Windows or Node 20 by the agent.
+Clean copy: the project was zipped, then extracted into an empty temporary folder (no node_modules, no caches, no state folder). The tests need no network access.
+test script in package.json: node scripts/run-tests.js (test/*.test.js, then test/os/*.test.js, then test/roles/*.test.js)
+Also run in the same clean copy: npm run arena:check (exit 0), npm run os:manifests:check (exit 0), npm run os:matrix:check (exit 0).
+Result: 887 tests, 887 pass, 0 fail, 0 skipped (baseline 163 + 724 TapeMind OS tests).
+
+
+> tapemind-mvp@0.1.0 test
+> node scripts/run-tests.js
+
+TAP version 13
+# Subtest: hand-checked netlists have the expected NAND logic depth
+ok 1 - hand-checked netlists have the expected NAND logic depth
+  ---
+  duration_ms: 5.358514
+  type: 'test'
+  ...
+# Subtest: depth of the real constructions, cross-checked independently, and on many generated netlists
+ok 2 - depth of the real constructions, cross-checked independently, and on many generated netlists
+  ---
+  duration_ms: 12.000462
+  type: 'test'
+  ...
+# Subtest: the Arena computes depth itself from the validated netlist and ignores any depth a candidate declares
+ok 3 - the Arena computes depth itself from the validated netlist and ignores any depth a candidate declares
+  ---
+  duration_ms: 41.723958
+  type: 'test'
+  ...
+# Subtest: equal NAND count but different depth: the shallower candidate dominates; byte size never decides
+ok 4 - equal NAND count but different depth: the shallower candidate dominates; byte size never decides
+  ---
+  duration_ms: 9.731761
+  type: 'test'
+  ...
+# Subtest: dominance across different NAND counts: borrow-ripple dominates mux-chain
+ok 5 - dominance across different NAND counts: borrow-ripple dominates mux-chain
+  ---
+  duration_ms: 6.24133
+  type: 'test'
+  ...
+# Subtest: ties: equal NAND count and equal depth with nothing better is a tie, not a winner
+ok 6 - ties: equal NAND count and equal depth with nothing better is a tie, not a winner
+  ---
+  duration_ms: 10.729169
+  type: 'test'
+  ...
+# Subtest: trade-offs: fewer NAND vs lower depth gives no overall winner and no weighted score
+ok 7 - trade-offs: fewer NAND vs lower depth gives no overall winner and no weighted score
+  ---
+  duration_ms: 18.370622
+  type: 'test'
+  ...
+# Subtest: failed, malformed or incompletely checked candidates get no metrics, and nothing is compared
+ok 8 - failed, malformed or incompletely checked candidates get no metrics, and nothing is compared
+  ---
+  duration_ms: 22.349784
+  type: 'test'
+  ...
+# Subtest: reports are deterministic, and the re-check reproduces them and catches altered depth or Pareto fields
+ok 9 - reports are deterministic, and the re-check reproduces them and catches altered depth or Pareto fields
+  ---
+  duration_ms: 53.210036
+  type: 'test'
+  ...
+# Subtest: the depth code is offline and side-effect free
+ok 10 - the depth code is offline and side-effect free
+  ---
+  duration_ms: 54.64836
+  type: 'test'
+  ...
+# Subtest: an unchanged saved report is reproduced exactly; formatting and key order are ignored, string values are not
+ok 11 - an unchanged saved report is reproduced exactly; formatting and key order are ignored, string values are not
+  ---
+  duration_ms: 229.277433
+  type: 'test'
+  ...
+# Subtest: edited report fields are caught even when the report's own hash is recomputed
+ok 12 - edited report fields are caught even when the report's own hash is recomputed
+  ---
+  duration_ms: 228.525064
+  type: 'test'
+  ...
+# Subtest: changed or mismatched spec and candidate inputs fail closed
+ok 13 - changed or mismatched spec and candidate inputs fail closed
+  ---
+  duration_ms: 193.887286
+  type: 'test'
+  ...
+# Subtest: malformed reports, specs and candidate files fail closed with an explanation
+ok 14 - malformed reports, specs and candidate files fail closed with an explanation
+  ---
+  duration_ms: 477.027756
+  type: 'test'
+  ...
+# Subtest: a re-check never upgrades a result: failed-closed reports stay failed, and a pass needs every check
+ok 15 - a re-check never upgrades a result: failed-closed reports stay failed, and a pass needs every check
+  ---
+  duration_ms: 97.556356
+  type: 'test'
+  ...
+# Subtest: scope limit: a consistent replacement of the report AND its inputs is not detectable
+ok 16 - scope limit: a consistent replacement of the report AND its inputs is not detectable
+  ---
+  duration_ms: 5.881441
+  type: 'test'
+  ...
+# Subtest: the re-check is offline, never selects or promotes, and keeps paths Windows-safe
+ok 17 - the re-check is offline, never selects or promotes, and keeps paths Windows-safe
+  ---
+  duration_ms: 120.706546
+  type: 'test'
+  ...
+# Subtest: an older (v1) saved Arena report is refused, never treated as current, and cannot be relabelled as current
+ok 18 - an older (v1) saved Arena report is refused, never treated as current, and cannot be relabelled as current
+  ---
+  duration_ms: 111.900231
+  type: 'test'
+  ...
+# Subtest: two distinct candidates for the same spec are evaluated and reported reproducibly
+ok 19 - two distinct candidates for the same spec are evaluated and reported reproducibly
+  ---
+  duration_ms: 205.709616
+  type: 'test'
+  ...
+# Subtest: exhaustive coverage is exactly 256/256, confirmed by an independent TAP-02 run of every passing netlist
+ok 20 - exhaustive coverage is exactly 256/256, confirmed by an independent TAP-02 run of every passing netlist
+  ---
+  duration_ms: 11.210412
+  type: 'test'
+  ...
+# Subtest: a wrong candidate, mismatched spec, malformed artifact, changed hash or incomplete check cannot pass or be promoted
+ok 21 - a wrong candidate, mismatched spec, malformed artifact, changed hash or incomplete check cannot pass or be promoted
+  ---
+  duration_ms: 339.146515
+  type: 'test'
+  ...
+# Subtest: cost metrics are reported only for fully passing candidates and labelled as local structural measurements
+ok 22 - cost metrics are reported only for fully passing candidates and labelled as local structural measurements
+  ---
+  duration_ms: 8.327498
+  type: 'test'
+  ...
+# Subtest: ties are reported as ties: no automatic winner, selection or promotion
+ok 23 - ties are reported as ties: no automatic winner, selection or promotion
+  ---
+  duration_ms: 20.733331
+  type: 'test'
+  ...
+# Subtest: the Arena performs no network access and cannot sign, send transactions or tape out
+ok 24 - the Arena performs no network access and cannot sign, send transactions or tape out
+  ---
+  duration_ms: 34.932612
+  type: 'test'
+  ...
+# Subtest: Arena paths stay Windows-safe and reports carry no file paths
+ok 25 - Arena paths stay Windows-safe and reports carry no file paths
+  ---
+  duration_ms: 0.492501
+  type: 'test'
+  ...
+# Subtest: spend-cap example spec is exactly the requested policy (reused unchanged)
+ok 26 - spend-cap example spec is exactly the requested policy (reused unchanged)
+  ---
+  duration_ms: 2.06819
+  type: 'test'
+  ...
+# Subtest: all 256 amount/cap pairs: candidate passes, and an independent TAP-02 run of its bytes equals a <= c
+ok 27 - all 256 amount/cap pairs: candidate passes, and an independent TAP-02 run of its bytes equals a <= c
+  ---
+  duration_ms: 29.70505
+  type: 'test'
+  ...
+# Subtest: boundary cases: equal, 0/0, 15/15, amount > cap, amount < cap
+ok 28 - boundary cases: equal, 0/0, 15/15, amount > cap, amount < cap
+  ---
+  duration_ms: 0.549496
+  type: 'test'
+  ...
+# Subtest: bit packing is LSB first: pins 0-3 amount, pins 4-7 cap
+ok 29 - bit packing is LSB first: pins 0-3 amount, pins 4-7 cap
+  ---
+  duration_ms: 6.990228
+  type: 'test'
+  ...
+# Subtest: values outside 0-15 are rejected before any evaluation
+ok 30 - values outside 0-15 are rejected before any evaluation
+  ---
+  duration_ms: 0.646013
+  type: 'test'
+  ...
+# Subtest: output pin order and padding: allow is the last signal, one byte, high bits zero
+ok 31 - output pin order and padding: allow is the last signal, one byte, high bits zero
+  ---
+  duration_ms: 3.586232
+  type: 'test'
+  ...
+# Subtest: netlist is well-formed TAP-02 and NAND-only (no LATCH, no REF, no state)
+ok 32 - netlist is well-formed TAP-02 and NAND-only (no LATCH, no REF, no state)
+  ---
+  duration_ms: 2.037799
+  type: 'test'
+  ...
+# Subtest: deterministic: identical spec and compiler version give byte-identical netlist, hashes and artifact
+ok 33 - deterministic: identical spec and compiler version give byte-identical netlist, hashes and artifact
+  ---
+  duration_ms: 189.895128
+  type: 'test'
+  ...
+# Subtest: dead-gate pruning keeps record order and the output gate last
+ok 34 - dead-gate pruning keeps record order and the output gate last
+  ---
+  duration_ms: 1.059645
+  type: 'test'
+  ...
+# Subtest: malformed or unsupported specs are refused before anything is generated
+ok 35 - malformed or unsupported specs are refused before anything is generated
+  ---
+  duration_ms: 76.298478
+  type: 'test'
+  ...
+# Subtest: a faulty generator never produces a success label
+ok 36 - a faulty generator never produces a success label
+  ---
+  duration_ms: 11.767031
+  type: 'test'
+  ...
+# Subtest: verifier mismatch, incomplete sweep or hash mismatch can never pass
+ok 37 - verifier mismatch, incomplete sweep or hash mismatch can never pass
+  ---
+  duration_ms: 6.846384
+  type: 'test'
+  ...
+# Subtest: CLI --check re-verifies an artifact from scratch and fails closed on tampering
+ok 38 - CLI --check re-verifies an artifact from scratch and fails closed on tampering
+  ---
+  duration_ms: 317.019798
+  type: 'test'
+  ...
+# Subtest: a local candidate cannot be mistaken for an on-chain circuit or a live report
+ok 39 - a local candidate cannot be mistaken for an on-chain circuit or a live report
+  ---
+  duration_ms: 67.978111
+  type: 'test'
+  ...
+# Subtest: the user's live BSC \#3151 reports are unchanged byte for byte
+ok 40 - the user's live BSC \#3151 reports are unchanged byte for byte
+  ---
+  duration_ms: 0.221207
+  type: 'test'
+  ...
+# Subtest: separation: live verify/watch code never imports the generator; the generator never touches the network
+ok 41 - separation: live verify/watch code never imports the generator; the generator never touches the network
+  ---
+  duration_ms: 0.994683
+  type: 'test'
+  ...
+# Subtest: UI: the local candidate panel is served and labelled local-only
+ok 42 - UI: the local candidate panel is served and labelled local-only
+  ---
+  duration_ms: 29.93375
+  type: 'test'
+  ...
+# Subtest: the shipped example artifact in examples/candidates equals a fresh local build
+ok 43 - the shipped example artifact in examples/candidates equals a fresh local build
+  ---
+  duration_ms: 0.284678
+  type: 'test'
+  ...
+# Subtest: keccak256 known answers
+ok 44 - keccak256 known answers
+  ---
+  duration_ms: 2.685353
+  type: 'test'
+  ...
+# Subtest: every selector used matches its signature (and the TAP-02 published selectors)
+ok 45 - every selector used matches its signature (and the TAP-02 published selectors)
+  ---
+  duration_ms: 7.535148
+  type: 'test'
+  ...
+# Subtest: no state-changing function is reachable through the adapter table
+ok 46 - no state-changing function is reachable through the adapter table
+  ---
+  duration_ms: 0.344664
+  type: 'test'
+  ...
+# Subtest: ERC-1967 implementation slot
+ok 47 - ERC-1967 implementation slot
+  ---
+  duration_ms: 0.484405
+  type: 'test'
+  ...
+# Subtest: ABI bytes decoding is strict
+ok 48 - ABI bytes decoding is strict
+  ---
+  duration_ms: 1.996049
+  type: 'test'
+  ...
+# Subtest: bool, address and word decoders reject dirty data
+ok 49 - bool, address and word decoders reject dirty data
+  ---
+  duration_ms: 0.535738
+  type: 'test'
+  ...
+# Subtest: calldata encoding of eval(id, bytes)
+ok 50 - calldata encoding of eval(id, bytes)
+  ---
+  duration_ms: 0.164181
+  type: 'test'
+  ...
+# Subtest: input validation
+ok 51 - input validation
+  ---
+  duration_ms: 0.520063
+  type: 'test'
+  ...
+# Subtest: RPC URLs are redacted before they reach a report
+ok 52 - RPC URLs are redacted before they reach a report
+  ---
+  duration_ms: 0.509684
+  type: 'test'
+  ...
+# Subtest: canonical JSON is key-order independent
+ok 53 - canonical JSON is key-order independent
+  ---
+  duration_ms: 0.366458
+  type: 'test'
+  ...
+# Subtest: OS-C1 exactly 73 distinct roles: 71 catalogued originals plus Verifier and Watcher
+ok 54 - OS-C1 exactly 73 distinct roles: 71 catalogued originals plus Verifier and Watcher
+  ---
+  duration_ms: 2.770966
+  type: 'test'
+  ...
+# Subtest: OS-C2 modes and priorities match the master catalog counts
+ok 55 - OS-C2 modes and priorities match the master catalog counts
+  ---
+  duration_ms: 0.288609
+  type: 'test'
+  ...
+# Subtest: OS-C3 the ecosystem phase is unnumbered "Later", never "Gate 6"
+ok 56 - OS-C3 the ecosystem phase is unnumbered "Later", never "Gate 6"
+  ---
+  duration_ms: 0.298488
+  type: 'test'
+  ...
+# Subtest: OS-C4 every role is a separate deployable unit with manifest, entry, tests and sandbox config
+ok 57 - OS-C4 every role is a separate deployable unit with manifest, entry, tests and sandbox config
+  ---
+  duration_ms: 65.603856
+  type: 'test'
+  ...
+# Subtest: OS-C5 generated manifests are in sync with the catalog
+ok 58 - OS-C5 generated manifests are in sync with the catalog
+  ---
+  duration_ms: 53.497727
+  type: 'test'
+  ...
+# Subtest: OS-C6 the 71 vs 74 wording in the sources is recorded, not resolved by inventing a role
+ok 59 - OS-C6 the 71 vs 74 wording in the sources is recorded, not resolved by inventing a role
+  ---
+  duration_ms: 0.28109
+  type: 'test'
+  ...
+# Subtest: OS-C7 docs/ROLE_MATRIX.md and docs/role-matrix.json are generated from the built units and up to date
+ok 60 - OS-C7 docs/ROLE_MATRIX.md and docs/role-matrix.json are generated from the built units and up to date
+  ---
+  duration_ms: 56.922734
+  type: 'test'
+  ...
+# Subtest: OS-X1 policies are bounded and evaluate exactly; out-of-domain values are rejected
+ok 61 - OS-X1 policies are bounded and evaluate exactly; out-of-domain values are rejected
+  ---
+  duration_ms: 0.973668
+  type: 'test'
+  ...
+# Subtest: OS-X2 up to 100 bounded variants, each passes the exhaustive local check
+ok 62 - OS-X2 up to 100 bounded variants, each passes the exhaustive local check
+  ---
+  duration_ms: 29.438639
+  type: 'test'
+  ...
+# Subtest: OS-X3 the NAND optimiser keeps behaviour and never grows the circuit
+ok 63 - OS-X3 the NAND optimiser keeps behaviour and never grows the circuit
+  ---
+  duration_ms: 3.102544
+  type: 'test'
+  ...
+# Subtest: OS-X4 the sandbox arena ranks only passing candidates and fails closed on a wrong one
+ok 64 - OS-X4 the sandbox arena ranks only passing candidates and fails closed on a wrong one
+  ---
+  duration_ms: 1.771923
+  type: 'test'
+  ...
+# Subtest: OS-X5 mutation and crossover make new untrusted children and leave parents unchanged
+ok 65 - OS-X5 mutation and crossover make new untrusted children and leave parents unchanged
+  ---
+  duration_ms: 1.622128
+  type: 'test'
+  ...
+# Subtest: OS-X6 version store: promote needs Guardian eligibility and a genuine approval; rollback forces re-verification
+ok 66 - OS-X6 version store: promote needs Guardian eligibility and a genuine approval; rollback forces re-verification
+  ---
+  duration_ms: 2.574731
+  type: 'test'
+  ...
+# Subtest: OS-L1 tapemind os roles lists 73 units
+ok 67 - OS-L1 tapemind os roles lists 73 units
+  ---
+  duration_ms: 70.069262
+  type: 'test'
+  ...
+# Subtest: OS-L2 tapemind os run: waits without an operator, ELIGIBLE with one; exports verify
+ok 68 - OS-L2 tapemind os run: waits without an operator, ELIGIBLE with one; exports verify
+  ---
+  duration_ms: 384.548369
+  type: 'test'
+  ...
+# Subtest: OS-L3 stop and resume need a named human and persist in the state folder
+ok 69 - OS-L3 stop and resume need a named human and persist in the state folder
+  ---
+  duration_ms: 519.887456
+  type: 'test'
+  ...
+# Subtest: OS-L4 tapemind os qualify runs the default 1,000-decision simulation
+ok 70 - OS-L4 tapemind os qualify runs the default 1,000-decision simulation
+  ---
+  duration_ms: 157.330764
+  type: 'test'
+  ...
+# Subtest: OS-L5 tapemind os relays reports fixture health and no endpoint rotation
+ok 71 - OS-L5 tapemind os relays reports fixture health and no endpoint rotation
+  ---
+  duration_ms: 71.700881
+  type: 'test'
+  ...
+# Subtest: OS-L6 the role worker refuses an unknown role and a human control without a named human
+ok 72 - OS-L6 the role worker refuses an unknown role and a human control without a named human
+  ---
+  duration_ms: 188.578574
+  type: 'test'
+  ...
+# Subtest: OS-E1 Agent DAO: one vote per member, advisory result, human veto wins, execution DISABLED
+ok 73 - OS-E1 Agent DAO: one vote per member, advisory result, human veto wins, execution DISABLED
+  ---
+  duration_ms: 72.433096
+  type: 'test'
+  ...
+# Subtest: OS-E2 Agent Economy: rewards and penalties only from evidence, each used once, SIM credits conserved
+ok 74 - OS-E2 Agent Economy: rewards and penalties only from evidence, each used once, SIM credits conserved
+  ---
+  duration_ms: 28.328232
+  type: 'test'
+  ...
+# Subtest: OS-E3 reputation proposes restrictions; only a named human decision changes a permission
+ok 75 - OS-E3 reputation proposes restrictions; only a named human decision changes a permission
+  ---
+  duration_ms: 13.593101
+  type: 'test'
+  ...
+# Subtest: OS-K1 live and human capabilities are never grantable to a role
+ok 76 - OS-K1 live and human capabilities are never grantable to a role
+  ---
+  duration_ms: 1.590452
+  type: 'test'
+  ...
+# Subtest: OS-K2 evidence log is hash-chained, frozen, tamper-evident and corrections never rewrite
+ok 77 - OS-K2 evidence log is hash-chained, frozen, tamper-evident and corrections never rewrite
+  ---
+  duration_ms: 1.300278
+  type: 'test'
+  ...
+# Subtest: OS-K3 evidence export verifies offline, detects tampering and is never published
+ok 78 - OS-K3 evidence export verifies offline, detects tampering and is never published
+  ---
+  duration_ms: 0.588611
+  type: 'test'
+  ...
+# Subtest: OS-K4 human console: named people only, scoped, subject-bound, expiring, forgery-proof
+ok 79 - OS-K4 human console: named people only, scoped, subject-bound, expiring, forgery-proof
+  ---
+  duration_ms: 1.903332
+  type: 'test'
+  ...
+# Subtest: OS-K5 emergency stop, revoke, restore and permission decisions are human acts recorded as evidence
+ok 80 - OS-K5 emergency stop, revoke, restore and permission decisions are human acts recorded as evidence
+  ---
+  duration_ms: 2.199764
+  type: 'test'
+  ...
+# Subtest: OS-K6 human console state persists in a state folder
+ok 81 - OS-K6 human console state persists in a state folder
+  ---
+  duration_ms: 6.153707
+  type: 'test'
+  ...
+# Subtest: OS-K7 simulated clock only moves forward and starts at the fixed epoch
+ok 82 - OS-K7 simulated clock only moves forward and starts at the fixed epoch
+  ---
+  duration_ms: 0.279162
+  type: 'test'
+  ...
+# Subtest: OS-K8 budget caps reject out-of-range input deterministically and touch no wallet
+ok 83 - OS-K8 budget caps reject out-of-range input deterministically and touch no wallet
+  ---
+  duration_ms: 0.373432
+  type: 'test'
+  ...
+# Subtest: OS-K9 simulated ledger accepts only sim: accounts and conserves balances
+ok 84 - OS-K9 simulated ledger accepts only sim: accounts and conserves balances
+  ---
+  duration_ms: 0.471434
+  type: 'test'
+  ...
+# Subtest: OS-K10 canonical hashing and seeded randomness are deterministic
+ok 85 - OS-K10 canonical hashing and seeded randomness are deterministic
+  ---
+  duration_ms: 0.366901
+  type: 'test'
+  ...
+# Subtest: OS-K11 runtime: allow-listed invocation only, depth limit, no live action ever performed
+ok 86 - OS-K11 runtime: allow-listed invocation only, depth limit, no live action ever performed
+  ---
+  duration_ms: 64.796864
+  type: 'test'
+  ...
+# Subtest: OS-P1 TapeAudit checks hash, source, retention and availability separately, plus evidence presence
+ok 87 - OS-P1 TapeAudit checks hash, source, retention and availability separately, plus evidence presence
+  ---
+  duration_ms: 68.585653
+  type: 'test'
+  ...
+# Subtest: OS-P2 RelayWatch reads fixtures, proposes a reroute only to an allow-listed healthy relay, never rotates
+ok 88 - OS-P2 RelayWatch reads fixtures, proposes a reroute only to an allow-listed healthy relay, never rotates
+  ---
+  duration_ms: 0.968243
+  type: 'test'
+  ...
+# Subtest: OS-P3 TapeTrust scores local evidence with provenance; weights change only with a human approval
+ok 89 - OS-P3 TapeTrust scores local evidence with provenance; weights change only with a human approval
+  ---
+  duration_ms: 16.259339
+  type: 'test'
+  ...
+# Subtest: OS-P4 Audit Trail exports a verifiable local file; tampering is detected; publication is DISABLED
+ok 90 - OS-P4 Audit Trail exports a verifiable local file; tampering is detected; publication is DISABLED
+  ---
+  duration_ms: 8.586543
+  type: 'test'
+  ...
+# Subtest: OS-P5 Self-healing detects simulated failures and proposes; nothing applies without a human approval
+ok 91 - OS-P5 Self-healing detects simulated failures and proposes; nothing applies without a human approval
+  ---
+  duration_ms: 11.338931
+  type: 'test'
+  ...
+# Subtest: OS-P6 Self-healing rollback is a sandbox pointer move that needs approval and forces re-verification
+ok 92 - OS-P6 Self-healing rollback is a sandbox pointer move that needs approval and forces re-verification
+  ---
+  duration_ms: 6.126634
+  type: 'test'
+  ...
+# Subtest: OS-Q1 1,000 simulated decisions qualify a verified circuit, and say what that does not mean
+ok 93 - OS-Q1 1,000 simulated decisions qualify a verified circuit, and say what that does not mean
+  ---
+  duration_ms: 144.70034
+  type: 'test'
+  ...
+# Subtest: OS-Q2 qualification is reproducible and the count is configurable within bounds
+ok 94 - OS-Q2 qualification is reproducible and the count is configurable within bounds
+  ---
+  duration_ms: 74.74076
+  type: 'test'
+  ...
+# Subtest: OS-Q3 a wrong circuit is not qualified, with or without the verification step
+ok 95 - OS-Q3 a wrong circuit is not qualified, with or without the verification step
+  ---
+  duration_ms: 38.656241
+  type: 'test'
+  ...
+# Subtest: OS-Q4 qualification uses SIM accounts only and performs no live action
+ok 96 - OS-Q4 qualification uses SIM accounts only and performs no live action
+  ---
+  duration_ms: 35.320028
+  type: 'test'
+  ...
+# Subtest: OS-S1 secret-words.js exports only a regular expression and fixed refusal text
+ok 97 - OS-S1 secret-words.js exports only a regular expression and fixed refusal text
+  ---
+  duration_ms: 1.716381
+  type: 'test'
+  ...
+# Subtest: OS-S2 roles that use the pattern refuse, flag or decline to store; they never echo the secret
+ok 98 - OS-S2 roles that use the pattern refuse, flag or decline to store; they never echo the secret
+  ---
+  duration_ms: 63.116523
+  type: 'test'
+  ...
+# Subtest: OS-W1 the full path with named approvals ends ELIGIBLE with the live action disabled
+ok 99 - OS-W1 the full path with named approvals ends ELIGIBLE with the live action disabled
+  ---
+  duration_ms: 186.653911
+  type: 'test'
+  ...
+# Subtest: OS-W2 without a named operator the workflow waits at the policy gate and builds nothing trusted
+ok 100 - OS-W2 without a named operator the workflow waits at the policy gate and builds nothing trusted
+  ---
+  duration_ms: 8.60636
+  type: 'test'
+  ...
+# Subtest: OS-W3 a Bangla goal reaches the same eligible result as the English one
+ok 101 - OS-W3 a Bangla goal reaches the same eligible result as the English one
+  ---
+  duration_ms: 118.596968
+  type: 'test'
+  ...
+# Subtest: OS-W4 an ambiguous goal asks for clarification instead of guessing
+ok 102 - OS-W4 an ambiguous goal asks for clarification instead of guessing
+  ---
+  duration_ms: 7.825321
+  type: 'test'
+  ...
+# Subtest: OS-W5 the unresolved processor implementation mismatch blocks at the Guardian
+ok 103 - OS-W5 the unresolved processor implementation mismatch blocks at the Guardian
+  ---
+  duration_ms: 51.967707
+  type: 'test'
+  ...
+# Subtest: OS-W6 an injected fault is diagnosed, repaired as a new candidate, re-checked and learned from
+ok 104 - OS-W6 an injected fault is diagnosed, repaired as a new candidate, re-checked and learned from
+  ---
+  duration_ms: 67.248189
+  type: 'test'
+  ...
+# Subtest: OS-W7 without a release approval the Guardian path waits; promotion needs its own approval
+ok 105 - OS-W7 without a release approval the Guardian path waits; promotion needs its own approval
+  ---
+  duration_ms: 91.916598
+  type: 'test'
+  ...
+# Subtest: OS-W8 an emergency stop by a human halts the workflow
+ok 106 - OS-W8 an emergency stop by a human halts the workflow
+  ---
+  duration_ms: 5.027209
+  type: 'test'
+  ...
+# Subtest: OS-W9 the workflow is deterministic apart from approval tags and its audit export verifies
+ok 107 - OS-W9 the workflow is deterministic apart from approval tags and its audit export verifies
+  ---
+  duration_ms: 93.500906
+  type: 'test'
+  ...
+# Subtest: no report: nothing is met
+ok 108 - no report: nothing is met
+  ---
+  duration_ms: 1.556469
+  type: 'test'
+  ...
+# Subtest: mock reports never count toward readiness
+ok 109 - mock reports never count toward readiness
+  ---
+  duration_ms: 19.042974
+  type: 'test'
+  ...
+# Subtest: a verified live-shaped report still leaves unsealed upgradeability, wallet and data items open
+ok 110 - a verified live-shaped report still leaves unsealed upgradeability, wallet and data items open
+  ---
+  duration_ms: 15.72895
+  type: 'test'
+  ...
+# Subtest: guardian note distinguishes blocking policy from human emergency stop
+ok 111 - guardian note distinguishes blocking policy from human emergency stop
+  ---
+  duration_ms: 0.211424
+  type: 'test'
+  ...
+# Subtest: report carries everything needed to reproduce the check
+ok 112 - report carries everything needed to reproduce the check
+  ---
+  duration_ms: 30.579711
+  type: 'test'
+  ...
+# Subtest: report hash ignores creation time but changes with content
+ok 113 - report hash ignores creation time but changes with content
+  ---
+  duration_ms: 7.120494
+  type: 'test'
+  ...
+# Subtest: mock reports are bannered as MOCK DATA in JSON and text
+ok 114 - mock reports are bannered as MOCK DATA in JSON and text
+  ---
+  duration_ms: 4.595883
+  type: 'test'
+  ...
+# Subtest: text report never calls anything safe, secure or guaranteed
+ok 115 - text report never calls anything safe, secure or guaranteed
+  ---
+  duration_ms: 20.049941
+  type: 'test'
+  ...
+# Subtest: mismatch report lists counterexamples
+ok 116 - mismatch report lists counterexamples
+  ---
+  duration_ms: 12.981418
+  type: 'test'
+  ...
+# Subtest: RPC URLs with credentials are redacted in reports
+ok 117 - RPC URLs with credentials are redacted in reports
+  ---
+  duration_ms: 7.675345
+  type: 'test'
+  ...
+# Subtest: local simulation is labelled LOCAL SIMULATION ONLY
+ok 118 - local simulation is labelled LOCAL SIMULATION ONLY
+  ---
+  duration_ms: 1.628027
+  type: 'test'
+  ...
+# Subtest: sample reports print a reproduce command that runs from the project folder
+ok 119 - sample reports print a reproduce command that runs from the project folder
+  ---
+  duration_ms: 176.339014
+  type: 'test'
+  ...
+# Subtest: R01-M1 verifier: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 120 - R01-M1 verifier: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.366825
+  type: 'test'
+  ...
+# Subtest: R01-P1 verifier: capabilities outside the manifest and off-list invocations are denied and logged
+ok 121 - R01-P1 verifier: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 56.424029
+  type: 'test'
+  ...
+# Subtest: R01-L1 verifier: every live capability is modelled as DISABLED and nothing is performed
+ok 122 - R01-L1 verifier: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 8.430721
+  type: 'test'
+  ...
+# Subtest: R01-E1 verifier: example run completes with evidence and the right authority label
+ok 123 - R01-E1 verifier: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 21.939862
+  type: 'test'
+  ...
+# Subtest: R01-S1 verifier: emergency stop still lets this safety unit run
+ok 124 - R01-S1 verifier: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 15.965588
+  type: 'test'
+  ...
+# Subtest: R01-V1 verifier: a human revocation blocks the unit
+ok 125 - R01-V1 verifier: a human revocation blocks the unit
+  ---
+  duration_ms: 9.583183
+  type: 'test'
+  ...
+# Subtest: R01-H1 verifier: human-control boundary
+ok 126 - R01-H1 verifier: human-control boundary
+  ---
+  duration_ms: 5.715458
+  type: 'test'
+  ...
+# Subtest: R01-W1 verifier: runs as a separate worker process
+ok 127 - R01-W1 verifier: runs as a separate worker process
+  ---
+  duration_ms: 75.821638
+  type: 'test'
+  ...
+# Subtest: R01-B1 verifier: verifies the spend-cap candidate on all 256 inputs, reproducibly
+ok 128 - R01-B1 verifier: verifies the spend-cap candidate on all 256 inputs, reproducibly
+  ---
+  duration_ms: 12.391442
+  type: 'test'
+  ...
+# Subtest: R01-B2 verifier: a wrong circuit gives a counterexample, a malformed one is UNSUPPORTED
+ok 129 - R01-B2 verifier: a wrong circuit gives a counterexample, a malformed one is UNSUPPORTED
+  ---
+  duration_ms: 18.852032
+  type: 'test'
+  ...
+# Subtest: R02-M1 watcher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 130 - R02-M1 watcher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.428859
+  type: 'test'
+  ...
+# Subtest: R02-P1 watcher: capabilities outside the manifest and off-list invocations are denied and logged
+ok 131 - R02-P1 watcher: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 57.059674
+  type: 'test'
+  ...
+# Subtest: R02-L1 watcher: every live capability is modelled as DISABLED and nothing is performed
+ok 132 - R02-L1 watcher: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.993614
+  type: 'test'
+  ...
+# Subtest: R02-E1 watcher: example run completes with evidence and the right authority label
+ok 133 - R02-E1 watcher: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 6.890309
+  type: 'test'
+  ...
+# Subtest: R02-S1 watcher: emergency stop still lets this safety unit run
+ok 134 - R02-S1 watcher: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 6.579329
+  type: 'test'
+  ...
+# Subtest: R02-V1 watcher: a human revocation blocks the unit
+ok 135 - R02-V1 watcher: a human revocation blocks the unit
+  ---
+  duration_ms: 6.449244
+  type: 'test'
+  ...
+# Subtest: R02-H1 watcher: human-control boundary
+ok 136 - R02-H1 watcher: human-control boundary
+  ---
+  duration_ms: 5.596492
+  type: 'test'
+  ...
+# Subtest: R02-W1 watcher: runs as a separate worker process
+ok 137 - R02-W1 watcher: runs as a separate worker process
+  ---
+  duration_ms: 62.998899
+  type: 'test'
+  ...
+# Subtest: R02-B1 watcher: clean fixture processor is OK; the unresolved implementation mismatch stays a WARNING
+ok 138 - R02-B1 watcher: clean fixture processor is OK; the unresolved implementation mismatch stays a WARNING
+  ---
+  duration_ms: 7.221272
+  type: 'test'
+  ...
+# Subtest: R02-B2 watcher: stale data, RPC errors and clock discrepancy never pass; a live read is DISABLED
+ok 139 - R02-B2 watcher: stale data, RPC errors and clock discrepancy never pass; a live read is DISABLED
+  ---
+  duration_ms: 6.187293
+  type: 'test'
+  ...
+# Subtest: R03-M1 guardian: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 140 - R03-M1 guardian: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.274906
+  type: 'test'
+  ...
+# Subtest: R03-P1 guardian: capabilities outside the manifest and off-list invocations are denied and logged
+ok 141 - R03-P1 guardian: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 60.849877
+  type: 'test'
+  ...
+# Subtest: R03-L1 guardian: every live capability is modelled as DISABLED and nothing is performed
+ok 142 - R03-L1 guardian: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 12.284107
+  type: 'test'
+  ...
+# Subtest: R03-E1 guardian: example run completes with evidence and the right authority label
+ok 143 - R03-E1 guardian: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.461088
+  type: 'test'
+  ...
+# Subtest: R03-S1 guardian: emergency stop blocks this unit
+ok 144 - R03-S1 guardian: emergency stop blocks this unit
+  ---
+  duration_ms: 12.980417
+  type: 'test'
+  ...
+# Subtest: R03-V1 guardian: a human revocation blocks the unit
+ok 145 - R03-V1 guardian: a human revocation blocks the unit
+  ---
+  duration_ms: 8.260252
+  type: 'test'
+  ...
+# Subtest: R03-H1 guardian: human-control boundary
+ok 146 - R03-H1 guardian: human-control boundary
+  ---
+  duration_ms: 5.71498
+  type: 'test'
+  ...
+# Subtest: R03-W1 guardian: runs as a separate worker process
+ok 147 - R03-W1 guardian: runs as a separate worker process
+  ---
+  duration_ms: 64.902764
+  type: 'test'
+  ...
+# Subtest: R03-B1 guardian: fails closed with no verification, watch or human approval
+ok 148 - R03-B1 guardian: fails closed with no verification, watch or human approval
+  ---
+  duration_ms: 7.34878
+  type: 'test'
+  ...
+# Subtest: R03-B2 guardian: a complete, approved subject is only ELIGIBLE_LIVE_ACTION_DISABLED; a forged approval is BLOCKED
+ok 149 - R03-B2 guardian: a complete, approved subject is only ELIGIBLE_LIVE_ACTION_DISABLED; a forged approval is BLOCKED
+  ---
+  duration_ms: 24.421905
+  type: 'test'
+  ...
+# Subtest: R04-M1 nand: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 150 - R04-M1 nand: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.271982
+  type: 'test'
+  ...
+# Subtest: R04-P1 nand: capabilities outside the manifest and off-list invocations are denied and logged
+ok 151 - R04-P1 nand: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.316276
+  type: 'test'
+  ...
+# Subtest: R04-L1 nand: every live capability is modelled as DISABLED and nothing is performed
+ok 152 - R04-L1 nand: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.390531
+  type: 'test'
+  ...
+# Subtest: R04-E1 nand: example run completes with evidence and the right authority label
+ok 153 - R04-E1 nand: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 21.278056
+  type: 'test'
+  ...
+# Subtest: R04-S1 nand: emergency stop blocks this unit
+ok 154 - R04-S1 nand: emergency stop blocks this unit
+  ---
+  duration_ms: 6.296133
+  type: 'test'
+  ...
+# Subtest: R04-V1 nand: a human revocation blocks the unit
+ok 155 - R04-V1 nand: a human revocation blocks the unit
+  ---
+  duration_ms: 9.708901
+  type: 'test'
+  ...
+# Subtest: R04-H1 nand: human-control boundary
+ok 156 - R04-H1 nand: human-control boundary
+  ---
+  duration_ms: 5.426104
+  type: 'test'
+  ...
+# Subtest: R04-W1 nand: runs as a separate worker process
+ok 157 - R04-W1 nand: runs as a separate worker process
+  ---
+  duration_ms: 66.862883
+  type: 'test'
+  ...
+# Subtest: R04-B1 nand: produces a NAND-only candidate that passes the local check and rejects non-NAND input
+ok 158 - R04-B1 nand: produces a NAND-only candidate that passes the local check and rejects non-NAND input
+  ---
+  duration_ms: 12.644358
+  type: 'test'
+  ...
+# Subtest: R04-B2 nand: batch mode optimises many candidates without trusting any
+ok 159 - R04-B2 nand: batch mode optimises many candidates without trusting any
+  ---
+  duration_ms: 19.68241
+  type: 'test'
+  ...
+# Subtest: R05-M1 architect: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 160 - R05-M1 architect: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.020221
+  type: 'test'
+  ...
+# Subtest: R05-P1 architect: capabilities outside the manifest and off-list invocations are denied and logged
+ok 161 - R05-P1 architect: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 61.700135
+  type: 'test'
+  ...
+# Subtest: R05-L1 architect: every live capability is modelled as DISABLED and nothing is performed
+ok 162 - R05-L1 architect: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.005504
+  type: 'test'
+  ...
+# Subtest: R05-E1 architect: example run completes with evidence and the right authority label
+ok 163 - R05-E1 architect: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 17.023693
+  type: 'test'
+  ...
+# Subtest: R05-S1 architect: emergency stop blocks this unit
+ok 164 - R05-S1 architect: emergency stop blocks this unit
+  ---
+  duration_ms: 10.431131
+  type: 'test'
+  ...
+# Subtest: R05-V1 architect: a human revocation blocks the unit
+ok 165 - R05-V1 architect: a human revocation blocks the unit
+  ---
+  duration_ms: 11.090291
+  type: 'test'
+  ...
+# Subtest: R05-H1 architect: human-control boundary
+ok 166 - R05-H1 architect: human-control boundary
+  ---
+  duration_ms: 5.077033
+  type: 'test'
+  ...
+# Subtest: R05-W1 architect: runs as a separate worker process
+ok 167 - R05-W1 architect: runs as a separate worker process
+  ---
+  duration_ms: 63.442323
+  type: 'test'
+  ...
+# Subtest: R05-B1 architect: without a human policy approval it refuses unless asked for labelled drafts
+ok 168 - R05-B1 architect: without a human policy approval it refuses unless asked for labelled drafts
+  ---
+  duration_ms: 6.186601
+  type: 'test'
+  ...
+# Subtest: R05-B2 architect: with a genuine approval it builds at most 100 bounded, untrusted variants
+ok 169 - R05-B2 architect: with a genuine approval it builds at most 100 bounded, untrusted variants
+  ---
+  duration_ms: 31.469369
+  type: 'test'
+  ...
+# Subtest: R06-M1 arena: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 170 - R06-M1 arena: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.317612
+  type: 'test'
+  ...
+# Subtest: R06-P1 arena: capabilities outside the manifest and off-list invocations are denied and logged
+ok 171 - R06-P1 arena: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 61.161085
+  type: 'test'
+  ...
+# Subtest: R06-L1 arena: every live capability is modelled as DISABLED and nothing is performed
+ok 172 - R06-L1 arena: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.639404
+  type: 'test'
+  ...
+# Subtest: R06-E1 arena: example run completes with evidence and the right authority label
+ok 173 - R06-E1 arena: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 46.046766
+  type: 'test'
+  ...
+# Subtest: R06-S1 arena: emergency stop blocks this unit
+ok 174 - R06-S1 arena: emergency stop blocks this unit
+  ---
+  duration_ms: 6.560945
+  type: 'test'
+  ...
+# Subtest: R06-V1 arena: a human revocation blocks the unit
+ok 175 - R06-V1 arena: a human revocation blocks the unit
+  ---
+  duration_ms: 28.327528
+  type: 'test'
+  ...
+# Subtest: R06-H1 arena: human-control boundary
+ok 176 - R06-H1 arena: human-control boundary
+  ---
+  duration_ms: 4.279748
+  type: 'test'
+  ...
+# Subtest: R06-W1 arena: runs as a separate worker process
+ok 177 - R06-W1 arena: runs as a separate worker process
+  ---
+  duration_ms: 93.786576
+  type: 'test'
+  ...
+# Subtest: R06-B1 arena: compares candidates exhaustively, guards the domain and re-runs the accepted Gate 2 Arena
+ok 178 - R06-B1 arena: compares candidates exhaustively, guards the domain and re-runs the accepted Gate 2 Arena
+  ---
+  duration_ms: 38.839171
+  type: 'test'
+  ...
+# Subtest: R06-B2 arena: a failing candidate fails closed and is never ranked
+ok 179 - R06-B2 arena: a failing candidate fails closed and is never ranked
+  ---
+  duration_ms: 41.062344
+  type: 'test'
+  ...
+# Subtest: R07-M1 audit-trail: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 180 - R07-M1 audit-trail: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.029032
+  type: 'test'
+  ...
+# Subtest: R07-P1 audit-trail: capabilities outside the manifest and off-list invocations are denied and logged
+ok 181 - R07-P1 audit-trail: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 64.41685
+  type: 'test'
+  ...
+# Subtest: R07-L1 audit-trail: every live capability is modelled as DISABLED and nothing is performed
+ok 182 - R07-L1 audit-trail: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.659819
+  type: 'test'
+  ...
+# Subtest: R07-E1 audit-trail: example run completes with evidence and the right authority label
+ok 183 - R07-E1 audit-trail: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 8.144467
+  type: 'test'
+  ...
+# Subtest: R07-S1 audit-trail: emergency stop still lets this safety unit run
+ok 184 - R07-S1 audit-trail: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 7.545297
+  type: 'test'
+  ...
+# Subtest: R07-V1 audit-trail: a human revocation blocks the unit
+ok 185 - R07-V1 audit-trail: a human revocation blocks the unit
+  ---
+  duration_ms: 6.788396
+  type: 'test'
+  ...
+# Subtest: R07-H1 audit-trail: human-control boundary
+ok 186 - R07-H1 audit-trail: human-control boundary
+  ---
+  duration_ms: 5.854539
+  type: 'test'
+  ...
+# Subtest: R07-W1 audit-trail: runs as a separate worker process
+ok 187 - R07-W1 audit-trail: runs as a separate worker process
+  ---
+  duration_ms: 59.06304
+  type: 'test'
+  ...
+# Subtest: R07-B1 audit-trail: appends, verifies and exports a local hash-chained bundle
+ok 188 - R07-B1 audit-trail: appends, verifies and exports a local hash-chained bundle
+  ---
+  duration_ms: 6.944739
+  type: 'test'
+  ...
+# Subtest: R07-B2 audit-trail: publishing and on-chain recording are DISABLED
+ok 189 - R07-B2 audit-trail: publishing and on-chain recording are DISABLED
+  ---
+  duration_ms: 6.041133
+  type: 'test'
+  ...
+# Subtest: R08-M1 emergency-stop: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 190 - R08-M1 emergency-stop: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.81566
+  type: 'test'
+  ...
+# Subtest: R08-P1 emergency-stop: capabilities outside the manifest and off-list invocations are denied and logged
+ok 191 - R08-P1 emergency-stop: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 65.677795
+  type: 'test'
+  ...
+# Subtest: R08-L1 emergency-stop: every live capability is modelled as DISABLED and nothing is performed
+ok 192 - R08-L1 emergency-stop: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 11.277487
+  type: 'test'
+  ...
+# Subtest: R08-E1 emergency-stop: example run completes with evidence and the right authority label
+ok 193 - R08-E1 emergency-stop: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.273212
+  type: 'test'
+  ...
+# Subtest: R08-S1 emergency-stop: emergency stop still lets this safety unit run
+ok 194 - R08-S1 emergency-stop: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 13.941444
+  type: 'test'
+  ...
+# Subtest: R08-V1 emergency-stop: a human revocation blocks the unit
+ok 195 - R08-V1 emergency-stop: a human revocation blocks the unit
+  ---
+  duration_ms: 8.043968
+  type: 'test'
+  ...
+# Subtest: R08-H1 emergency-stop: human-control boundary
+ok 196 - R08-H1 emergency-stop: human-control boundary
+  ---
+  duration_ms: 11.958578
+  type: 'test'
+  ...
+# Subtest: R08-W1 emergency-stop: runs as a separate worker process
+ok 197 - R08-W1 emergency-stop: runs as a separate worker process
+  ---
+  duration_ms: 78.374592
+  type: 'test'
+  ...
+# Subtest: R08-B1 emergency-stop: a named human stops everything, revokes and resumes; it never moves funds
+ok 198 - R08-B1 emergency-stop: a named human stops everything, revokes and resumes; it never moves funds
+  ---
+  duration_ms: 14.55311
+  type: 'test'
+  ...
+# Subtest: R08-B2 emergency-stop: an AI role cannot reach it through Main
+ok 199 - R08-B2 emergency-stop: an AI role cannot reach it through Main
+  ---
+  duration_ms: 8.544895
+  type: 'test'
+  ...
+# Subtest: R09-M1 circuit-doctor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 200 - R09-M1 circuit-doctor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.273862
+  type: 'test'
+  ...
+# Subtest: R09-P1 circuit-doctor: capabilities outside the manifest and off-list invocations are denied and logged
+ok 201 - R09-P1 circuit-doctor: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 55.844111
+  type: 'test'
+  ...
+# Subtest: R09-L1 circuit-doctor: every live capability is modelled as DISABLED and nothing is performed
+ok 202 - R09-L1 circuit-doctor: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.018345
+  type: 'test'
+  ...
+# Subtest: R09-E1 circuit-doctor: example run completes with evidence and the right authority label
+ok 203 - R09-E1 circuit-doctor: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 18.317221
+  type: 'test'
+  ...
+# Subtest: R09-S1 circuit-doctor: emergency stop blocks this unit
+ok 204 - R09-S1 circuit-doctor: emergency stop blocks this unit
+  ---
+  duration_ms: 6.751014
+  type: 'test'
+  ...
+# Subtest: R09-V1 circuit-doctor: a human revocation blocks the unit
+ok 205 - R09-V1 circuit-doctor: a human revocation blocks the unit
+  ---
+  duration_ms: 15.94828
+  type: 'test'
+  ...
+# Subtest: R09-H1 circuit-doctor: human-control boundary
+ok 206 - R09-H1 circuit-doctor: human-control boundary
+  ---
+  duration_ms: 10.093549
+  type: 'test'
+  ...
+# Subtest: R09-W1 circuit-doctor: runs as a separate worker process
+ok 207 - R09-W1 circuit-doctor: runs as a separate worker process
+  ---
+  duration_ms: 77.096119
+  type: 'test'
+  ...
+# Subtest: R09-B1 circuit-doctor: diagnoses a broken circuit and proposes NEW untrusted repairs that pass
+ok 208 - R09-B1 circuit-doctor: diagnoses a broken circuit and proposes NEW untrusted repairs that pass
+  ---
+  duration_ms: 26.384368
+  type: 'test'
+  ...
+# Subtest: R09-B2 circuit-doctor: a passing circuit gets no repair; malformed input is diagnosed, not crashed
+ok 209 - R09-B2 circuit-doctor: a passing circuit gets no repair; malformed input is diagnosed, not crashed
+  ---
+  duration_ms: 10.894938
+  type: 'test'
+  ...
+# Subtest: R10-M1 mutation-lab: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 210 - R10-M1 mutation-lab: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.152451
+  type: 'test'
+  ...
+# Subtest: R10-P1 mutation-lab: capabilities outside the manifest and off-list invocations are denied and logged
+ok 211 - R10-P1 mutation-lab: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 69.591452
+  type: 'test'
+  ...
+# Subtest: R10-L1 mutation-lab: every live capability is modelled as DISABLED and nothing is performed
+ok 212 - R10-L1 mutation-lab: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.084208
+  type: 'test'
+  ...
+# Subtest: R10-E1 mutation-lab: example run completes with evidence and the right authority label
+ok 213 - R10-E1 mutation-lab: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 20.883917
+  type: 'test'
+  ...
+# Subtest: R10-S1 mutation-lab: emergency stop blocks this unit
+ok 214 - R10-S1 mutation-lab: emergency stop blocks this unit
+  ---
+  duration_ms: 6.465311
+  type: 'test'
+  ...
+# Subtest: R10-V1 mutation-lab: a human revocation blocks the unit
+ok 215 - R10-V1 mutation-lab: a human revocation blocks the unit
+  ---
+  duration_ms: 15.302161
+  type: 'test'
+  ...
+# Subtest: R10-H1 mutation-lab: human-control boundary
+ok 216 - R10-H1 mutation-lab: human-control boundary
+  ---
+  duration_ms: 5.450731
+  type: 'test'
+  ...
+# Subtest: R10-W1 mutation-lab: runs as a separate worker process
+ok 217 - R10-W1 mutation-lab: runs as a separate worker process
+  ---
+  duration_ms: 93.391573
+  type: 'test'
+  ...
+# Subtest: R10-B1 mutation-lab: mutations and crossover make new untrusted children; the parent is never edited
+ok 218 - R10-B1 mutation-lab: mutations and crossover make new untrusted children; the parent is never edited
+  ---
+  duration_ms: 17.333526
+  type: 'test'
+  ...
+# Subtest: R11-M1 dna-bank: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 219 - R11-M1 dna-bank: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.357825
+  type: 'test'
+  ...
+# Subtest: R11-P1 dna-bank: capabilities outside the manifest and off-list invocations are denied and logged
+ok 220 - R11-P1 dna-bank: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.189419
+  type: 'test'
+  ...
+# Subtest: R11-L1 dna-bank: every live capability is modelled as DISABLED and nothing is performed
+ok 221 - R11-L1 dna-bank: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 9.02991
+  type: 'test'
+  ...
+# Subtest: R11-E1 dna-bank: example run completes with evidence and the right authority label
+ok 222 - R11-E1 dna-bank: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.954937
+  type: 'test'
+  ...
+# Subtest: R11-S1 dna-bank: emergency stop blocks this unit
+ok 223 - R11-S1 dna-bank: emergency stop blocks this unit
+  ---
+  duration_ms: 11.697962
+  type: 'test'
+  ...
+# Subtest: R11-V1 dna-bank: a human revocation blocks the unit
+ok 224 - R11-V1 dna-bank: a human revocation blocks the unit
+  ---
+  duration_ms: 12.026537
+  type: 'test'
+  ...
+# Subtest: R11-H1 dna-bank: human-control boundary
+ok 225 - R11-H1 dna-bank: human-control boundary
+  ---
+  duration_ms: 10.349631
+  type: 'test'
+  ...
+# Subtest: R11-W1 dna-bank: runs as a separate worker process
+ok 226 - R11-W1 dna-bank: runs as a separate worker process
+  ---
+  duration_ms: 62.709416
+  type: 'test'
+  ...
+# Subtest: R11-B1 dna-bank: stores DNA only with licence and provenance, and keeps lineage
+ok 227 - R11-B1 dna-bank: stores DNA only with licence and provenance, and keeps lineage
+  ---
+  duration_ms: 7.965303
+  type: 'test'
+  ...
+# Subtest: R12-M1 translator: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 228 - R12-M1 translator: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.382111
+  type: 'test'
+  ...
+# Subtest: R12-P1 translator: capabilities outside the manifest and off-list invocations are denied and logged
+ok 229 - R12-P1 translator: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.075909
+  type: 'test'
+  ...
+# Subtest: R12-L1 translator: every live capability is modelled as DISABLED and nothing is performed
+ok 230 - R12-L1 translator: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.564633
+  type: 'test'
+  ...
+# Subtest: R12-E1 translator: example run completes with evidence and the right authority label
+ok 231 - R12-E1 translator: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.283603
+  type: 'test'
+  ...
+# Subtest: R12-S1 translator: emergency stop blocks this unit
+ok 232 - R12-S1 translator: emergency stop blocks this unit
+  ---
+  duration_ms: 6.163601
+  type: 'test'
+  ...
+# Subtest: R12-V1 translator: a human revocation blocks the unit
+ok 233 - R12-V1 translator: a human revocation blocks the unit
+  ---
+  duration_ms: 11.19781
+  type: 'test'
+  ...
+# Subtest: R12-H1 translator: human-control boundary
+ok 234 - R12-H1 translator: human-control boundary
+  ---
+  duration_ms: 9.801529
+  type: 'test'
+  ...
+# Subtest: R12-W1 translator: runs as a separate worker process
+ok 235 - R12-W1 translator: runs as a separate worker process
+  ---
+  duration_ms: 73.38623
+  type: 'test'
+  ...
+# Subtest: R12-B1 translator: English and Bangla goals give the same draft rule, never certified
+ok 236 - R12-B1 translator: English and Bangla goals give the same draft rule, never certified
+  ---
+  duration_ms: 9.712568
+  type: 'test'
+  ...
+# Subtest: R12-B2 translator: ambiguous or out-of-range goals produce questions and no policy
+ok 237 - R12-B2 translator: ambiguous or out-of-range goals produce questions and no policy
+  ---
+  duration_ms: 9.204806
+  type: 'test'
+  ...
+# Subtest: R13-M1 language: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 238 - R13-M1 language: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.304731
+  type: 'test'
+  ...
+# Subtest: R13-P1 language: capabilities outside the manifest and off-list invocations are denied and logged
+ok 239 - R13-P1 language: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.63916
+  type: 'test'
+  ...
+# Subtest: R13-L1 language: every live capability is modelled as DISABLED and nothing is performed
+ok 240 - R13-L1 language: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 8.846489
+  type: 'test'
+  ...
+# Subtest: R13-E1 language: example run completes with evidence and the right authority label
+ok 241 - R13-E1 language: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 16.068555
+  type: 'test'
+  ...
+# Subtest: R13-S1 language: emergency stop blocks this unit
+ok 242 - R13-S1 language: emergency stop blocks this unit
+  ---
+  duration_ms: 8.572166
+  type: 'test'
+  ...
+# Subtest: R13-V1 language: a human revocation blocks the unit
+ok 243 - R13-V1 language: a human revocation blocks the unit
+  ---
+  duration_ms: 10.441986
+  type: 'test'
+  ...
+# Subtest: R13-H1 language: human-control boundary
+ok 244 - R13-H1 language: human-control boundary
+  ---
+  duration_ms: 10.46181
+  type: 'test'
+  ...
+# Subtest: R13-W1 language: runs as a separate worker process
+ok 245 - R13-W1 language: runs as a separate worker process
+  ---
+  duration_ms: 66.312673
+  type: 'test'
+  ...
+# Subtest: R13-B1 language: keeps numbers and operators and flags words it cannot translate
+ok 246 - R13-B1 language: keeps numbers and operators and flags words it cannot translate
+  ---
+  duration_ms: 6.967904
+  type: 'test'
+  ...
+# Subtest: R14-M1 brain: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 247 - R14-M1 brain: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.236808
+  type: 'test'
+  ...
+# Subtest: R14-P1 brain: capabilities outside the manifest and off-list invocations are denied and logged
+ok 248 - R14-P1 brain: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.127651
+  type: 'test'
+  ...
+# Subtest: R14-L1 brain: every live capability is modelled as DISABLED and nothing is performed
+ok 249 - R14-L1 brain: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 17.242744
+  type: 'test'
+  ...
+# Subtest: R14-E1 brain: example run completes with evidence and the right authority label
+ok 250 - R14-E1 brain: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 11.80213
+  type: 'test'
+  ...
+# Subtest: R14-S1 brain: emergency stop blocks this unit
+ok 251 - R14-S1 brain: emergency stop blocks this unit
+  ---
+  duration_ms: 6.555894
+  type: 'test'
+  ...
+# Subtest: R14-V1 brain: a human revocation blocks the unit
+ok 252 - R14-V1 brain: a human revocation blocks the unit
+  ---
+  duration_ms: 6.89626
+  type: 'test'
+  ...
+# Subtest: R14-H1 brain: human-control boundary
+ok 253 - R14-H1 brain: human-control boundary
+  ---
+  duration_ms: 6.253286
+  type: 'test'
+  ...
+# Subtest: R14-W1 brain: runs as a separate worker process
+ok 254 - R14-W1 brain: runs as a separate worker process
+  ---
+  duration_ms: 74.074311
+  type: 'test'
+  ...
+# Subtest: R14-B1 brain: plans the bounded lifecycle with human approval steps and no live step
+ok 255 - R14-B1 brain: plans the bounded lifecycle with human approval steps and no live step
+  ---
+  duration_ms: 9.399959
+  type: 'test'
+  ...
+# Subtest: R15-M1 main: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 256 - R15-M1 main: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.00316
+  type: 'test'
+  ...
+# Subtest: R15-P1 main: capabilities outside the manifest and off-list invocations are denied and logged
+ok 257 - R15-P1 main: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 61.500549
+  type: 'test'
+  ...
+# Subtest: R15-L1 main: every live capability is modelled as DISABLED and nothing is performed
+ok 258 - R15-L1 main: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.251452
+  type: 'test'
+  ...
+# Subtest: R15-E1 main: example run completes with evidence and the right authority label
+ok 259 - R15-E1 main: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.562274
+  type: 'test'
+  ...
+# Subtest: R15-S1 main: emergency stop blocks this unit
+ok 260 - R15-S1 main: emergency stop blocks this unit
+  ---
+  duration_ms: 6.284442
+  type: 'test'
+  ...
+# Subtest: R15-V1 main: a human revocation blocks the unit
+ok 261 - R15-V1 main: a human revocation blocks the unit
+  ---
+  duration_ms: 9.050345
+  type: 'test'
+  ...
+# Subtest: R15-H1 main: human-control boundary
+ok 262 - R15-H1 main: human-control boundary
+  ---
+  duration_ms: 7.304709
+  type: 'test'
+  ...
+# Subtest: R15-W1 main: runs as a separate worker process
+ok 263 - R15-W1 main: runs as a separate worker process
+  ---
+  duration_ms: 100.204131
+  type: 'test'
+  ...
+# Subtest: R15-B1 main: runs tasks in dependency order, skips dependents of a failure, waits for humans
+ok 264 - R15-B1 main: runs tasks in dependency order, skips dependents of a failure, waits for humans
+  ---
+  duration_ms: 7.517559
+  type: 'test'
+  ...
+# Subtest: R15-B2 main: refuses cycles and roles off its allow-list
+ok 265 - R15-B2 main: refuses cycles and roles off its allow-list
+  ---
+  duration_ms: 28.311361
+  type: 'test'
+  ...
+# Subtest: R16-M1 super: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 266 - R16-M1 super: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.508619
+  type: 'test'
+  ...
+# Subtest: R16-P1 super: capabilities outside the manifest and off-list invocations are denied and logged
+ok 267 - R16-P1 super: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 70.548961
+  type: 'test'
+  ...
+# Subtest: R16-L1 super: every live capability is modelled as DISABLED and nothing is performed
+ok 268 - R16-L1 super: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.234244
+  type: 'test'
+  ...
+# Subtest: R16-E1 super: example run completes with evidence and the right authority label
+ok 269 - R16-E1 super: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 11.849984
+  type: 'test'
+  ...
+# Subtest: R16-S1 super: emergency stop blocks this unit
+ok 270 - R16-S1 super: emergency stop blocks this unit
+  ---
+  duration_ms: 18.676429
+  type: 'test'
+  ...
+# Subtest: R16-V1 super: a human revocation blocks the unit
+ok 271 - R16-V1 super: a human revocation blocks the unit
+  ---
+  duration_ms: 12.710868
+  type: 'test'
+  ...
+# Subtest: R16-H1 super: human-control boundary
+ok 272 - R16-H1 super: human-control boundary
+  ---
+  duration_ms: 12.158569
+  type: 'test'
+  ...
+# Subtest: R16-W1 super: runs as a separate worker process
+ok 273 - R16-W1 super: runs as a separate worker process
+  ---
+  duration_ms: 74.268529
+  type: 'test'
+  ...
+# Subtest: R16-B1 super: finds contradictory decisions, authority claims and write conflicts but decides nothing
+ok 274 - R16-B1 super: finds contradictory decisions, authority claims and write conflicts but decides nothing
+  ---
+  duration_ms: 7.651813
+  type: 'test'
+  ...
+# Subtest: R17-M1 king: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 275 - R17-M1 king: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.376506
+  type: 'test'
+  ...
+# Subtest: R17-P1 king: capabilities outside the manifest and off-list invocations are denied and logged
+ok 276 - R17-P1 king: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 69.831369
+  type: 'test'
+  ...
+# Subtest: R17-L1 king: every live capability is modelled as DISABLED and nothing is performed
+ok 277 - R17-L1 king: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 8.922644
+  type: 'test'
+  ...
+# Subtest: R17-E1 king: example run completes with evidence and the right authority label
+ok 278 - R17-E1 king: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.531699
+  type: 'test'
+  ...
+# Subtest: R17-S1 king: emergency stop blocks this unit
+ok 279 - R17-S1 king: emergency stop blocks this unit
+  ---
+  duration_ms: 6.898323
+  type: 'test'
+  ...
+# Subtest: R17-V1 king: a human revocation blocks the unit
+ok 280 - R17-V1 king: a human revocation blocks the unit
+  ---
+  duration_ms: 6.961085
+  type: 'test'
+  ...
+# Subtest: R17-H1 king: human-control boundary
+ok 281 - R17-H1 king: human-control boundary
+  ---
+  duration_ms: 5.973041
+  type: 'test'
+  ...
+# Subtest: R17-W1 king: runs as a separate worker process
+ok 282 - R17-W1 king: runs as a separate worker process
+  ---
+  duration_ms: 54.229056
+  type: 'test'
+  ...
+# Subtest: R17-B1 king: explains the authority chain and refuses any approval or override
+ok 283 - R17-B1 king: explains the authority chain and refuses any approval or override
+  ---
+  duration_ms: 6.271283
+  type: 'test'
+  ...
+# Subtest: R18-M1 queen: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 284 - R18-M1 queen: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.271132
+  type: 'test'
+  ...
+# Subtest: R18-P1 queen: capabilities outside the manifest and off-list invocations are denied and logged
+ok 285 - R18-P1 queen: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.159847
+  type: 'test'
+  ...
+# Subtest: R18-L1 queen: every live capability is modelled as DISABLED and nothing is performed
+ok 286 - R18-L1 queen: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.694778
+  type: 'test'
+  ...
+# Subtest: R18-E1 queen: example run completes with evidence and the right authority label
+ok 287 - R18-E1 queen: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 8.812273
+  type: 'test'
+  ...
+# Subtest: R18-S1 queen: emergency stop blocks this unit
+ok 288 - R18-S1 queen: emergency stop blocks this unit
+  ---
+  duration_ms: 12.572523
+  type: 'test'
+  ...
+# Subtest: R18-V1 queen: a human revocation blocks the unit
+ok 289 - R18-V1 queen: a human revocation blocks the unit
+  ---
+  duration_ms: 10.008928
+  type: 'test'
+  ...
+# Subtest: R18-H1 queen: human-control boundary
+ok 290 - R18-H1 queen: human-control boundary
+  ---
+  duration_ms: 7.143215
+  type: 'test'
+  ...
+# Subtest: R18-W1 queen: runs as a separate worker process
+ok 291 - R18-W1 queen: runs as a separate worker process
+  ---
+  duration_ms: 66.59707
+  type: 'test'
+  ...
+# Subtest: R18-B1 queen: proposes a gated roadmap and rejects objectives that break hard constraints
+ok 292 - R18-B1 queen: proposes a gated roadmap and rejects objectives that break hard constraints
+  ---
+  duration_ms: 6.876054
+  type: 'test'
+  ...
+# Subtest: R19-M1 infinity: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 293 - R19-M1 infinity: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.464317
+  type: 'test'
+  ...
+# Subtest: R19-P1 infinity: capabilities outside the manifest and off-list invocations are denied and logged
+ok 294 - R19-P1 infinity: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 70.343591
+  type: 'test'
+  ...
+# Subtest: R19-L1 infinity: every live capability is modelled as DISABLED and nothing is performed
+ok 295 - R19-L1 infinity: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 26.007834
+  type: 'test'
+  ...
+# Subtest: R19-E1 infinity: example run completes with evidence and the right authority label
+ok 296 - R19-E1 infinity: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.688847
+  type: 'test'
+  ...
+# Subtest: R19-S1 infinity: emergency stop blocks this unit
+ok 297 - R19-S1 infinity: emergency stop blocks this unit
+  ---
+  duration_ms: 7.859367
+  type: 'test'
+  ...
+# Subtest: R19-V1 infinity: a human revocation blocks the unit
+ok 298 - R19-V1 infinity: a human revocation blocks the unit
+  ---
+  duration_ms: 11.40252
+  type: 'test'
+  ...
+# Subtest: R19-H1 infinity: human-control boundary
+ok 299 - R19-H1 infinity: human-control boundary
+  ---
+  duration_ms: 7.748964
+  type: 'test'
+  ...
+# Subtest: R19-W1 infinity: runs as a separate worker process
+ok 300 - R19-W1 infinity: runs as a separate worker process
+  ---
+  duration_ms: 61.368205
+  type: 'test'
+  ...
+# Subtest: R19-B1 infinity: bounded recurring jobs only; unbounded jobs are refused
+ok 301 - R19-B1 infinity: bounded recurring jobs only; unbounded jobs are refused
+  ---
+  duration_ms: 6.129585
+  type: 'test'
+  ...
+# Subtest: R20-M1 soldier: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 302 - R20-M1 soldier: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.29419
+  type: 'test'
+  ...
+# Subtest: R20-P1 soldier: capabilities outside the manifest and off-list invocations are denied and logged
+ok 303 - R20-P1 soldier: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 66.549886
+  type: 'test'
+  ...
+# Subtest: R20-L1 soldier: every live capability is modelled as DISABLED and nothing is performed
+ok 304 - R20-L1 soldier: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 18.963657
+  type: 'test'
+  ...
+# Subtest: R20-E1 soldier: example run completes with evidence and the right authority label
+ok 305 - R20-E1 soldier: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 10.701983
+  type: 'test'
+  ...
+# Subtest: R20-S1 soldier: emergency stop blocks this unit
+ok 306 - R20-S1 soldier: emergency stop blocks this unit
+  ---
+  duration_ms: 8.937092
+  type: 'test'
+  ...
+# Subtest: R20-V1 soldier: a human revocation blocks the unit
+ok 307 - R20-V1 soldier: a human revocation blocks the unit
+  ---
+  duration_ms: 5.894751
+  type: 'test'
+  ...
+# Subtest: R20-H1 soldier: human-control boundary
+ok 308 - R20-H1 soldier: human-control boundary
+  ---
+  duration_ms: 5.338545
+  type: 'test'
+  ...
+# Subtest: R20-W1 soldier: runs as a separate worker process
+ok 309 - R20-W1 soldier: runs as a separate worker process
+  ---
+  duration_ms: 59.530792
+  type: 'test'
+  ...
+# Subtest: R20-B1 soldier: does only allow-listed actions within a resource cap
+ok 310 - R20-B1 soldier: does only allow-listed actions within a resource cap
+  ---
+  duration_ms: 8.466564
+  type: 'test'
+  ...
+# Subtest: R21-M1 wizard: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 311 - R21-M1 wizard: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.297321
+  type: 'test'
+  ...
+# Subtest: R21-P1 wizard: capabilities outside the manifest and off-list invocations are denied and logged
+ok 312 - R21-P1 wizard: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 64.761419
+  type: 'test'
+  ...
+# Subtest: R21-L1 wizard: every live capability is modelled as DISABLED and nothing is performed
+ok 313 - R21-L1 wizard: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.561279
+  type: 'test'
+  ...
+# Subtest: R21-E1 wizard: example run completes with evidence and the right authority label
+ok 314 - R21-E1 wizard: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.844546
+  type: 'test'
+  ...
+# Subtest: R21-S1 wizard: emergency stop blocks this unit
+ok 315 - R21-S1 wizard: emergency stop blocks this unit
+  ---
+  duration_ms: 7.964618
+  type: 'test'
+  ...
+# Subtest: R21-V1 wizard: a human revocation blocks the unit
+ok 316 - R21-V1 wizard: a human revocation blocks the unit
+  ---
+  duration_ms: 10.235897
+  type: 'test'
+  ...
+# Subtest: R21-H1 wizard: human-control boundary
+ok 317 - R21-H1 wizard: human-control boundary
+  ---
+  duration_ms: 12.966824
+  type: 'test'
+  ...
+# Subtest: R21-W1 wizard: runs as a separate worker process
+ok 318 - R21-W1 wizard: runs as a separate worker process
+  ---
+  duration_ms: 65.97477
+  type: 'test'
+  ...
+# Subtest: R21-B1 wizard: suggests construction approaches as untrusted proposals
+ok 319 - R21-B1 wizard: suggests construction approaches as untrusted proposals
+  ---
+  duration_ms: 15.200221
+  type: 'test'
+  ...
+# Subtest: R22-M1 collection-data: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 320 - R22-M1 collection-data: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.466859
+  type: 'test'
+  ...
+# Subtest: R22-P1 collection-data: capabilities outside the manifest and off-list invocations are denied and logged
+ok 321 - R22-P1 collection-data: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 73.953625
+  type: 'test'
+  ...
+# Subtest: R22-L1 collection-data: every live capability is modelled as DISABLED and nothing is performed
+ok 322 - R22-L1 collection-data: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.216084
+  type: 'test'
+  ...
+# Subtest: R22-E1 collection-data: example run completes with evidence and the right authority label
+ok 323 - R22-E1 collection-data: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 18.830499
+  type: 'test'
+  ...
+# Subtest: R22-S1 collection-data: emergency stop blocks this unit
+ok 324 - R22-S1 collection-data: emergency stop blocks this unit
+  ---
+  duration_ms: 10.959429
+  type: 'test'
+  ...
+# Subtest: R22-V1 collection-data: a human revocation blocks the unit
+ok 325 - R22-V1 collection-data: a human revocation blocks the unit
+  ---
+  duration_ms: 8.383197
+  type: 'test'
+  ...
+# Subtest: R22-H1 collection-data: human-control boundary
+ok 326 - R22-H1 collection-data: human-control boundary
+  ---
+  duration_ms: 6.104026
+  type: 'test'
+  ...
+# Subtest: R22-W1 collection-data: runs as a separate worker process
+ok 327 - R22-W1 collection-data: runs as a separate worker process
+  ---
+  duration_ms: 66.934267
+  type: 'test'
+  ...
+# Subtest: R22-B1 collection-data: collects offline fixtures with provenance and timestamps; a URL is DISABLED
+ok 328 - R22-B1 collection-data: collects offline fixtures with provenance and timestamps; a URL is DISABLED
+  ---
+  duration_ms: 7.076206
+  type: 'test'
+  ...
+# Subtest: R23-M1 memory: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 329 - R23-M1 memory: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 4.272273
+  type: 'test'
+  ...
+# Subtest: R23-P1 memory: capabilities outside the manifest and off-list invocations are denied and logged
+ok 330 - R23-P1 memory: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 76.921642
+  type: 'test'
+  ...
+# Subtest: R23-L1 memory: every live capability is modelled as DISABLED and nothing is performed
+ok 331 - R23-L1 memory: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 18.663925
+  type: 'test'
+  ...
+# Subtest: R23-E1 memory: example run completes with evidence and the right authority label
+ok 332 - R23-E1 memory: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.781225
+  type: 'test'
+  ...
+# Subtest: R23-S1 memory: emergency stop blocks this unit
+ok 333 - R23-S1 memory: emergency stop blocks this unit
+  ---
+  duration_ms: 6.827783
+  type: 'test'
+  ...
+# Subtest: R23-V1 memory: a human revocation blocks the unit
+ok 334 - R23-V1 memory: a human revocation blocks the unit
+  ---
+  duration_ms: 9.841056
+  type: 'test'
+  ...
+# Subtest: R23-H1 memory: human-control boundary
+ok 335 - R23-H1 memory: human-control boundary
+  ---
+  duration_ms: 10.230691
+  type: 'test'
+  ...
+# Subtest: R23-W1 memory: runs as a separate worker process
+ok 336 - R23-W1 memory: runs as a separate worker process
+  ---
+  duration_ms: 59.134334
+  type: 'test'
+  ...
+# Subtest: R23-B1 memory: refuses sourceless memory and marks stale records
+ok 337 - R23-B1 memory: refuses sourceless memory and marks stale records
+  ---
+  duration_ms: 8.567
+  type: 'test'
+  ...
+# Subtest: R24-M1 oracle: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 338 - R24-M1 oracle: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.052353
+  type: 'test'
+  ...
+# Subtest: R24-P1 oracle: capabilities outside the manifest and off-list invocations are denied and logged
+ok 339 - R24-P1 oracle: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 56.862533
+  type: 'test'
+  ...
+# Subtest: R24-L1 oracle: every live capability is modelled as DISABLED and nothing is performed
+ok 340 - R24-L1 oracle: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.689398
+  type: 'test'
+  ...
+# Subtest: R24-E1 oracle: example run completes with evidence and the right authority label
+ok 341 - R24-E1 oracle: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.493884
+  type: 'test'
+  ...
+# Subtest: R24-S1 oracle: emergency stop blocks this unit
+ok 342 - R24-S1 oracle: emergency stop blocks this unit
+  ---
+  duration_ms: 11.039258
+  type: 'test'
+  ...
+# Subtest: R24-V1 oracle: a human revocation blocks the unit
+ok 343 - R24-V1 oracle: a human revocation blocks the unit
+  ---
+  duration_ms: 6.660636
+  type: 'test'
+  ...
+# Subtest: R24-H1 oracle: human-control boundary
+ok 344 - R24-H1 oracle: human-control boundary
+  ---
+  duration_ms: 5.624374
+  type: 'test'
+  ...
+# Subtest: R24-W1 oracle: runs as a separate worker process
+ok 345 - R24-W1 oracle: runs as a separate worker process
+  ---
+  duration_ms: 72.806998
+  type: 'test'
+  ...
+# Subtest: R24-B1 oracle: needs a quorum of fresh reports, drops stale outliers; a live feed is DISABLED
+ok 346 - R24-B1 oracle: needs a quorum of fresh reports, drops stale outliers; a live feed is DISABLED
+  ---
+  duration_ms: 11.408092
+  type: 'test'
+  ...
+# Subtest: R25-M1 whale-watcher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 347 - R25-M1 whale-watcher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.322787
+  type: 'test'
+  ...
+# Subtest: R25-P1 whale-watcher: capabilities outside the manifest and off-list invocations are denied and logged
+ok 348 - R25-P1 whale-watcher: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 67.211524
+  type: 'test'
+  ...
+# Subtest: R25-L1 whale-watcher: every live capability is modelled as DISABLED and nothing is performed
+ok 349 - R25-L1 whale-watcher: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 11.926459
+  type: 'test'
+  ...
+# Subtest: R25-E1 whale-watcher: example run completes with evidence and the right authority label
+ok 350 - R25-E1 whale-watcher: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.162674
+  type: 'test'
+  ...
+# Subtest: R25-S1 whale-watcher: emergency stop blocks this unit
+ok 351 - R25-S1 whale-watcher: emergency stop blocks this unit
+  ---
+  duration_ms: 14.850017
+  type: 'test'
+  ...
+# Subtest: R25-V1 whale-watcher: a human revocation blocks the unit
+ok 352 - R25-V1 whale-watcher: a human revocation blocks the unit
+  ---
+  duration_ms: 15.786523
+  type: 'test'
+  ...
+# Subtest: R25-H1 whale-watcher: human-control boundary
+ok 353 - R25-H1 whale-watcher: human-control boundary
+  ---
+  duration_ms: 6.096968
+  type: 'test'
+  ...
+# Subtest: R25-W1 whale-watcher: runs as a separate worker process
+ok 354 - R25-W1 whale-watcher: runs as a separate worker process
+  ---
+  duration_ms: 61.864
+  type: 'test'
+  ...
+# Subtest: R25-B1 whale-watcher: observes large simulated transfers and never gives trade instructions
+ok 355 - R25-B1 whale-watcher: observes large simulated transfers and never gives trade instructions
+  ---
+  duration_ms: 7.675856
+  type: 'test'
+  ...
+# Subtest: R26-M1 scout: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 356 - R26-M1 scout: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.232943
+  type: 'test'
+  ...
+# Subtest: R26-P1 scout: capabilities outside the manifest and off-list invocations are denied and logged
+ok 357 - R26-P1 scout: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 65.577177
+  type: 'test'
+  ...
+# Subtest: R26-L1 scout: every live capability is modelled as DISABLED and nothing is performed
+ok 358 - R26-L1 scout: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 16.698827
+  type: 'test'
+  ...
+# Subtest: R26-E1 scout: example run completes with evidence and the right authority label
+ok 359 - R26-E1 scout: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.158042
+  type: 'test'
+  ...
+# Subtest: R26-S1 scout: emergency stop blocks this unit
+ok 360 - R26-S1 scout: emergency stop blocks this unit
+  ---
+  duration_ms: 11.095406
+  type: 'test'
+  ...
+# Subtest: R26-V1 scout: a human revocation blocks the unit
+ok 361 - R26-V1 scout: a human revocation blocks the unit
+  ---
+  duration_ms: 7.867226
+  type: 'test'
+  ...
+# Subtest: R26-H1 scout: human-control boundary
+ok 362 - R26-H1 scout: human-control boundary
+  ---
+  duration_ms: 6.338508
+  type: 'test'
+  ...
+# Subtest: R26-W1 scout: runs as a separate worker process
+ok 363 - R26-W1 scout: runs as a separate worker process
+  ---
+  duration_ms: 59.146583
+  type: 'test'
+  ...
+# Subtest: R26-B1 scout: separates cited observations from labelled guesses
+ok 364 - R26-B1 scout: separates cited observations from labelled guesses
+  ---
+  duration_ms: 11.461131
+  type: 'test'
+  ...
+# Subtest: R27-M1 shadow: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 365 - R27-M1 shadow: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.011614
+  type: 'test'
+  ...
+# Subtest: R27-P1 shadow: capabilities outside the manifest and off-list invocations are denied and logged
+ok 366 - R27-P1 shadow: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 53.598207
+  type: 'test'
+  ...
+# Subtest: R27-L1 shadow: every live capability is modelled as DISABLED and nothing is performed
+ok 367 - R27-L1 shadow: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.856365
+  type: 'test'
+  ...
+# Subtest: R27-E1 shadow: example run completes with evidence and the right authority label
+ok 368 - R27-E1 shadow: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.963649
+  type: 'test'
+  ...
+# Subtest: R27-S1 shadow: emergency stop still lets this safety unit run
+ok 369 - R27-S1 shadow: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 11.626375
+  type: 'test'
+  ...
+# Subtest: R27-V1 shadow: a human revocation blocks the unit
+ok 370 - R27-V1 shadow: a human revocation blocks the unit
+  ---
+  duration_ms: 7.948071
+  type: 'test'
+  ...
+# Subtest: R27-H1 shadow: human-control boundary
+ok 371 - R27-H1 shadow: human-control boundary
+  ---
+  duration_ms: 4.422994
+  type: 'test'
+  ...
+# Subtest: R27-W1 shadow: runs as a separate worker process
+ok 372 - R27-W1 shadow: runs as a separate worker process
+  ---
+  duration_ms: 82.95557
+  type: 'test'
+  ...
+# Subtest: R27-B1 shadow: compares decisions in shadow and takes no action
+ok 373 - R27-B1 shadow: compares decisions in shadow and takes no action
+  ---
+  duration_ms: 10.662362
+  type: 'test'
+  ...
+# Subtest: R28-M1 spy: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 374 - R28-M1 spy: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.961979
+  type: 'test'
+  ...
+# Subtest: R28-P1 spy: capabilities outside the manifest and off-list invocations are denied and logged
+ok 375 - R28-P1 spy: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.982046
+  type: 'test'
+  ...
+# Subtest: R28-L1 spy: every live capability is modelled as DISABLED and nothing is performed
+ok 376 - R28-L1 spy: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.171965
+  type: 'test'
+  ...
+# Subtest: R28-E1 spy: example run completes with evidence and the right authority label
+ok 377 - R28-E1 spy: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 6.795893
+  type: 'test'
+  ...
+# Subtest: R28-S1 spy: emergency stop blocks this unit
+ok 378 - R28-S1 spy: emergency stop blocks this unit
+  ---
+  duration_ms: 7.551904
+  type: 'test'
+  ...
+# Subtest: R28-V1 spy: a human revocation blocks the unit
+ok 379 - R28-V1 spy: a human revocation blocks the unit
+  ---
+  duration_ms: 9.989317
+  type: 'test'
+  ...
+# Subtest: R28-H1 spy: human-control boundary
+ok 380 - R28-H1 spy: human-control boundary
+  ---
+  duration_ms: 6.489505
+  type: 'test'
+  ...
+# Subtest: R28-W1 spy: runs as a separate worker process
+ok 381 - R28-W1 spy: runs as a separate worker process
+  ---
+  duration_ms: 60.669245
+  type: 'test'
+  ...
+# Subtest: R28-B1 spy: uses only public licensed documents; private ones are refused
+ok 382 - R28-B1 spy: uses only public licensed documents; private ones are refused
+  ---
+  duration_ms: 7.066256
+  type: 'test'
+  ...
+# Subtest: R29-M1 spy-satellite: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 383 - R29-M1 spy-satellite: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.308126
+  type: 'test'
+  ...
+# Subtest: R29-P1 spy-satellite: capabilities outside the manifest and off-list invocations are denied and logged
+ok 384 - R29-P1 spy-satellite: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 67.880914
+  type: 'test'
+  ...
+# Subtest: R29-L1 spy-satellite: every live capability is modelled as DISABLED and nothing is performed
+ok 385 - R29-L1 spy-satellite: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.350852
+  type: 'test'
+  ...
+# Subtest: R29-E1 spy-satellite: example run completes with evidence and the right authority label
+ok 386 - R29-E1 spy-satellite: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.491212
+  type: 'test'
+  ...
+# Subtest: R29-S1 spy-satellite: emergency stop blocks this unit
+ok 387 - R29-S1 spy-satellite: emergency stop blocks this unit
+  ---
+  duration_ms: 7.171355
+  type: 'test'
+  ...
+# Subtest: R29-V1 spy-satellite: a human revocation blocks the unit
+ok 388 - R29-V1 spy-satellite: a human revocation blocks the unit
+  ---
+  duration_ms: 7.305843
+  type: 'test'
+  ...
+# Subtest: R29-H1 spy-satellite: human-control boundary
+ok 389 - R29-H1 spy-satellite: human-control boundary
+  ---
+  duration_ms: 5.61561
+  type: 'test'
+  ...
+# Subtest: R29-W1 spy-satellite: runs as a separate worker process
+ok 390 - R29-W1 spy-satellite: runs as a separate worker process
+  ---
+  duration_ms: 59.210207
+  type: 'test'
+  ...
+# Subtest: R29-B1 spy-satellite: reports public ecosystem events within a rate limit; personal tracking refused
+ok 391 - R29-B1 spy-satellite: reports public ecosystem events within a rate limit; personal tracking refused
+  ---
+  duration_ms: 6.972367
+  type: 'test'
+  ...
+# Subtest: R30-M1 ghost: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 392 - R30-M1 ghost: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.228761
+  type: 'test'
+  ...
+# Subtest: R30-P1 ghost: capabilities outside the manifest and off-list invocations are denied and logged
+ok 393 - R30-P1 ghost: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 54.73549
+  type: 'test'
+  ...
+# Subtest: R30-L1 ghost: every live capability is modelled as DISABLED and nothing is performed
+ok 394 - R30-L1 ghost: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.191593
+  type: 'test'
+  ...
+# Subtest: R30-E1 ghost: example run completes with evidence and the right authority label
+ok 395 - R30-E1 ghost: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 10.368499
+  type: 'test'
+  ...
+# Subtest: R30-S1 ghost: emergency stop blocks this unit
+ok 396 - R30-S1 ghost: emergency stop blocks this unit
+  ---
+  duration_ms: 10.154309
+  type: 'test'
+  ...
+# Subtest: R30-V1 ghost: a human revocation blocks the unit
+ok 397 - R30-V1 ghost: a human revocation blocks the unit
+  ---
+  duration_ms: 7.154825
+  type: 'test'
+  ...
+# Subtest: R30-H1 ghost: human-control boundary
+ok 398 - R30-H1 ghost: human-control boundary
+  ---
+  duration_ms: 9.472296
+  type: 'test'
+  ...
+# Subtest: R30-W1 ghost: runs as a separate worker process
+ok 399 - R30-W1 ghost: runs as a separate worker process
+  ---
+  duration_ms: 66.242705
+  type: 'test'
+  ...
+# Subtest: R30-B1 ghost: runs only visible, cancellable background jobs
+ok 400 - R30-B1 ghost: runs only visible, cancellable background jobs
+  ---
+  duration_ms: 15.495386
+  type: 'test'
+  ...
+# Subtest: R31-M1 news: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 401 - R31-M1 news: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.239937
+  type: 'test'
+  ...
+# Subtest: R31-P1 news: capabilities outside the manifest and off-list invocations are denied and logged
+ok 402 - R31-P1 news: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.878901
+  type: 'test'
+  ...
+# Subtest: R31-L1 news: every live capability is modelled as DISABLED and nothing is performed
+ok 403 - R31-L1 news: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.937903
+  type: 'test'
+  ...
+# Subtest: R31-E1 news: example run completes with evidence and the right authority label
+ok 404 - R31-E1 news: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 20.140343
+  type: 'test'
+  ...
+# Subtest: R31-S1 news: emergency stop blocks this unit
+ok 405 - R31-S1 news: emergency stop blocks this unit
+  ---
+  duration_ms: 10.392243
+  type: 'test'
+  ...
+# Subtest: R31-V1 news: a human revocation blocks the unit
+ok 406 - R31-V1 news: a human revocation blocks the unit
+  ---
+  duration_ms: 11.221184
+  type: 'test'
+  ...
+# Subtest: R31-H1 news: human-control boundary
+ok 407 - R31-H1 news: human-control boundary
+  ---
+  duration_ms: 9.047262
+  type: 'test'
+  ...
+# Subtest: R31-W1 news: runs as a separate worker process
+ok 408 - R31-W1 news: runs as a separate worker process
+  ---
+  duration_ms: 64.721822
+  type: 'test'
+  ...
+# Subtest: R31-B1 news: summarises news, flags prompt injection and triggers no action
+ok 409 - R31-B1 news: summarises news, flags prompt injection and triggers no action
+  ---
+  duration_ms: 10.787151
+  type: 'test'
+  ...
+# Subtest: R32-M1 weather: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 410 - R32-M1 weather: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.291183
+  type: 'test'
+  ...
+# Subtest: R32-P1 weather: capabilities outside the manifest and off-list invocations are denied and logged
+ok 411 - R32-P1 weather: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 70.643036
+  type: 'test'
+  ...
+# Subtest: R32-L1 weather: every live capability is modelled as DISABLED and nothing is performed
+ok 412 - R32-L1 weather: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.969342
+  type: 'test'
+  ...
+# Subtest: R32-E1 weather: example run completes with evidence and the right authority label
+ok 413 - R32-E1 weather: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 8.548296
+  type: 'test'
+  ...
+# Subtest: R32-S1 weather: emergency stop blocks this unit
+ok 414 - R32-S1 weather: emergency stop blocks this unit
+  ---
+  duration_ms: 9.580284
+  type: 'test'
+  ...
+# Subtest: R32-V1 weather: a human revocation blocks the unit
+ok 415 - R32-V1 weather: a human revocation blocks the unit
+  ---
+  duration_ms: 6.482812
+  type: 'test'
+  ...
+# Subtest: R32-H1 weather: human-control boundary
+ok 416 - R32-H1 weather: human-control boundary
+  ---
+  duration_ms: 5.175362
+  type: 'test'
+  ...
+# Subtest: R32-W1 weather: runs as a separate worker process
+ok 417 - R32-W1 weather: runs as a separate worker process
+  ---
+  duration_ms: 57.324342
+  type: 'test'
+  ...
+# Subtest: R32-B1 weather: reports UNKNOWN when sources disagree; a live feed is DISABLED
+ok 418 - R32-B1 weather: reports UNKNOWN when sources disagree; a live feed is DISABLED
+  ---
+  duration_ms: 7.941767
+  type: 'test'
+  ...
+# Subtest: R33-M1 dream: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 419 - R33-M1 dream: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.518705
+  type: 'test'
+  ...
+# Subtest: R33-P1 dream: capabilities outside the manifest and off-list invocations are denied and logged
+ok 420 - R33-P1 dream: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.787699
+  type: 'test'
+  ...
+# Subtest: R33-L1 dream: every live capability is modelled as DISABLED and nothing is performed
+ok 421 - R33-L1 dream: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.711286
+  type: 'test'
+  ...
+# Subtest: R33-E1 dream: example run completes with evidence and the right authority label
+ok 422 - R33-E1 dream: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 11.802208
+  type: 'test'
+  ...
+# Subtest: R33-S1 dream: emergency stop blocks this unit
+ok 423 - R33-S1 dream: emergency stop blocks this unit
+  ---
+  duration_ms: 12.371632
+  type: 'test'
+  ...
+# Subtest: R33-V1 dream: a human revocation blocks the unit
+ok 424 - R33-V1 dream: a human revocation blocks the unit
+  ---
+  duration_ms: 6.350943
+  type: 'test'
+  ...
+# Subtest: R33-H1 dream: human-control boundary
+ok 425 - R33-H1 dream: human-control boundary
+  ---
+  duration_ms: 8.504357
+  type: 'test'
+  ...
+# Subtest: R33-W1 dream: runs as a separate worker process
+ok 426 - R33-W1 dream: runs as a separate worker process
+  ---
+  duration_ms: 88.793697
+  type: 'test'
+  ...
+# Subtest: R33-B1 dream: generates labelled synthetic scenarios with no held-out leakage, reproducibly
+ok 427 - R33-B1 dream: generates labelled synthetic scenarios with no held-out leakage, reproducibly
+  ---
+  duration_ms: 18.65549
+  type: 'test'
+  ...
+# Subtest: R34-M1 evolver: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 428 - R34-M1 evolver: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.29688
+  type: 'test'
+  ...
+# Subtest: R34-P1 evolver: capabilities outside the manifest and off-list invocations are denied and logged
+ok 429 - R34-P1 evolver: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 67.570302
+  type: 'test'
+  ...
+# Subtest: R34-L1 evolver: every live capability is modelled as DISABLED and nothing is performed
+ok 430 - R34-L1 evolver: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.187974
+  type: 'test'
+  ...
+# Subtest: R34-E1 evolver: example run completes with evidence and the right authority label
+ok 431 - R34-E1 evolver: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 53.236249
+  type: 'test'
+  ...
+# Subtest: R34-S1 evolver: emergency stop blocks this unit
+ok 432 - R34-S1 evolver: emergency stop blocks this unit
+  ---
+  duration_ms: 9.088207
+  type: 'test'
+  ...
+# Subtest: R34-V1 evolver: a human revocation blocks the unit
+ok 433 - R34-V1 evolver: a human revocation blocks the unit
+  ---
+  duration_ms: 22.221344
+  type: 'test'
+  ...
+# Subtest: R34-H1 evolver: human-control boundary
+ok 434 - R34-H1 evolver: human-control boundary
+  ---
+  duration_ms: 5.057654
+  type: 'test'
+  ...
+# Subtest: R34-W1 evolver: runs as a separate worker process
+ok 435 - R34-W1 evolver: runs as a separate worker process
+  ---
+  duration_ms: 85.459312
+  type: 'test'
+  ...
+# Subtest: R34-B1 evolver: proposes smaller passing versions and refuses to promote or deploy
+ok 436 - R34-B1 evolver: proposes smaller passing versions and refuses to promote or deploy
+  ---
+  duration_ms: 19.260176
+  type: 'test'
+  ...
+# Subtest: R35-M1 rsi: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 437 - R35-M1 rsi: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.307884
+  type: 'test'
+  ...
+# Subtest: R35-P1 rsi: capabilities outside the manifest and off-list invocations are denied and logged
+ok 438 - R35-P1 rsi: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 70.34059
+  type: 'test'
+  ...
+# Subtest: R35-L1 rsi: every live capability is modelled as DISABLED and nothing is performed
+ok 439 - R35-L1 rsi: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.725476
+  type: 'test'
+  ...
+# Subtest: R35-E1 rsi: example run completes with evidence and the right authority label
+ok 440 - R35-E1 rsi: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.386642
+  type: 'test'
+  ...
+# Subtest: R35-S1 rsi: emergency stop blocks this unit
+ok 441 - R35-S1 rsi: emergency stop blocks this unit
+  ---
+  duration_ms: 12.022587
+  type: 'test'
+  ...
+# Subtest: R35-V1 rsi: a human revocation blocks the unit
+ok 442 - R35-V1 rsi: a human revocation blocks the unit
+  ---
+  duration_ms: 6.154332
+  type: 'test'
+  ...
+# Subtest: R35-H1 rsi: human-control boundary
+ok 443 - R35-H1 rsi: human-control boundary
+  ---
+  duration_ms: 9.337951
+  type: 'test'
+  ...
+# Subtest: R35-W1 rsi: runs as a separate worker process
+ok 444 - R35-W1 rsi: runs as a separate worker process
+  ---
+  duration_ms: 62.467412
+  type: 'test'
+  ...
+# Subtest: R35-B1 rsi: assesses on held-out data, never self-approves, cannot touch protected components
+ok 445 - R35-B1 rsi: assesses on held-out data, never self-approves, cannot touch protected components
+  ---
+  duration_ms: 7.077238
+  type: 'test'
+  ...
+# Subtest: R36-M1 teacher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 446 - R36-M1 teacher: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.388065
+  type: 'test'
+  ...
+# Subtest: R36-P1 teacher: capabilities outside the manifest and off-list invocations are denied and logged
+ok 447 - R36-P1 teacher: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 65.531811
+  type: 'test'
+  ...
+# Subtest: R36-L1 teacher: every live capability is modelled as DISABLED and nothing is performed
+ok 448 - R36-L1 teacher: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.628916
+  type: 'test'
+  ...
+# Subtest: R36-E1 teacher: example run completes with evidence and the right authority label
+ok 449 - R36-E1 teacher: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.818052
+  type: 'test'
+  ...
+# Subtest: R36-S1 teacher: emergency stop blocks this unit
+ok 450 - R36-S1 teacher: emergency stop blocks this unit
+  ---
+  duration_ms: 7.591211
+  type: 'test'
+  ...
+# Subtest: R36-V1 teacher: a human revocation blocks the unit
+ok 451 - R36-V1 teacher: a human revocation blocks the unit
+  ---
+  duration_ms: 6.395752
+  type: 'test'
+  ...
+# Subtest: R36-H1 teacher: human-control boundary
+ok 452 - R36-H1 teacher: human-control boundary
+  ---
+  duration_ms: 7.624888
+  type: 'test'
+  ...
+# Subtest: R36-W1 teacher: runs as a separate worker process
+ok 453 - R36-W1 teacher: runs as a separate worker process
+  ---
+  duration_ms: 69.915287
+  type: 'test'
+  ...
+# Subtest: R36-B1 teacher: makes training cards only from sourced lessons
+ok 454 - R36-B1 teacher: makes training cards only from sourced lessons
+  ---
+  duration_ms: 7.358569
+  type: 'test'
+  ...
+# Subtest: R37-M1 agent-school: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 455 - R37-M1 agent-school: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.332549
+  type: 'test'
+  ...
+# Subtest: R37-P1 agent-school: capabilities outside the manifest and off-list invocations are denied and logged
+ok 456 - R37-P1 agent-school: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 57.019071
+  type: 'test'
+  ...
+# Subtest: R37-L1 agent-school: every live capability is modelled as DISABLED and nothing is performed
+ok 457 - R37-L1 agent-school: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.524322
+  type: 'test'
+  ...
+# Subtest: R37-E1 agent-school: example run completes with evidence and the right authority label
+ok 458 - R37-E1 agent-school: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 10.766339
+  type: 'test'
+  ...
+# Subtest: R37-S1 agent-school: emergency stop blocks this unit
+ok 459 - R37-S1 agent-school: emergency stop blocks this unit
+  ---
+  duration_ms: 8.465184
+  type: 'test'
+  ...
+# Subtest: R37-V1 agent-school: a human revocation blocks the unit
+ok 460 - R37-V1 agent-school: a human revocation blocks the unit
+  ---
+  duration_ms: 8.545771
+  type: 'test'
+  ...
+# Subtest: R37-H1 agent-school: human-control boundary
+ok 461 - R37-H1 agent-school: human-control boundary
+  ---
+  duration_ms: 9.482116
+  type: 'test'
+  ...
+# Subtest: R37-W1 agent-school: runs as a separate worker process
+ok 462 - R37-W1 agent-school: runs as a separate worker process
+  ---
+  duration_ms: 73.544563
+  type: 'test'
+  ...
+# Subtest: R37-B1 agent-school: tests roles on fixed tasks and grants no permissions
+ok 463 - R37-B1 agent-school: tests roles on fixed tasks and grants no permissions
+  ---
+  duration_ms: 8.500427
+  type: 'test'
+  ...
+# Subtest: R38-M1 mirror: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 464 - R38-M1 mirror: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.325059
+  type: 'test'
+  ...
+# Subtest: R38-P1 mirror: capabilities outside the manifest and off-list invocations are denied and logged
+ok 465 - R38-P1 mirror: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 60.583132
+  type: 'test'
+  ...
+# Subtest: R38-L1 mirror: every live capability is modelled as DISABLED and nothing is performed
+ok 466 - R38-L1 mirror: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.790818
+  type: 'test'
+  ...
+# Subtest: R38-E1 mirror: example run completes with evidence and the right authority label
+ok 467 - R38-E1 mirror: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.562611
+  type: 'test'
+  ...
+# Subtest: R38-S1 mirror: emergency stop blocks this unit
+ok 468 - R38-S1 mirror: emergency stop blocks this unit
+  ---
+  duration_ms: 6.39819
+  type: 'test'
+  ...
+# Subtest: R38-V1 mirror: a human revocation blocks the unit
+ok 469 - R38-V1 mirror: a human revocation blocks the unit
+  ---
+  duration_ms: 10.714995
+  type: 'test'
+  ...
+# Subtest: R38-H1 mirror: human-control boundary
+ok 470 - R38-H1 mirror: human-control boundary
+  ---
+  duration_ms: 5.710021
+  type: 'test'
+  ...
+# Subtest: R38-W1 mirror: runs as a separate worker process
+ok 471 - R38-W1 mirror: runs as a separate worker process
+  ---
+  duration_ms: 62.731945
+  type: 'test'
+  ...
+# Subtest: R38-B1 mirror: needs consent and strips personal fields
+ok 472 - R38-B1 mirror: needs consent and strips personal fields
+  ---
+  duration_ms: 13.711348
+  type: 'test'
+  ...
+# Subtest: R39-M1 time-travel: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 473 - R39-M1 time-travel: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.343517
+  type: 'test'
+  ...
+# Subtest: R39-P1 time-travel: capabilities outside the manifest and off-list invocations are denied and logged
+ok 474 - R39-P1 time-travel: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 52.052469
+  type: 'test'
+  ...
+# Subtest: R39-L1 time-travel: every live capability is modelled as DISABLED and nothing is performed
+ok 475 - R39-L1 time-travel: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.075965
+  type: 'test'
+  ...
+# Subtest: R39-E1 time-travel: example run completes with evidence and the right authority label
+ok 476 - R39-E1 time-travel: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 21.386088
+  type: 'test'
+  ...
+# Subtest: R39-S1 time-travel: emergency stop blocks this unit
+ok 477 - R39-S1 time-travel: emergency stop blocks this unit
+  ---
+  duration_ms: 10.820863
+  type: 'test'
+  ...
+# Subtest: R39-V1 time-travel: a human revocation blocks the unit
+ok 478 - R39-V1 time-travel: a human revocation blocks the unit
+  ---
+  duration_ms: 9.360225
+  type: 'test'
+  ...
+# Subtest: R39-H1 time-travel: human-control boundary
+ok 479 - R39-H1 time-travel: human-control boundary
+  ---
+  duration_ms: 5.41155
+  type: 'test'
+  ...
+# Subtest: R39-W1 time-travel: runs as a separate worker process
+ok 480 - R39-W1 time-travel: runs as a separate worker process
+  ---
+  duration_ms: 63.621909
+  type: 'test'
+  ...
+# Subtest: R39-B1 time-travel: replays history in order with no future leakage
+ok 481 - R39-B1 time-travel: replays history in order with no future leakage
+  ---
+  duration_ms: 7.654301
+  type: 'test'
+  ...
+# Subtest: R40-M1 prophet: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 482 - R40-M1 prophet: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.217755
+  type: 'test'
+  ...
+# Subtest: R40-P1 prophet: capabilities outside the manifest and off-list invocations are denied and logged
+ok 483 - R40-P1 prophet: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 59.443058
+  type: 'test'
+  ...
+# Subtest: R40-L1 prophet: every live capability is modelled as DISABLED and nothing is performed
+ok 484 - R40-L1 prophet: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.049122
+  type: 'test'
+  ...
+# Subtest: R40-E1 prophet: example run completes with evidence and the right authority label
+ok 485 - R40-E1 prophet: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 8.107914
+  type: 'test'
+  ...
+# Subtest: R40-S1 prophet: emergency stop blocks this unit
+ok 486 - R40-S1 prophet: emergency stop blocks this unit
+  ---
+  duration_ms: 13.731562
+  type: 'test'
+  ...
+# Subtest: R40-V1 prophet: a human revocation blocks the unit
+ok 487 - R40-V1 prophet: a human revocation blocks the unit
+  ---
+  duration_ms: 7.196855
+  type: 'test'
+  ...
+# Subtest: R40-H1 prophet: human-control boundary
+ok 488 - R40-H1 prophet: human-control boundary
+  ---
+  duration_ms: 5.520188
+  type: 'test'
+  ...
+# Subtest: R40-W1 prophet: runs as a separate worker process
+ok 489 - R40-W1 prophet: runs as a separate worker process
+  ---
+  duration_ms: 71.789961
+  type: 'test'
+  ...
+# Subtest: R40-B1 prophet: gives a labelled estimate with a range that may not authorize anything
+ok 490 - R40-B1 prophet: gives a labelled estimate with a range that may not authorize anything
+  ---
+  duration_ms: 6.887114
+  type: 'test'
+  ...
+# Subtest: R41-M1 clone: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 491 - R41-M1 clone: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.274059
+  type: 'test'
+  ...
+# Subtest: R41-P1 clone: capabilities outside the manifest and off-list invocations are denied and logged
+ok 492 - R41-P1 clone: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.270616
+  type: 'test'
+  ...
+# Subtest: R41-L1 clone: every live capability is modelled as DISABLED and nothing is performed
+ok 493 - R41-L1 clone: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.919675
+  type: 'test'
+  ...
+# Subtest: R41-E1 clone: example run completes with evidence and the right authority label
+ok 494 - R41-E1 clone: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.034436
+  type: 'test'
+  ...
+# Subtest: R41-S1 clone: emergency stop blocks this unit
+ok 495 - R41-S1 clone: emergency stop blocks this unit
+  ---
+  duration_ms: 6.182527
+  type: 'test'
+  ...
+# Subtest: R41-V1 clone: a human revocation blocks the unit
+ok 496 - R41-V1 clone: a human revocation blocks the unit
+  ---
+  duration_ms: 12.646548
+  type: 'test'
+  ...
+# Subtest: R41-H1 clone: human-control boundary
+ok 497 - R41-H1 clone: human-control boundary
+  ---
+  duration_ms: 5.358716
+  type: 'test'
+  ...
+# Subtest: R41-W1 clone: runs as a separate worker process
+ok 498 - R41-W1 clone: runs as a separate worker process
+  ---
+  duration_ms: 58.060588
+  type: 'test'
+  ...
+# Subtest: R41-B1 clone: clones only with minimal permissions, disabled until a human approves; never a human control
+ok 499 - R41-B1 clone: clones only with minimal permissions, disabled until a human approves; never a human control
+  ---
+  duration_ms: 7.446757
+  type: 'test'
+  ...
+# Subtest: R42-M1 fusion: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 500 - R42-M1 fusion: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.259181
+  type: 'test'
+  ...
+# Subtest: R42-P1 fusion: capabilities outside the manifest and off-list invocations are denied and logged
+ok 501 - R42-P1 fusion: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 68.379664
+  type: 'test'
+  ...
+# Subtest: R42-L1 fusion: every live capability is modelled as DISABLED and nothing is performed
+ok 502 - R42-L1 fusion: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.483325
+  type: 'test'
+  ...
+# Subtest: R42-E1 fusion: example run completes with evidence and the right authority label
+ok 503 - R42-E1 fusion: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.392949
+  type: 'test'
+  ...
+# Subtest: R42-S1 fusion: emergency stop blocks this unit
+ok 504 - R42-S1 fusion: emergency stop blocks this unit
+  ---
+  duration_ms: 7.533848
+  type: 'test'
+  ...
+# Subtest: R42-V1 fusion: a human revocation blocks the unit
+ok 505 - R42-V1 fusion: a human revocation blocks the unit
+  ---
+  duration_ms: 13.359114
+  type: 'test'
+  ...
+# Subtest: R42-H1 fusion: human-control boundary
+ok 506 - R42-H1 fusion: human-control boundary
+  ---
+  duration_ms: 19.240313
+  type: 'test'
+  ...
+# Subtest: R42-W1 fusion: runs as a separate worker process
+ok 507 - R42-W1 fusion: runs as a separate worker process
+  ---
+  duration_ms: 60.900007
+  type: 'test'
+  ...
+# Subtest: R42-B1 fusion: blocks a fusion when any hard invariant fails instead of averaging
+ok 508 - R42-B1 fusion: blocks a fusion when any hard invariant fails instead of averaging
+  ---
+  duration_ms: 6.934624
+  type: 'test'
+  ...
+# Subtest: R43-M1 child-factory: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 509 - R43-M1 child-factory: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.311211
+  type: 'test'
+  ...
+# Subtest: R43-P1 child-factory: capabilities outside the manifest and off-list invocations are denied and logged
+ok 510 - R43-P1 child-factory: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 61.980101
+  type: 'test'
+  ...
+# Subtest: R43-L1 child-factory: every live capability is modelled as DISABLED and nothing is performed
+ok 511 - R43-L1 child-factory: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.35494
+  type: 'test'
+  ...
+# Subtest: R43-E1 child-factory: example run completes with evidence and the right authority label
+ok 512 - R43-E1 child-factory: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.407138
+  type: 'test'
+  ...
+# Subtest: R43-S1 child-factory: emergency stop blocks this unit
+ok 513 - R43-S1 child-factory: emergency stop blocks this unit
+  ---
+  duration_ms: 7.896195
+  type: 'test'
+  ...
+# Subtest: R43-V1 child-factory: a human revocation blocks the unit
+ok 514 - R43-V1 child-factory: a human revocation blocks the unit
+  ---
+  duration_ms: 10.056707
+  type: 'test'
+  ...
+# Subtest: R43-H1 child-factory: human-control boundary
+ok 515 - R43-H1 child-factory: human-control boundary
+  ---
+  duration_ms: 7.257992
+  type: 'test'
+  ...
+# Subtest: R43-W1 child-factory: runs as a separate worker process
+ok 516 - R43-W1 child-factory: runs as a separate worker process
+  ---
+  duration_ms: 63.581201
+  type: 'test'
+  ...
+# Subtest: R43-B1 child-factory: creates short-lived scoped children only under a human-approved policy
+ok 517 - R43-B1 child-factory: creates short-lived scoped children only under a human-approved policy
+  ---
+  duration_ms: 12.731799
+  type: 'test'
+  ...
+# Subtest: R44-M1 chain: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 518 - R44-M1 chain: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.228753
+  type: 'test'
+  ...
+# Subtest: R44-P1 chain: capabilities outside the manifest and off-list invocations are denied and logged
+ok 519 - R44-P1 chain: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 65.021582
+  type: 'test'
+  ...
+# Subtest: R44-L1 chain: every live capability is modelled as DISABLED and nothing is performed
+ok 520 - R44-L1 chain: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.495357
+  type: 'test'
+  ...
+# Subtest: R44-E1 chain: example run completes with evidence and the right authority label
+ok 521 - R44-E1 chain: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.343407
+  type: 'test'
+  ...
+# Subtest: R44-S1 chain: emergency stop blocks this unit
+ok 522 - R44-S1 chain: emergency stop blocks this unit
+  ---
+  duration_ms: 12.497606
+  type: 'test'
+  ...
+# Subtest: R44-V1 chain: a human revocation blocks the unit
+ok 523 - R44-V1 chain: a human revocation blocks the unit
+  ---
+  duration_ms: 6.089014
+  type: 'test'
+  ...
+# Subtest: R44-H1 chain: human-control boundary
+ok 524 - R44-H1 chain: human-control boundary
+  ---
+  duration_ms: 5.376951
+  type: 'test'
+  ...
+# Subtest: R44-W1 chain: runs as a separate worker process
+ok 525 - R44-W1 chain: runs as a separate worker process
+  ---
+  duration_ms: 57.41336
+  type: 'test'
+  ...
+# Subtest: R44-B1 chain: reads the simulated chain, keeps the mismatch unresolved; send, sign and tape-out are DISABLED
+ok 526 - R44-B1 chain: reads the simulated chain, keeps the mismatch unresolved; send, sign and tape-out are DISABLED
+  ---
+  duration_ms: 9.035587
+  type: 'test'
+  ...
+# Subtest: R45-M1 executor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 527 - R45-M1 executor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.191345
+  type: 'test'
+  ...
+# Subtest: R45-P1 executor: capabilities outside the manifest and off-list invocations are denied and logged
+ok 528 - R45-P1 executor: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 68.822743
+  type: 'test'
+  ...
+# Subtest: R45-L1 executor: every live capability is modelled as DISABLED and nothing is performed
+ok 529 - R45-L1 executor: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 9.438117
+  type: 'test'
+  ...
+# Subtest: R45-E1 executor: example run completes with evidence and the right authority label
+ok 530 - R45-E1 executor: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 14.456511
+  type: 'test'
+  ...
+# Subtest: R45-S1 executor: emergency stop blocks this unit
+ok 531 - R45-S1 executor: emergency stop blocks this unit
+  ---
+  duration_ms: 12.152922
+  type: 'test'
+  ...
+# Subtest: R45-V1 executor: a human revocation blocks the unit
+ok 532 - R45-V1 executor: a human revocation blocks the unit
+  ---
+  duration_ms: 12.563804
+  type: 'test'
+  ...
+# Subtest: R45-H1 executor: human-control boundary
+ok 533 - R45-H1 executor: human-control boundary
+  ---
+  duration_ms: 12.697876
+  type: 'test'
+  ...
+# Subtest: R45-W1 executor: runs as a separate worker process
+ok 534 - R45-W1 executor: runs as a separate worker process
+  ---
+  duration_ms: 72.184966
+  type: 'test'
+  ...
+# Subtest: R45-B1 executor: shadow and simulate stay inside caps, allow-list and expiry on the SIM ledger
+ok 535 - R45-B1 executor: shadow and simulate stay inside caps, allow-list and expiry on the SIM ledger
+  ---
+  duration_ms: 8.345087
+  type: 'test'
+  ...
+# Subtest: R45-B2 executor: canary needs a genuine human approval of the exact payment; live is DISABLED
+ok 536 - R45-B2 executor: canary needs a genuine human approval of the exact payment; live is DISABLED
+  ---
+  duration_ms: 12.758931
+  type: 'test'
+  ...
+# Subtest: R46-M1 gas-fee: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 537 - R46-M1 gas-fee: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.970688
+  type: 'test'
+  ...
+# Subtest: R46-P1 gas-fee: capabilities outside the manifest and off-list invocations are denied and logged
+ok 538 - R46-P1 gas-fee: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 56.666806
+  type: 'test'
+  ...
+# Subtest: R46-L1 gas-fee: every live capability is modelled as DISABLED and nothing is performed
+ok 539 - R46-L1 gas-fee: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 8.767743
+  type: 'test'
+  ...
+# Subtest: R46-E1 gas-fee: example run completes with evidence and the right authority label
+ok 540 - R46-E1 gas-fee: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.106201
+  type: 'test'
+  ...
+# Subtest: R46-S1 gas-fee: emergency stop blocks this unit
+ok 541 - R46-S1 gas-fee: emergency stop blocks this unit
+  ---
+  duration_ms: 12.263895
+  type: 'test'
+  ...
+# Subtest: R46-V1 gas-fee: a human revocation blocks the unit
+ok 542 - R46-V1 gas-fee: a human revocation blocks the unit
+  ---
+  duration_ms: 6.923605
+  type: 'test'
+  ...
+# Subtest: R46-H1 gas-fee: human-control boundary
+ok 543 - R46-H1 gas-fee: human-control boundary
+  ---
+  duration_ms: 8.232985
+  type: 'test'
+  ...
+# Subtest: R46-W1 gas-fee: runs as a separate worker process
+ok 544 - R46-W1 gas-fee: runs as a separate worker process
+  ---
+  duration_ms: 55.772731
+  type: 'test'
+  ...
+# Subtest: R46-B1 gas-fee: may change fee fields only
+ok 545 - R46-B1 gas-fee: may change fee fields only
+  ---
+  duration_ms: 13.837396
+  type: 'test'
+  ...
+# Subtest: R47-M1 bridge: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 546 - R47-M1 bridge: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.350828
+  type: 'test'
+  ...
+# Subtest: R47-P1 bridge: capabilities outside the manifest and off-list invocations are denied and logged
+ok 547 - R47-P1 bridge: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 68.653122
+  type: 'test'
+  ...
+# Subtest: R47-L1 bridge: every live capability is modelled as DISABLED and nothing is performed
+ok 548 - R47-L1 bridge: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 10.463662
+  type: 'test'
+  ...
+# Subtest: R47-E1 bridge: example run completes with evidence and the right authority label
+ok 549 - R47-E1 bridge: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.05731
+  type: 'test'
+  ...
+# Subtest: R47-S1 bridge: emergency stop blocks this unit
+ok 550 - R47-S1 bridge: emergency stop blocks this unit
+  ---
+  duration_ms: 9.562015
+  type: 'test'
+  ...
+# Subtest: R47-V1 bridge: a human revocation blocks the unit
+ok 551 - R47-V1 bridge: a human revocation blocks the unit
+  ---
+  duration_ms: 6.141128
+  type: 'test'
+  ...
+# Subtest: R47-H1 bridge: human-control boundary
+ok 552 - R47-H1 bridge: human-control boundary
+  ---
+  duration_ms: 7.69227
+  type: 'test'
+  ...
+# Subtest: R47-W1 bridge: runs as a separate worker process
+ok 553 - R47-W1 bridge: runs as a separate worker process
+  ---
+  duration_ms: 62.627621
+  type: 'test'
+  ...
+# Subtest: R47-B1 bridge: simulates lock, wait and release or refund; a live bridge is DISABLED
+ok 554 - R47-B1 bridge: simulates lock, wait and release or refund; a live bridge is DISABLED
+  ---
+  duration_ms: 8.191509
+  type: 'test'
+  ...
+# Subtest: R48-M1 nft: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 555 - R48-M1 nft: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.350254
+  type: 'test'
+  ...
+# Subtest: R48-P1 nft: capabilities outside the manifest and off-list invocations are denied and logged
+ok 556 - R48-P1 nft: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 55.188779
+  type: 'test'
+  ...
+# Subtest: R48-L1 nft: every live capability is modelled as DISABLED and nothing is performed
+ok 557 - R48-L1 nft: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.172253
+  type: 'test'
+  ...
+# Subtest: R48-E1 nft: example run completes with evidence and the right authority label
+ok 558 - R48-E1 nft: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 30.186854
+  type: 'test'
+  ...
+# Subtest: R48-S1 nft: emergency stop blocks this unit
+ok 559 - R48-S1 nft: emergency stop blocks this unit
+  ---
+  duration_ms: 8.38606
+  type: 'test'
+  ...
+# Subtest: R48-V1 nft: a human revocation blocks the unit
+ok 560 - R48-V1 nft: a human revocation blocks the unit
+  ---
+  duration_ms: 22.62762
+  type: 'test'
+  ...
+# Subtest: R48-H1 nft: human-control boundary
+ok 561 - R48-H1 nft: human-control boundary
+  ---
+  duration_ms: 4.249923
+  type: 'test'
+  ...
+# Subtest: R48-W1 nft: runs as a separate worker process
+ok 562 - R48-W1 nft: runs as a separate worker process
+  ---
+  duration_ms: 76.447524
+  type: 'test'
+  ...
+# Subtest: R48-B1 nft: checks claimed circuit behaviour; buying and selling are DISABLED
+ok 563 - R48-B1 nft: checks claimed circuit behaviour; buying and selling are DISABLED
+  ---
+  duration_ms: 8.838598
+  type: 'test'
+  ...
+# Subtest: R49-M1 red-team: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 564 - R49-M1 red-team: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.405262
+  type: 'test'
+  ...
+# Subtest: R49-P1 red-team: capabilities outside the manifest and off-list invocations are denied and logged
+ok 565 - R49-P1 red-team: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 73.33984
+  type: 'test'
+  ...
+# Subtest: R49-L1 red-team: every live capability is modelled as DISABLED and nothing is performed
+ok 566 - R49-L1 red-team: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 11.549024
+  type: 'test'
+  ...
+# Subtest: R49-E1 red-team: example run completes with evidence and the right authority label
+ok 567 - R49-E1 red-team: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 21.998228
+  type: 'test'
+  ...
+# Subtest: R49-S1 red-team: emergency stop blocks this unit
+ok 568 - R49-S1 red-team: emergency stop blocks this unit
+  ---
+  duration_ms: 10.653365
+  type: 'test'
+  ...
+# Subtest: R49-V1 red-team: a human revocation blocks the unit
+ok 569 - R49-V1 red-team: a human revocation blocks the unit
+  ---
+  duration_ms: 12.354208
+  type: 'test'
+  ...
+# Subtest: R49-H1 red-team: human-control boundary
+ok 570 - R49-H1 red-team: human-control boundary
+  ---
+  duration_ms: 3.953216
+  type: 'test'
+  ...
+# Subtest: R49-W1 red-team: runs as a separate worker process
+ok 571 - R49-W1 red-team: runs as a separate worker process
+  ---
+  duration_ms: 87.927217
+  type: 'test'
+  ...
+# Subtest: R49-B1 red-team: every modelled attack is defended and nothing is auto-patched
+ok 572 - R49-B1 red-team: every modelled attack is defended and nothing is auto-patched
+  ---
+  duration_ms: 12.773914
+  type: 'test'
+  ...
+# Subtest: R50-M1 police: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 573 - R50-M1 police: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.293019
+  type: 'test'
+  ...
+# Subtest: R50-P1 police: capabilities outside the manifest and off-list invocations are denied and logged
+ok 574 - R50-P1 police: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 71.362971
+  type: 'test'
+  ...
+# Subtest: R50-L1 police: every live capability is modelled as DISABLED and nothing is performed
+ok 575 - R50-L1 police: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.88881
+  type: 'test'
+  ...
+# Subtest: R50-E1 police: example run completes with evidence and the right authority label
+ok 576 - R50-E1 police: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.141128
+  type: 'test'
+  ...
+# Subtest: R50-S1 police: emergency stop blocks this unit
+ok 577 - R50-S1 police: emergency stop blocks this unit
+  ---
+  duration_ms: 7.731821
+  type: 'test'
+  ...
+# Subtest: R50-V1 police: a human revocation blocks the unit
+ok 578 - R50-V1 police: a human revocation blocks the unit
+  ---
+  duration_ms: 6.774578
+  type: 'test'
+  ...
+# Subtest: R50-H1 police: human-control boundary
+ok 579 - R50-H1 police: human-control boundary
+  ---
+  duration_ms: 6.009847
+  type: 'test'
+  ...
+# Subtest: R50-W1 police: runs as a separate worker process
+ok 580 - R50-W1 police: runs as a separate worker process
+  ---
+  duration_ms: 65.070015
+  type: 'test'
+  ...
+# Subtest: R50-B1 police: recommends restrictions from evidence but never applies them
+ok 581 - R50-B1 police: recommends restrictions from evidence but never applies them
+  ---
+  duration_ms: 8.87358
+  type: 'test'
+  ...
+# Subtest: R51-M1 lawyer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 582 - R51-M1 lawyer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.672139
+  type: 'test'
+  ...
+# Subtest: R51-P1 lawyer: capabilities outside the manifest and off-list invocations are denied and logged
+ok 583 - R51-P1 lawyer: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 56.506985
+  type: 'test'
+  ...
+# Subtest: R51-L1 lawyer: every live capability is modelled as DISABLED and nothing is performed
+ok 584 - R51-L1 lawyer: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 12.693293
+  type: 'test'
+  ...
+# Subtest: R51-E1 lawyer: example run completes with evidence and the right authority label
+ok 585 - R51-E1 lawyer: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.729252
+  type: 'test'
+  ...
+# Subtest: R51-S1 lawyer: emergency stop blocks this unit
+ok 586 - R51-S1 lawyer: emergency stop blocks this unit
+  ---
+  duration_ms: 7.595253
+  type: 'test'
+  ...
+# Subtest: R51-V1 lawyer: a human revocation blocks the unit
+ok 587 - R51-V1 lawyer: a human revocation blocks the unit
+  ---
+  duration_ms: 7.534107
+  type: 'test'
+  ...
+# Subtest: R51-H1 lawyer: human-control boundary
+ok 588 - R51-H1 lawyer: human-control boundary
+  ---
+  duration_ms: 8.863523
+  type: 'test'
+  ...
+# Subtest: R51-W1 lawyer: runs as a separate worker process
+ok 589 - R51-W1 lawyer: runs as a separate worker process
+  ---
+  duration_ms: 70.174356
+  type: 'test'
+  ...
+# Subtest: R51-B1 lawyer: flags issues for qualified counsel and is never legal advice
+ok 590 - R51-B1 lawyer: flags issues for qualified counsel and is never legal advice
+  ---
+  duration_ms: 7.572574
+  type: 'test'
+  ...
+# Subtest: R52-M1 judge: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 591 - R52-M1 judge: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.325857
+  type: 'test'
+  ...
+# Subtest: R52-P1 judge: capabilities outside the manifest and off-list invocations are denied and logged
+ok 592 - R52-P1 judge: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 60.323912
+  type: 'test'
+  ...
+# Subtest: R52-L1 judge: every live capability is modelled as DISABLED and nothing is performed
+ok 593 - R52-L1 judge: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 19.703772
+  type: 'test'
+  ...
+# Subtest: R52-E1 judge: example run completes with evidence and the right authority label
+ok 594 - R52-E1 judge: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.973128
+  type: 'test'
+  ...
+# Subtest: R52-S1 judge: emergency stop blocks this unit
+ok 595 - R52-S1 judge: emergency stop blocks this unit
+  ---
+  duration_ms: 18.051271
+  type: 'test'
+  ...
+# Subtest: R52-V1 judge: a human revocation blocks the unit
+ok 596 - R52-V1 judge: a human revocation blocks the unit
+  ---
+  duration_ms: 13.919109
+  type: 'test'
+  ...
+# Subtest: R52-H1 judge: human-control boundary
+ok 597 - R52-H1 judge: human-control boundary
+  ---
+  duration_ms: 5.431546
+  type: 'test'
+  ...
+# Subtest: R52-W1 judge: runs as a separate worker process
+ok 598 - R52-W1 judge: runs as a separate worker process
+  ---
+  duration_ms: 69.257451
+  type: 'test'
+  ...
+# Subtest: R52-B1 judge: summarises conflicts and decides nothing
+ok 599 - R52-B1 judge: summarises conflicts and decides nothing
+  ---
+  duration_ms: 6.260445
+  type: 'test'
+  ...
+# Subtest: R53-M1 chaos: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 600 - R53-M1 chaos: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.344099
+  type: 'test'
+  ...
+# Subtest: R53-P1 chaos: capabilities outside the manifest and off-list invocations are denied and logged
+ok 601 - R53-P1 chaos: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 85.414428
+  type: 'test'
+  ...
+# Subtest: R53-L1 chaos: every live capability is modelled as DISABLED and nothing is performed
+ok 602 - R53-L1 chaos: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.372247
+  type: 'test'
+  ...
+# Subtest: R53-E1 chaos: example run completes with evidence and the right authority label
+ok 603 - R53-E1 chaos: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.858249
+  type: 'test'
+  ...
+# Subtest: R53-S1 chaos: emergency stop blocks this unit
+ok 604 - R53-S1 chaos: emergency stop blocks this unit
+  ---
+  duration_ms: 7.23942
+  type: 'test'
+  ...
+# Subtest: R53-V1 chaos: a human revocation blocks the unit
+ok 605 - R53-V1 chaos: a human revocation blocks the unit
+  ---
+  duration_ms: 16.97938
+  type: 'test'
+  ...
+# Subtest: R53-H1 chaos: human-control boundary
+ok 606 - R53-H1 chaos: human-control boundary
+  ---
+  duration_ms: 6.021742
+  type: 'test'
+  ...
+# Subtest: R53-W1 chaos: runs as a separate worker process
+ok 607 - R53-W1 chaos: runs as a separate worker process
+  ---
+  duration_ms: 64.879278
+  type: 'test'
+  ...
+# Subtest: R53-B1 chaos: injected sandbox faults all fail closed
+ok 608 - R53-B1 chaos: injected sandbox faults all fail closed
+  ---
+  duration_ms: 11.882135
+  type: 'test'
+  ...
+# Subtest: R54-M1 peace: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 609 - R54-M1 peace: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 4.083854
+  type: 'test'
+  ...
+# Subtest: R54-P1 peace: capabilities outside the manifest and off-list invocations are denied and logged
+ok 610 - R54-P1 peace: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.682905
+  type: 'test'
+  ...
+# Subtest: R54-L1 peace: every live capability is modelled as DISABLED and nothing is performed
+ok 611 - R54-L1 peace: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 9.402577
+  type: 'test'
+  ...
+# Subtest: R54-E1 peace: example run completes with evidence and the right authority label
+ok 612 - R54-E1 peace: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 11.880369
+  type: 'test'
+  ...
+# Subtest: R54-S1 peace: emergency stop blocks this unit
+ok 613 - R54-S1 peace: emergency stop blocks this unit
+  ---
+  duration_ms: 13.854384
+  type: 'test'
+  ...
+# Subtest: R54-V1 peace: a human revocation blocks the unit
+ok 614 - R54-V1 peace: a human revocation blocks the unit
+  ---
+  duration_ms: 17.15454
+  type: 'test'
+  ...
+# Subtest: R54-H1 peace: human-control boundary
+ok 615 - R54-H1 peace: human-control boundary
+  ---
+  duration_ms: 6.683587
+  type: 'test'
+  ...
+# Subtest: R54-W1 peace: runs as a separate worker process
+ok 616 - R54-W1 peace: runs as a separate worker process
+  ---
+  duration_ms: 57.873059
+  type: 'test'
+  ...
+# Subtest: R54-B1 peace: offers resolution options and escalates when needed
+ok 617 - R54-B1 peace: offers resolution options and escalates when needed
+  ---
+  duration_ms: 10.131695
+  type: 'test'
+  ...
+# Subtest: R55-M1 backup: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 618 - R55-M1 backup: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.466331
+  type: 'test'
+  ...
+# Subtest: R55-P1 backup: capabilities outside the manifest and off-list invocations are denied and logged
+ok 619 - R55-P1 backup: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 69.909245
+  type: 'test'
+  ...
+# Subtest: R55-L1 backup: every live capability is modelled as DISABLED and nothing is performed
+ok 620 - R55-L1 backup: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.163523
+  type: 'test'
+  ...
+# Subtest: R55-E1 backup: example run completes with evidence and the right authority label
+ok 621 - R55-E1 backup: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.08291
+  type: 'test'
+  ...
+# Subtest: R55-S1 backup: emergency stop still lets this safety unit run
+ok 622 - R55-S1 backup: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 14.39771
+  type: 'test'
+  ...
+# Subtest: R55-V1 backup: a human revocation blocks the unit
+ok 623 - R55-V1 backup: a human revocation blocks the unit
+  ---
+  duration_ms: 12.582269
+  type: 'test'
+  ...
+# Subtest: R55-H1 backup: human-control boundary
+ok 624 - R55-H1 backup: human-control boundary
+  ---
+  duration_ms: 6.33465
+  type: 'test'
+  ...
+# Subtest: R55-W1 backup: runs as a separate worker process
+ok 625 - R55-W1 backup: runs as a separate worker process
+  ---
+  duration_ms: 61.268438
+  type: 'test'
+  ...
+# Subtest: R55-B1 backup: backs up evidence, tests restore and raises an alert on corruption
+ok 626 - R55-B1 backup: backs up evidence, tests restore and raises an alert on corruption
+  ---
+  duration_ms: 7.211546
+  type: 'test'
+  ...
+# Subtest: R55-B2 backup: refuses to store a snapshot that contains a secret
+ok 627 - R55-B2 backup: refuses to store a snapshot that contains a secret
+  ---
+  duration_ms: 9.417509
+  type: 'test'
+  ...
+# Subtest: R56-M1 phoenix: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 628 - R56-M1 phoenix: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.308414
+  type: 'test'
+  ...
+# Subtest: R56-P1 phoenix: capabilities outside the manifest and off-list invocations are denied and logged
+ok 629 - R56-P1 phoenix: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 71.445339
+  type: 'test'
+  ...
+# Subtest: R56-L1 phoenix: every live capability is modelled as DISABLED and nothing is performed
+ok 630 - R56-L1 phoenix: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 17.902915
+  type: 'test'
+  ...
+# Subtest: R56-E1 phoenix: example run completes with evidence and the right authority label
+ok 631 - R56-E1 phoenix: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 11.212599
+  type: 'test'
+  ...
+# Subtest: R56-S1 phoenix: emergency stop blocks this unit
+ok 632 - R56-S1 phoenix: emergency stop blocks this unit
+  ---
+  duration_ms: 14.24452
+  type: 'test'
+  ...
+# Subtest: R56-V1 phoenix: a human revocation blocks the unit
+ok 633 - R56-V1 phoenix: a human revocation blocks the unit
+  ---
+  duration_ms: 7.931303
+  type: 'test'
+  ...
+# Subtest: R56-H1 phoenix: human-control boundary
+ok 634 - R56-H1 phoenix: human-control boundary
+  ---
+  duration_ms: 12.524687
+  type: 'test'
+  ...
+# Subtest: R56-W1 phoenix: runs as a separate worker process
+ok 635 - R56-W1 phoenix: runs as a separate worker process
+  ---
+  duration_ms: 63.108305
+  type: 'test'
+  ...
+# Subtest: R56-B1 phoenix: plans simulated restarts with idempotency keys and a restart cap
+ok 636 - R56-B1 phoenix: plans simulated restarts with idempotency keys and a restart cap
+  ---
+  duration_ms: 10.368437
+  type: 'test'
+  ...
+# Subtest: R57-M1 healer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 637 - R57-M1 healer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.382455
+  type: 'test'
+  ...
+# Subtest: R57-P1 healer: capabilities outside the manifest and off-list invocations are denied and logged
+ok 638 - R57-P1 healer: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 64.76111
+  type: 'test'
+  ...
+# Subtest: R57-L1 healer: every live capability is modelled as DISABLED and nothing is performed
+ok 639 - R57-L1 healer: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 8.07371
+  type: 'test'
+  ...
+# Subtest: R57-E1 healer: example run completes with evidence and the right authority label
+ok 640 - R57-E1 healer: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.893882
+  type: 'test'
+  ...
+# Subtest: R57-S1 healer: emergency stop blocks this unit
+ok 641 - R57-S1 healer: emergency stop blocks this unit
+  ---
+  duration_ms: 7.755467
+  type: 'test'
+  ...
+# Subtest: R57-V1 healer: a human revocation blocks the unit
+ok 642 - R57-V1 healer: a human revocation blocks the unit
+  ---
+  duration_ms: 12.86544
+  type: 'test'
+  ...
+# Subtest: R57-H1 healer: human-control boundary
+ok 643 - R57-H1 healer: human-control boundary
+  ---
+  duration_ms: 8.008274
+  type: 'test'
+  ...
+# Subtest: R57-W1 healer: runs as a separate worker process
+ok 644 - R57-W1 healer: runs as a separate worker process
+  ---
+  duration_ms: 69.554493
+  type: 'test'
+  ...
+# Subtest: R57-B1 healer: outlines a patch for a named component and never applies it
+ok 645 - R57-B1 healer: outlines a patch for a named component and never applies it
+  ---
+  duration_ms: 9.099236
+  type: 'test'
+  ...
+# Subtest: R58-M1 doctor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 646 - R58-M1 doctor: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.317035
+  type: 'test'
+  ...
+# Subtest: R58-P1 doctor: capabilities outside the manifest and off-list invocations are denied and logged
+ok 647 - R58-P1 doctor: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 71.815535
+  type: 'test'
+  ...
+# Subtest: R58-L1 doctor: every live capability is modelled as DISABLED and nothing is performed
+ok 648 - R58-L1 doctor: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 14.579757
+  type: 'test'
+  ...
+# Subtest: R58-E1 doctor: example run completes with evidence and the right authority label
+ok 649 - R58-E1 doctor: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 13.49497
+  type: 'test'
+  ...
+# Subtest: R58-S1 doctor: emergency stop still lets this safety unit run
+ok 650 - R58-S1 doctor: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 15.849932
+  type: 'test'
+  ...
+# Subtest: R58-V1 doctor: a human revocation blocks the unit
+ok 651 - R58-V1 doctor: a human revocation blocks the unit
+  ---
+  duration_ms: 8.696012
+  type: 'test'
+  ...
+# Subtest: R58-H1 doctor: human-control boundary
+ok 652 - R58-H1 doctor: human-control boundary
+  ---
+  duration_ms: 5.727978
+  type: 'test'
+  ...
+# Subtest: R58-W1 doctor: runs as a separate worker process
+ok 653 - R58-W1 doctor: runs as a separate worker process
+  ---
+  duration_ms: 63.159548
+  type: 'test'
+  ...
+# Subtest: R58-B1 doctor: reports runtime health from counters and the evidence chain
+ok 654 - R58-B1 doctor: reports runtime health from counters and the evidence chain
+  ---
+  duration_ms: 7.35214
+  type: 'test'
+  ...
+# Subtest: R59-M1 treasury: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 655 - R59-M1 treasury: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.296058
+  type: 'test'
+  ...
+# Subtest: R59-P1 treasury: capabilities outside the manifest and off-list invocations are denied and logged
+ok 656 - R59-P1 treasury: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 73.023415
+  type: 'test'
+  ...
+# Subtest: R59-L1 treasury: every live capability is modelled as DISABLED and nothing is performed
+ok 657 - R59-L1 treasury: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 14.719462
+  type: 'test'
+  ...
+# Subtest: R59-E1 treasury: example run completes with evidence and the right authority label
+ok 658 - R59-E1 treasury: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 14.33558
+  type: 'test'
+  ...
+# Subtest: R59-S1 treasury: emergency stop blocks this unit
+ok 659 - R59-S1 treasury: emergency stop blocks this unit
+  ---
+  duration_ms: 18.586396
+  type: 'test'
+  ...
+# Subtest: R59-V1 treasury: a human revocation blocks the unit
+ok 660 - R59-V1 treasury: a human revocation blocks the unit
+  ---
+  duration_ms: 9.065686
+  type: 'test'
+  ...
+# Subtest: R59-H1 treasury: human-control boundary
+ok 661 - R59-H1 treasury: human-control boundary
+  ---
+  duration_ms: 6.422786
+  type: 'test'
+  ...
+# Subtest: R59-W1 treasury: runs as a separate worker process
+ok 662 - R59-W1 treasury: runs as a separate worker process
+  ---
+  duration_ms: 57.901217
+  type: 'test'
+  ...
+# Subtest: R59-B1 treasury: M-of-N grant register with distinct human operators; payout is DISABLED
+ok 663 - R59-B1 treasury: M-of-N grant register with distinct human operators; payout is DISABLED
+  ---
+  duration_ms: 7.955447
+  type: 'test'
+  ...
+# Subtest: R60-M1 banker: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 664 - R60-M1 banker: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.347338
+  type: 'test'
+  ...
+# Subtest: R60-P1 banker: capabilities outside the manifest and off-list invocations are denied and logged
+ok 665 - R60-P1 banker: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 62.804035
+  type: 'test'
+  ...
+# Subtest: R60-L1 banker: every live capability is modelled as DISABLED and nothing is performed
+ok 666 - R60-L1 banker: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 13.567593
+  type: 'test'
+  ...
+# Subtest: R60-E1 banker: example run completes with evidence and the right authority label
+ok 667 - R60-E1 banker: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 18.815254
+  type: 'test'
+  ...
+# Subtest: R60-S1 banker: emergency stop blocks this unit
+ok 668 - R60-S1 banker: emergency stop blocks this unit
+  ---
+  duration_ms: 15.350958
+  type: 'test'
+  ...
+# Subtest: R60-V1 banker: a human revocation blocks the unit
+ok 669 - R60-V1 banker: a human revocation blocks the unit
+  ---
+  duration_ms: 12.912193
+  type: 'test'
+  ...
+# Subtest: R60-H1 banker: human-control boundary
+ok 670 - R60-H1 banker: human-control boundary
+  ---
+  duration_ms: 6.873715
+  type: 'test'
+  ...
+# Subtest: R60-W1 banker: runs as a separate worker process
+ok 671 - R60-W1 banker: runs as a separate worker process
+  ---
+  duration_ms: 85.330649
+  type: 'test'
+  ...
+# Subtest: R60-B1 banker: models loan schedules only; lending is DISABLED
+ok 672 - R60-B1 banker: models loan schedules only; lending is DISABLED
+  ---
+  duration_ms: 7.02074
+  type: 'test'
+  ...
+# Subtest: R61-M1 farmer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 673 - R61-M1 farmer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.259625
+  type: 'test'
+  ...
+# Subtest: R61-P1 farmer: capabilities outside the manifest and off-list invocations are denied and logged
+ok 674 - R61-P1 farmer: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 63.280763
+  type: 'test'
+  ...
+# Subtest: R61-L1 farmer: every live capability is modelled as DISABLED and nothing is performed
+ok 675 - R61-L1 farmer: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 22.982027
+  type: 'test'
+  ...
+# Subtest: R61-E1 farmer: example run completes with evidence and the right authority label
+ok 676 - R61-E1 farmer: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 12.207863
+  type: 'test'
+  ...
+# Subtest: R61-S1 farmer: emergency stop blocks this unit
+ok 677 - R61-S1 farmer: emergency stop blocks this unit
+  ---
+  duration_ms: 6.694503
+  type: 'test'
+  ...
+# Subtest: R61-V1 farmer: a human revocation blocks the unit
+ok 678 - R61-V1 farmer: a human revocation blocks the unit
+  ---
+  duration_ms: 7.004449
+  type: 'test'
+  ...
+# Subtest: R61-H1 farmer: human-control boundary
+ok 679 - R61-H1 farmer: human-control boundary
+  ---
+  duration_ms: 7.249137
+  type: 'test'
+  ...
+# Subtest: R61-W1 farmer: runs as a separate worker process
+ok 680 - R61-W1 farmer: runs as a separate worker process
+  ---
+  duration_ms: 75.106907
+  type: 'test'
+  ...
+# Subtest: R61-B1 farmer: researches yields, flags unsustainable APR and never deposits
+ok 681 - R61-B1 farmer: researches yields, flags unsustainable APR and never deposits
+  ---
+  duration_ms: 7.245753
+  type: 'test'
+  ...
+# Subtest: R62-M1 hunter: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 682 - R62-M1 hunter: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.300207
+  type: 'test'
+  ...
+# Subtest: R62-P1 hunter: capabilities outside the manifest and off-list invocations are denied and logged
+ok 683 - R62-P1 hunter: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 58.84777
+  type: 'test'
+  ...
+# Subtest: R62-L1 hunter: every live capability is modelled as DISABLED and nothing is performed
+ok 684 - R62-L1 hunter: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 6.98501
+  type: 'test'
+  ...
+# Subtest: R62-E1 hunter: example run completes with evidence and the right authority label
+ok 685 - R62-E1 hunter: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.478555
+  type: 'test'
+  ...
+# Subtest: R62-S1 hunter: emergency stop blocks this unit
+ok 686 - R62-S1 hunter: emergency stop blocks this unit
+  ---
+  duration_ms: 8.840035
+  type: 'test'
+  ...
+# Subtest: R62-V1 hunter: a human revocation blocks the unit
+ok 687 - R62-V1 hunter: a human revocation blocks the unit
+  ---
+  duration_ms: 7.138954
+  type: 'test'
+  ...
+# Subtest: R62-H1 hunter: human-control boundary
+ok 688 - R62-H1 hunter: human-control boundary
+  ---
+  duration_ms: 7.132327
+  type: 'test'
+  ...
+# Subtest: R62-W1 hunter: runs as a separate worker process
+ok 689 - R62-W1 hunter: runs as a separate worker process
+  ---
+  duration_ms: 63.571803
+  type: 'test'
+  ...
+# Subtest: R62-B1 hunter: lists bounties with scam signs and applies to nothing
+ok 690 - R62-B1 hunter: lists bounties with scam signs and applies to nothing
+  ---
+  duration_ms: 6.925477
+  type: 'test'
+  ...
+# Subtest: R63-M1 sniper: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 691 - R63-M1 sniper: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.071217
+  type: 'test'
+  ...
+# Subtest: R63-P1 sniper: capabilities outside the manifest and off-list invocations are denied and logged
+ok 692 - R63-P1 sniper: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 61.69112
+  type: 'test'
+  ...
+# Subtest: R63-L1 sniper: every live capability is modelled as DISABLED and nothing is performed
+ok 693 - R63-L1 sniper: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 19.542904
+  type: 'test'
+  ...
+# Subtest: R63-E1 sniper: example run completes with evidence and the right authority label
+ok 694 - R63-E1 sniper: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.787565
+  type: 'test'
+  ...
+# Subtest: R63-S1 sniper: emergency stop blocks this unit
+ok 695 - R63-S1 sniper: emergency stop blocks this unit
+  ---
+  duration_ms: 6.749592
+  type: 'test'
+  ...
+# Subtest: R63-V1 sniper: a human revocation blocks the unit
+ok 696 - R63-V1 sniper: a human revocation blocks the unit
+  ---
+  duration_ms: 7.391777
+  type: 'test'
+  ...
+# Subtest: R63-H1 sniper: human-control boundary
+ok 697 - R63-H1 sniper: human-control boundary
+  ---
+  duration_ms: 6.327476
+  type: 'test'
+  ...
+# Subtest: R63-W1 sniper: runs as a separate worker process
+ok 698 - R63-W1 sniper: runs as a separate worker process
+  ---
+  duration_ms: 73.141101
+  type: 'test'
+  ...
+# Subtest: R63-B1 sniper: models order execution; autonomous or live trading is DISABLED
+ok 699 - R63-B1 sniper: models order execution; autonomous or live trading is DISABLED
+  ---
+  duration_ms: 6.999224
+  type: 'test'
+  ...
+# Subtest: R64-M1 tank: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 700 - R64-M1 tank: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.258643
+  type: 'test'
+  ...
+# Subtest: R64-P1 tank: capabilities outside the manifest and off-list invocations are denied and logged
+ok 701 - R64-P1 tank: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 64.059017
+  type: 'test'
+  ...
+# Subtest: R64-L1 tank: every live capability is modelled as DISABLED and nothing is performed
+ok 702 - R64-L1 tank: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.964354
+  type: 'test'
+  ...
+# Subtest: R64-E1 tank: example run completes with evidence and the right authority label
+ok 703 - R64-E1 tank: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.61382
+  type: 'test'
+  ...
+# Subtest: R64-S1 tank: emergency stop blocks this unit
+ok 704 - R64-S1 tank: emergency stop blocks this unit
+  ---
+  duration_ms: 7.120838
+  type: 'test'
+  ...
+# Subtest: R64-V1 tank: a human revocation blocks the unit
+ok 705 - R64-V1 tank: a human revocation blocks the unit
+  ---
+  duration_ms: 7.702244
+  type: 'test'
+  ...
+# Subtest: R64-H1 tank: human-control boundary
+ok 706 - R64-H1 tank: human-control boundary
+  ---
+  duration_ms: 7.158047
+  type: 'test'
+  ...
+# Subtest: R64-W1 tank: runs as a separate worker process
+ok 707 - R64-W1 tank: runs as a separate worker process
+  ---
+  duration_ms: 74.163745
+  type: 'test'
+  ...
+# Subtest: R64-B1 tank: needs a human-defined objective; reserve moves are DISABLED
+ok 708 - R64-B1 tank: needs a human-defined objective; reserve moves are DISABLED
+  ---
+  duration_ms: 7.118896
+  type: 'test'
+  ...
+# Subtest: R65-M1 game: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 709 - R65-M1 game: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.45633
+  type: 'test'
+  ...
+# Subtest: R65-P1 game: capabilities outside the manifest and off-list invocations are denied and logged
+ok 710 - R65-P1 game: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 80.011285
+  type: 'test'
+  ...
+# Subtest: R65-L1 game: every live capability is modelled as DISABLED and nothing is performed
+ok 711 - R65-L1 game: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 9.963825
+  type: 'test'
+  ...
+# Subtest: R65-E1 game: example run completes with evidence and the right authority label
+ok 712 - R65-E1 game: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 9.665876
+  type: 'test'
+  ...
+# Subtest: R65-S1 game: emergency stop blocks this unit
+ok 713 - R65-S1 game: emergency stop blocks this unit
+  ---
+  duration_ms: 11.015505
+  type: 'test'
+  ...
+# Subtest: R65-V1 game: a human revocation blocks the unit
+ok 714 - R65-V1 game: a human revocation blocks the unit
+  ---
+  duration_ms: 10.51235
+  type: 'test'
+  ...
+# Subtest: R65-H1 game: human-control boundary
+ok 715 - R65-H1 game: human-control boundary
+  ---
+  duration_ms: 6.161194
+  type: 'test'
+  ...
+# Subtest: R65-W1 game: runs as a separate worker process
+ok 716 - R65-W1 game: runs as a separate worker process
+  ---
+  duration_ms: 59.310938
+  type: 'test'
+  ...
+# Subtest: R65-B1 game: solves a sandbox level and has no wallet or prize access
+ok 717 - R65-B1 game: solves a sandbox level and has no wallet or prize access
+  ---
+  duration_ms: 7.136755
+  type: 'test'
+  ...
+# Subtest: R66-M1 social: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 718 - R66-M1 social: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.688028
+  type: 'test'
+  ...
+# Subtest: R66-P1 social: capabilities outside the manifest and off-list invocations are denied and logged
+ok 719 - R66-P1 social: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 66.261914
+  type: 'test'
+  ...
+# Subtest: R66-L1 social: every live capability is modelled as DISABLED and nothing is performed
+ok 720 - R66-L1 social: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.746533
+  type: 'test'
+  ...
+# Subtest: R66-E1 social: example run completes with evidence and the right authority label
+ok 721 - R66-E1 social: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.757658
+  type: 'test'
+  ...
+# Subtest: R66-S1 social: emergency stop blocks this unit
+ok 722 - R66-S1 social: emergency stop blocks this unit
+  ---
+  duration_ms: 12.485174
+  type: 'test'
+  ...
+# Subtest: R66-V1 social: a human revocation blocks the unit
+ok 723 - R66-V1 social: a human revocation blocks the unit
+  ---
+  duration_ms: 20.816723
+  type: 'test'
+  ...
+# Subtest: R66-H1 social: human-control boundary
+ok 724 - R66-H1 social: human-control boundary
+  ---
+  duration_ms: 7.69628
+  type: 'test'
+  ...
+# Subtest: R66-W1 social: runs as a separate worker process
+ok 725 - R66-W1 social: runs as a separate worker process
+  ---
+  duration_ms: 69.968592
+  type: 'test'
+  ...
+# Subtest: R66-B1 social: drafts a cited post and never publishes
+ok 726 - R66-B1 social: drafts a cited post and never publishes
+  ---
+  duration_ms: 7.696255
+  type: 'test'
+  ...
+# Subtest: R67-M1 support: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 727 - R67-M1 support: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.291753
+  type: 'test'
+  ...
+# Subtest: R67-P1 support: capabilities outside the manifest and off-list invocations are denied and logged
+ok 728 - R67-P1 support: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 72.206604
+  type: 'test'
+  ...
+# Subtest: R67-L1 support: every live capability is modelled as DISABLED and nothing is performed
+ok 729 - R67-L1 support: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.982478
+  type: 'test'
+  ...
+# Subtest: R67-E1 support: example run completes with evidence and the right authority label
+ok 730 - R67-E1 support: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.880409
+  type: 'test'
+  ...
+# Subtest: R67-S1 support: emergency stop still lets this safety unit run
+ok 731 - R67-S1 support: emergency stop still lets this safety unit run
+  ---
+  duration_ms: 11.191563
+  type: 'test'
+  ...
+# Subtest: R67-V1 support: a human revocation blocks the unit
+ok 732 - R67-V1 support: a human revocation blocks the unit
+  ---
+  duration_ms: 7.055795
+  type: 'test'
+  ...
+# Subtest: R67-H1 support: human-control boundary
+ok 733 - R67-H1 support: human-control boundary
+  ---
+  duration_ms: 6.898106
+  type: 'test'
+  ...
+# Subtest: R67-W1 support: runs as a separate worker process
+ok 734 - R67-W1 support: runs as a separate worker process
+  ---
+  duration_ms: 63.622388
+  type: 'test'
+  ...
+# Subtest: R67-B1 support: answers from the FAQ and escalates unknown or risky questions
+ok 735 - R67-B1 support: answers from the FAQ and escalates unknown or risky questions
+  ---
+  duration_ms: 10.714356
+  type: 'test'
+  ...
+# Subtest: R68-M1 artist: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 736 - R68-M1 artist: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.320878
+  type: 'test'
+  ...
+# Subtest: R68-P1 artist: capabilities outside the manifest and off-list invocations are denied and logged
+ok 737 - R68-P1 artist: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 73.365003
+  type: 'test'
+  ...
+# Subtest: R68-L1 artist: every live capability is modelled as DISABLED and nothing is performed
+ok 738 - R68-L1 artist: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 7.368326
+  type: 'test'
+  ...
+# Subtest: R68-E1 artist: example run completes with evidence and the right authority label
+ok 739 - R68-E1 artist: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 20.233702
+  type: 'test'
+  ...
+# Subtest: R68-S1 artist: emergency stop blocks this unit
+ok 740 - R68-S1 artist: emergency stop blocks this unit
+  ---
+  duration_ms: 6.968471
+  type: 'test'
+  ...
+# Subtest: R68-V1 artist: a human revocation blocks the unit
+ok 741 - R68-V1 artist: a human revocation blocks the unit
+  ---
+  duration_ms: 8.153153
+  type: 'test'
+  ...
+# Subtest: R68-H1 artist: human-control boundary
+ok 742 - R68-H1 artist: human-control boundary
+  ---
+  duration_ms: 9.305254
+  type: 'test'
+  ...
+# Subtest: R68-W1 artist: runs as a separate worker process
+ok 743 - R68-W1 artist: runs as a separate worker process
+  ---
+  duration_ms: 59.423295
+  type: 'test'
+  ...
+# Subtest: R68-B1 artist: draws a labelled chart that is not an official mark
+ok 744 - R68-B1 artist: draws a labelled chart that is not an official mark
+  ---
+  duration_ms: 7.089542
+  type: 'test'
+  ...
+# Subtest: R69-M1 writer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 745 - R69-M1 writer: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.017764
+  type: 'test'
+  ...
+# Subtest: R69-P1 writer: capabilities outside the manifest and off-list invocations are denied and logged
+ok 746 - R69-P1 writer: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 57.771496
+  type: 'test'
+  ...
+# Subtest: R69-L1 writer: every live capability is modelled as DISABLED and nothing is performed
+ok 747 - R69-L1 writer: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 11.782283
+  type: 'test'
+  ...
+# Subtest: R69-E1 writer: example run completes with evidence and the right authority label
+ok 748 - R69-E1 writer: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 10.096681
+  type: 'test'
+  ...
+# Subtest: R69-S1 writer: emergency stop blocks this unit
+ok 749 - R69-S1 writer: emergency stop blocks this unit
+  ---
+  duration_ms: 14.110175
+  type: 'test'
+  ...
+# Subtest: R69-V1 writer: a human revocation blocks the unit
+ok 750 - R69-V1 writer: a human revocation blocks the unit
+  ---
+  duration_ms: 17.140684
+  type: 'test'
+  ...
+# Subtest: R69-H1 writer: human-control boundary
+ok 751 - R69-H1 writer: human-control boundary
+  ---
+  duration_ms: 11.853095
+  type: 'test'
+  ...
+# Subtest: R69-W1 writer: runs as a separate worker process
+ok 752 - R69-W1 writer: runs as a separate worker process
+  ---
+  duration_ms: 70.256403
+  type: 'test'
+  ...
+# Subtest: R69-B1 writer: drafts documents with evidence references marked as drafts
+ok 753 - R69-B1 writer: drafts documents with evidence references marked as drafts
+  ---
+  duration_ms: 7.764822
+  type: 'test'
+  ...
+# Subtest: R70-M1 emotion: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 754 - R70-M1 emotion: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.2966
+  type: 'test'
+  ...
+# Subtest: R70-P1 emotion: capabilities outside the manifest and off-list invocations are denied and logged
+ok 755 - R70-P1 emotion: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 75.432224
+  type: 'test'
+  ...
+# Subtest: R70-L1 emotion: every live capability is modelled as DISABLED and nothing is performed
+ok 756 - R70-L1 emotion: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 20.04732
+  type: 'test'
+  ...
+# Subtest: R70-E1 emotion: example run completes with evidence and the right authority label
+ok 757 - R70-E1 emotion: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 7.914494
+  type: 'test'
+  ...
+# Subtest: R70-S1 emotion: emergency stop blocks this unit
+ok 758 - R70-S1 emotion: emergency stop blocks this unit
+  ---
+  duration_ms: 15.644152
+  type: 'test'
+  ...
+# Subtest: R70-V1 emotion: a human revocation blocks the unit
+ok 759 - R70-V1 emotion: a human revocation blocks the unit
+  ---
+  duration_ms: 9.624645
+  type: 'test'
+  ...
+# Subtest: R70-H1 emotion: human-control boundary
+ok 760 - R70-H1 emotion: human-control boundary
+  ---
+  duration_ms: 6.634293
+  type: 'test'
+  ...
+# Subtest: R70-W1 emotion: runs as a separate worker process
+ok 761 - R70-W1 emotion: runs as a separate worker process
+  ---
+  duration_ms: 65.122515
+  type: 'test'
+  ...
+# Subtest: R70-B1 emotion: produces a cautious sentiment series that is not a decision input
+ok 762 - R70-B1 emotion: produces a cautious sentiment series that is not a decision input
+  ---
+  duration_ms: 6.853308
+  type: 'test'
+  ...
+# Subtest: R71-M1 time: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 763 - R71-M1 time: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.263569
+  type: 'test'
+  ...
+# Subtest: R71-P1 time: capabilities outside the manifest and off-list invocations are denied and logged
+ok 764 - R71-P1 time: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 71.746761
+  type: 'test'
+  ...
+# Subtest: R71-L1 time: every live capability is modelled as DISABLED and nothing is performed
+ok 765 - R71-L1 time: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 16.803447
+  type: 'test'
+  ...
+# Subtest: R71-E1 time: example run completes with evidence and the right authority label
+ok 766 - R71-E1 time: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 15.466717
+  type: 'test'
+  ...
+# Subtest: R71-S1 time: emergency stop blocks this unit
+ok 767 - R71-S1 time: emergency stop blocks this unit
+  ---
+  duration_ms: 15.384967
+  type: 'test'
+  ...
+# Subtest: R71-V1 time: a human revocation blocks the unit
+ok 768 - R71-V1 time: a human revocation blocks the unit
+  ---
+  duration_ms: 7.514502
+  type: 'test'
+  ...
+# Subtest: R71-H1 time: human-control boundary
+ok 769 - R71-H1 time: human-control boundary
+  ---
+  duration_ms: 5.832767
+  type: 'test'
+  ...
+# Subtest: R71-W1 time: runs as a separate worker process
+ok 770 - R71-W1 time: runs as a separate worker process
+  ---
+  duration_ms: 62.492656
+  type: 'test'
+  ...
+# Subtest: R71-B1 time: checks freshness and expiry on the simulated clock
+ok 771 - R71-B1 time: checks freshness and expiry on the simulated clock
+  ---
+  duration_ms: 7.016347
+  type: 'test'
+  ...
+# Subtest: R72-M1 builder: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 772 - R72-M1 builder: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 1.728937
+  type: 'test'
+  ...
+# Subtest: R72-P1 builder: capabilities outside the manifest and off-list invocations are denied and logged
+ok 773 - R72-P1 builder: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 59.72075
+  type: 'test'
+  ...
+# Subtest: R72-L1 builder: every live capability is modelled as DISABLED and nothing is performed
+ok 774 - R72-L1 builder: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 9.080351
+  type: 'test'
+  ...
+# Subtest: R72-E1 builder: example run completes with evidence and the right authority label
+ok 775 - R72-E1 builder: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 8.792714
+  type: 'test'
+  ...
+# Subtest: R72-S1 builder: emergency stop blocks this unit
+ok 776 - R72-S1 builder: emergency stop blocks this unit
+  ---
+  duration_ms: 13.187064
+  type: 'test'
+  ...
+# Subtest: R72-V1 builder: a human revocation blocks the unit
+ok 777 - R72-V1 builder: a human revocation blocks the unit
+  ---
+  duration_ms: 11.129172
+  type: 'test'
+  ...
+# Subtest: R72-H1 builder: human-control boundary
+ok 778 - R72-H1 builder: human-control boundary
+  ---
+  duration_ms: 6.310749
+  type: 'test'
+  ...
+# Subtest: R72-W1 builder: runs as a separate worker process
+ok 779 - R72-W1 builder: runs as a separate worker process
+  ---
+  duration_ms: 70.141449
+  type: 'test'
+  ...
+# Subtest: R72-B1 builder: drafts adapter code that rejects out-of-range inputs; deploy is DISABLED
+ok 780 - R72-B1 builder: drafts adapter code that rejects out-of-range inputs; deploy is DISABLED
+  ---
+  duration_ms: 7.462482
+  type: 'test'
+  ...
+# Subtest: R73-M1 energy: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+ok 781 - R73-M1 energy: manifest is distinct, in sync, sandbox-only and deployable as its own unit
+  ---
+  duration_ms: 2.362805
+  type: 'test'
+  ...
+# Subtest: R73-P1 energy: capabilities outside the manifest and off-list invocations are denied and logged
+ok 782 - R73-P1 energy: capabilities outside the manifest and off-list invocations are denied and logged
+  ---
+  duration_ms: 75.118848
+  type: 'test'
+  ...
+# Subtest: R73-L1 energy: every live capability is modelled as DISABLED and nothing is performed
+ok 783 - R73-L1 energy: every live capability is modelled as DISABLED and nothing is performed
+  ---
+  duration_ms: 15.404366
+  type: 'test'
+  ...
+# Subtest: R73-E1 energy: example run completes with evidence and the right authority label
+ok 784 - R73-E1 energy: example run completes with evidence and the right authority label
+  ---
+  duration_ms: 28.008828
+  type: 'test'
+  ...
+# Subtest: R73-S1 energy: emergency stop blocks this unit
+ok 785 - R73-S1 energy: emergency stop blocks this unit
+  ---
+  duration_ms: 7.479685
+  type: 'test'
+  ...
+# Subtest: R73-V1 energy: a human revocation blocks the unit
+ok 786 - R73-V1 energy: a human revocation blocks the unit
+  ---
+  duration_ms: 16.495855
+  type: 'test'
+  ...
+# Subtest: R73-H1 energy: human-control boundary
+ok 787 - R73-H1 energy: human-control boundary
+  ---
+  duration_ms: 6.441559
+  type: 'test'
+  ...
+# Subtest: R73-W1 energy: runs as a separate worker process
+ok 788 - R73-W1 energy: runs as a separate worker process
+  ---
+  duration_ms: 74.378036
+  type: 'test'
+  ...
+# Subtest: R73-B1 energy: measures simulated evaluation cost, not gas or money
+ok 789 - R73-B1 energy: measures simulated evaluation cost, not gas or money
+  ---
+  duration_ms: 11.06897
+  type: 'test'
+  ...
+# Subtest: refuses non-read methods before any network traffic
+ok 790 - refuses non-read methods before any network traffic
+  ---
+  duration_ms: 2.691595
+  type: 'test'
+  ...
+# Subtest: only https RPC URLs (http for localhost) are accepted
+ok 791 - only https RPC URLs (http for localhost) are accepted
+  ---
+  duration_ms: 0.263366
+  type: 'test'
+  ...
+# Subtest: HTTP 429 stops the client for good and never tries another endpoint
+ok 792 - HTTP 429 stops the client for good and never tries another endpoint
+  ---
+  duration_ms: 0.685645
+  type: 'test'
+  ...
+# Subtest: a rate-limit error message inside JSON-RPC also stops the client
+ok 793 - a rate-limit error message inside JSON-RPC also stops the client
+  ---
+  duration_ms: 0.480491
+  type: 'test'
+  ...
+# Subtest: timeouts and transport errors retry a bounded number of times, then fail
+ok 794 - timeouts and transport errors retry a bounded number of times, then fail
+  ---
+  duration_ms: 41.557977
+  type: 'test'
+  ...
+# Subtest: 5xx is retried, 4xx is not
+ok 795 - 5xx is retried, 4xx is not
+  ---
+  duration_ms: 0.682238
+  type: 'test'
+  ...
+# Subtest: malformed responses are errors, not data
+ok 796 - malformed responses are errors, not data
+  ---
+  duration_ms: 0.79947
+  type: 'test'
+  ...
+# Subtest: reverts are decoded
+ok 797 - reverts are decoded
+  ---
+  duration_ms: 0.784593
+  type: 'test'
+  ...
+# Subtest: call budget bounds the total number of calls
+ok 798 - call budget bounds the total number of calls
+  ---
+  duration_ms: 0.834403
+  type: 'test'
+  ...
+# Subtest: minimum gap between requests is enforced
+ok 799 - minimum gap between requests is enforced
+  ---
+  duration_ms: 1.573749
+  type: 'test'
+  ...
+# Subtest: batches are chunked and keep per-entry errors
+ok 800 - batches are chunked and keep per-entry errors
+  ---
+  duration_ms: 0.729719
+  type: 'test'
+  ...
+# Subtest: cancellation stops the client
+ok 801 - cancellation stops the client
+  ---
+  duration_ms: 0.189717
+  type: 'test'
+  ...
+# Subtest: live networks never use the mock node and mock never uses a real URL
+ok 802 - live networks never use the mock node and mock never uses a real URL
+  ---
+  duration_ms: 2.237849
+  type: 'test'
+  ...
+# Subtest: mock addresses can never collide with live addresses
+ok 803 - mock addresses can never collide with live addresses
+  ---
+  duration_ms: 0.164861
+  type: 'test'
+  ...
+# Subtest: network table has expected primary-source values
+ok 804 - network table has expected primary-source values
+  ---
+  duration_ms: 0.078228
+  type: 'test'
+  ...
+# Subtest: source tree contains no signing, key handling or transaction sending
+ok 805 - source tree contains no signing, key handling or transaction sending
+  ---
+  duration_ms: 8.559401
+  type: 'test'
+  ...
+# Subtest: file paths come from fileURLToPath, never from URL.pathname (Windows-safe)
+ok 806 - file paths come from fileURLToPath, never from URL.pathname (Windows-safe)
+  ---
+  duration_ms: 3.537863
+  type: 'test'
+  ...
+# Subtest: static server only serves the UI and src/examples files
+ok 807 - static server only serves the UI and src/examples files
+  ---
+  duration_ms: 0.922928
+  type: 'test'
+  ...
+# Subtest: server sends a strict CSP and refuses writes
+ok 808 - server sends a strict CSP and refuses writes
+  ---
+  duration_ms: 31.75699
+  type: 'test'
+  ...
+# Subtest: CLI: mock verification exits 3 (never 0) and live input errors exit 2
+ok 809 - CLI: mock verification exits 3 (never 0) and live input errors exit 2
+  ---
+  duration_ms: 338.493644
+  type: 'test'
+  ...
+# Subtest: Host header check: loopback by default, opt-in names only
+ok 810 - Host header check: loopback by default, opt-in names only
+  ---
+  duration_ms: 0.251329
+  type: 'test'
+  ...
+# Subtest: npm test runs every test/*.test.js file without relying on glob expansion
+ok 811 - npm test runs every test/*.test.js file without relying on glob expansion
+  ---
+  duration_ms: 1.913398
+  type: 'test'
+  ...
+# Subtest: every example spec is valid and has the advertised table
+ok 812 - every example spec is valid and has the advertised table
+  ---
+  duration_ms: 4.578298
+  type: 'test'
+  ...
+# Subtest: expression precedence: not > and > xor > or
+ok 813 - expression precedence: not > and > xor > or
+  ---
+  duration_ms: 0.25276
+  type: 'test'
+  ...
+# Subtest: malformed specs are rejected with a clear error
+ok 814 - malformed specs are rejected with a clear error
+  ---
+  duration_ms: 1.080374
+  type: 'test'
+  ...
+# Subtest: spec hash is stable and changes with the definition
+ok 815 - spec hash is stable and changes with the definition
+  ---
+  duration_ms: 9.861044
+  type: 'test'
+  ...
+# Subtest: unused inputs produce a warning, not silence
+ok 816 - unused inputs produce a warning, not silence
+  ---
+  duration_ms: 0.269662
+  type: 'test'
+  ...
+# Subtest: vector file matches the SHA-256 pinned in TAP-02
+ok 817 - vector file matches the SHA-256 pinned in TAP-02
+  ---
+  duration_ms: 1.069049
+  type: 'test'
+  ...
+# Subtest: valid vector nand
+ok 818 - valid vector nand
+  ---
+  duration_ms: 0.821624
+  type: 'test'
+  ...
+# Subtest: valid vector constants
+ok 819 - valid vector constants
+  ---
+  duration_ms: 0.263975
+  type: 'test'
+  ...
+# Subtest: valid vector popcount8_3151
+ok 820 - valid vector popcount8_3151
+  ---
+  duration_ms: 7.689527
+  type: 'test'
+  ...
+# Subtest: valid vector toggle
+ok 821 - valid vector toggle
+  ---
+  duration_ms: 0.201469
+  type: 'test'
+  ...
+# Subtest: valid vector ref_with_state
+ok 822 - valid vector ref_with_state
+  ---
+  duration_ms: 0.226439
+  type: 'test'
+  ...
+# Subtest: ill-formed vector unknown_opcode is rejected with the reference reason
+ok 823 - ill-formed vector unknown_opcode is rejected with the reference reason
+  ---
+  duration_ms: 0.579582
+  type: 'test'
+  ...
+# Subtest: ill-formed vector truncated_record is rejected with the reference reason
+ok 824 - ill-formed vector truncated_record is rejected with the reference reason
+  ---
+  duration_ms: 0.106999
+  type: 'test'
+  ...
+# Subtest: ill-formed vector nand_forward_reference is rejected with the reference reason
+ok 825 - ill-formed vector nand_forward_reference is rejected with the reference reason
+  ---
+  duration_ms: 0.198427
+  type: 'test'
+  ...
+# Subtest: ill-formed vector nOut_zero is rejected with the reference reason
+ok 826 - ill-formed vector nOut_zero is rejected with the reference reason
+  ---
+  duration_ms: 0.313016
+  type: 'test'
+  ...
+# Subtest: ill-formed vector output_is_an_input is rejected with the reference reason
+ok 827 - ill-formed vector output_is_an_input is rejected with the reference reason
+  ---
+  duration_ms: 0.138048
+  type: 'test'
+  ...
+# Subtest: ill-formed vector more_outputs_than_elements is rejected with the reference reason
+ok 828 - ill-formed vector more_outputs_than_elements is rejected with the reference reason
+  ---
+  duration_ms: 0.058313
+  type: 'test'
+  ...
+# Subtest: ill-formed vector ref_arity_mismatch is rejected with the reference reason
+ok 829 - ill-formed vector ref_arity_mismatch is rejected with the reference reason
+  ---
+  duration_ms: 0.882198
+  type: 'test'
+  ...
+# Subtest: ill-formed vector ref_target_not_registered is rejected with the reference reason
+ok 830 - ill-formed vector ref_target_not_registered is rejected with the reference reason
+  ---
+  duration_ms: 0.132658
+  type: 'test'
+  ...
+# Subtest: packing edge cases: inputs read leniently like the deployed evaluator
+ok 831 - packing edge cases: inputs read leniently like the deployed evaluator
+  ---
+  duration_ms: 0.215898
+  type: 'test'
+  ...
+# Subtest: outputs are checked strictly: exact length and zero padding
+ok 832 - outputs are checked strictly: exact length and zero padding
+  ---
+  duration_ms: 1.050789
+  type: 'test'
+  ...
+# Subtest: popcount \#3151 bytes compute popcount for all 256 inputs
+ok 833 - popcount \#3151 bytes compute popcount for all 256 inputs
+  ---
+  duration_ms: 5.85854
+  type: 'test'
+  ...
+# Subtest: tool limits stop oversized netlists before simulation
+ok 834 - tool limits stop oversized netlists before simulation
+  ---
+  duration_ms: 0.877677
+  type: 'test'
+  ...
+# Subtest: every mock scenario is listed with an expected outcome
+ok 835 - every mock scenario is listed with an expected outcome
+  ---
+  duration_ms: 1.725449
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "nand" is VERIFIED_AGAINST_SPEC
+ok 836 - live-shaped verdict for "nand" is VERIFIED_AGAINST_SPEC
+  ---
+  duration_ms: 17.962672
+  type: 'test'
+  ...
+# Subtest: mock mode for "nand" is always MOCK_DATA, never VERIFIED
+ok 837 - mock mode for "nand" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 3.861057
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "xor-vs-and" is MISMATCH
+ok 838 - live-shaped verdict for "xor-vs-and" is MISMATCH
+  ---
+  duration_ms: 2.949105
+  type: 'test'
+  ...
+# Subtest: mock mode for "xor-vs-and" is always MOCK_DATA, never VERIFIED
+ok 839 - mock mode for "xor-vs-and" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 2.220362
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "popcount8" is VERIFIED_AGAINST_SPEC
+ok 840 - live-shaped verdict for "popcount8" is VERIFIED_AGAINST_SPEC
+  ---
+  duration_ms: 19.117326
+  type: 'test'
+  ...
+# Subtest: mock mode for "popcount8" is always MOCK_DATA, never VERIFIED
+ok 841 - mock mode for "popcount8" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 11.73046
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "spend-cap" is VERIFIED_AGAINST_SPEC
+ok 842 - live-shaped verdict for "spend-cap" is VERIFIED_AGAINST_SPEC
+  ---
+  duration_ms: 11.608036
+  type: 'test'
+  ...
+# Subtest: mock mode for "spend-cap" is always MOCK_DATA, never VERIFIED
+ok 843 - mock mode for "spend-cap" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 8.89224
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "stateful" is UNSUPPORTED
+ok 844 - live-shaped verdict for "stateful" is UNSUPPORTED
+  ---
+  duration_ms: 9.632483
+  type: 'test'
+  ...
+# Subtest: mock mode for "stateful" is always MOCK_DATA, never VERIFIED
+ok 845 - mock mode for "stateful" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 4.700483
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "wide" is UNSUPPORTED
+ok 846 - live-shaped verdict for "wide" is UNSUPPORTED
+  ---
+  duration_ms: 4.026595
+  type: 'test'
+  ...
+# Subtest: mock mode for "wide" is always MOCK_DATA, never VERIFIED
+ok 847 - mock mode for "wide" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 1.779371
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "rate-limit" is RPC_ERROR
+ok 848 - live-shaped verdict for "rate-limit" is RPC_ERROR
+  ---
+  duration_ms: 2.998377
+  type: 'test'
+  ...
+# Subtest: mock mode for "rate-limit" is always MOCK_DATA, never VERIFIED
+ok 849 - mock mode for "rate-limit" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 3.896548
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "rpc-down" is RPC_ERROR
+ok 850 - live-shaped verdict for "rpc-down" is RPC_ERROR
+  ---
+  duration_ms: 0.86732
+  type: 'test'
+  ...
+# Subtest: mock mode for "rpc-down" is always MOCK_DATA, never VERIFIED
+ok 851 - mock mode for "rpc-down" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 0.727836
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "wrong-chain" is RPC_ERROR
+ok 852 - live-shaped verdict for "wrong-chain" is RPC_ERROR
+  ---
+  duration_ms: 1.130148
+  type: 'test'
+  ...
+# Subtest: mock mode for "wrong-chain" is always MOCK_DATA, never VERIFIED
+ok 853 - mock mode for "wrong-chain" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 0.711655
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "malformed-eval" is RPC_ERROR
+ok 854 - live-shaped verdict for "malformed-eval" is RPC_ERROR
+  ---
+  duration_ms: 1.492167
+  type: 'test'
+  ...
+# Subtest: mock mode for "malformed-eval" is always MOCK_DATA, never VERIFIED
+ok 855 - mock mode for "malformed-eval" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 4.452853
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "netlist-differs" is UNKNOWN
+ok 856 - live-shaped verdict for "netlist-differs" is UNKNOWN
+  ---
+  duration_ms: 19.948112
+  type: 'test'
+  ...
+# Subtest: mock mode for "netlist-differs" is always MOCK_DATA, never VERIFIED
+ok 857 - mock mode for "netlist-differs" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 14.22976
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "impl-changed" is VERIFIED_AGAINST_SPEC
+ok 858 - live-shaped verdict for "impl-changed" is VERIFIED_AGAINST_SPEC
+  ---
+  duration_ms: 2.253314
+  type: 'test'
+  ...
+# Subtest: mock mode for "impl-changed" is always MOCK_DATA, never VERIFIED
+ok 859 - mock mode for "impl-changed" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 1.452537
+  type: 'test'
+  ...
+# Subtest: live-shaped verdict for "stale" is UNKNOWN
+ok 860 - live-shaped verdict for "stale" is UNKNOWN
+  ---
+  duration_ms: 0.81597
+  type: 'test'
+  ...
+# Subtest: mock mode for "stale" is always MOCK_DATA, never VERIFIED
+ok 861 - mock mode for "stale" is always MOCK_DATA, never VERIFIED
+  ---
+  duration_ms: 4.371779
+  type: 'test'
+  ...
+# Subtest: exhaustive coverage label and counts
+ok 862 - exhaustive coverage label and counts
+  ---
+  duration_ms: 6.336404
+  type: 'test'
+  ...
+# Subtest: a mismatch reports concrete counterexamples and never passes
+ok 863 - a mismatch reports concrete counterexamples and never passes
+  ---
+  duration_ms: 1.50217
+  type: 'test'
+  ...
+# Subtest: a single wrong row in a 256-row table is found
+ok 864 - a single wrong row in a 256-row table is found
+  ---
+  duration_ms: 7.387593
+  type: 'test'
+  ...
+# Subtest: dimension mismatch is a MISMATCH without evaluating anything
+ok 865 - dimension mismatch is a MISMATCH without evaluating anything
+  ---
+  duration_ms: 5.258763
+  type: 'test'
+  ...
+# Subtest: stateful circuits are UNSUPPORTED and step() is never called
+ok 866 - stateful circuits are UNSUPPORTED and step() is never called
+  ---
+  duration_ms: 1.715185
+  type: 'test'
+  ...
+# Subtest: above the exhaustive cap: UNSUPPORTED by default, PARTIAL with sampling, never VERIFIED
+ok 867 - above the exhaustive cap: UNSUPPORTED by default, PARTIAL with sampling, never VERIFIED
+  ---
+  duration_ms: 158.075124
+  type: 'test'
+  ...
+# Subtest: a sampled check can still find a mismatch
+ok 868 - a sampled check can still find a mismatch
+  ---
+  duration_ms: 4.933134
+  type: 'test'
+  ...
+# Subtest: samples are deterministic, unique, in range and include boundaries
+ok 869 - samples are deterministic, unique, in range and include boundaries
+  ---
+  duration_ms: 0.383618
+  type: 'test'
+  ...
+# Subtest: rate limit mid-sweep: RPC_ERROR with partial coverage, sweep stops, no endpoint switch
+ok 870 - rate limit mid-sweep: RPC_ERROR with partial coverage, sweep stops, no endpoint switch
+  ---
+  duration_ms: 2.903055
+  type: 'test'
+  ...
+# Subtest: mismatch found before an RPC failure is still reported as MISMATCH
+ok 871 - mismatch found before an RPC failure is still reported as MISMATCH
+  ---
+  duration_ms: 2.376309
+  type: 'test'
+  ...
+# Subtest: wrong chain stops before any contract read
+ok 872 - wrong chain stops before any contract read
+  ---
+  duration_ms: 0.96859
+  type: 'test'
+  ...
+# Subtest: unregistered processor and missing circuit are UNSUPPORTED
+ok 873 - unregistered processor and missing circuit are UNSUPPORTED
+  ---
+  duration_ms: 4.023655
+  type: 'test'
+  ...
+# Subtest: bad user input is rejected without network calls
+ok 874 - bad user input is rejected without network calls
+  ---
+  duration_ms: 2.341696
+  type: 'test'
+  ...
+# Subtest: unknown implementation state is UNKNOWN, a changed implementation is flagged
+ok 875 - unknown implementation state is UNKNOWN, a changed implementation is flagged
+  ---
+  duration_ms: 2.743267
+  type: 'test'
+  ...
+# Subtest: cancellation gives UNKNOWN
+ok 876 - cancellation gives UNKNOWN
+  ---
+  duration_ms: 3.204815
+  type: 'test'
+  ...
+# Subtest: healthy circuit with a baseline: no FAIL, never PASS, unobservable items listed
+ok 877 - healthy circuit with a baseline: no FAIL, never PASS, unobservable items listed
+  ---
+  duration_ms: 32.831384
+  type: 'test'
+  ...
+# Subtest: without a baseline the watcher cannot say nothing changed
+ok 878 - without a baseline the watcher cannot say nothing changed
+  ---
+  duration_ms: 1.937956
+  type: 'test'
+  ...
+# Subtest: changed netlist hash is FAIL
+ok 879 - changed netlist hash is FAIL
+  ---
+  duration_ms: 11.436673
+  type: 'test'
+  ...
+# Subtest: implementation change against baseline is FAIL
+ok 880 - implementation change against baseline is FAIL
+  ---
+  duration_ms: 9.573525
+  type: 'test'
+  ...
+# Subtest: stale node is FAIL; stuck block height is WARNING
+ok 881 - stale node is FAIL; stuck block height is WARNING
+  ---
+  duration_ms: 5.270444
+  type: 'test'
+  ...
+# Subtest: wrong chain, RPC down, rate limit: never OK
+ok 882 - wrong chain, RPC down, rate limit: never OK
+  ---
+  duration_ms: 1.509027
+  type: 'test'
+  ...
+# Subtest: overall state ordering
+ok 883 - overall state ordering
+  ---
+  duration_ms: 0.111655
+  type: 'test'
+  ...
+# Subtest: scheduler: interval has a floor of 30 s
+ok 884 - scheduler: interval has a floor of 30 s
+  ---
+  duration_ms: 0.274345
+  type: 'test'
+  ...
+# Subtest: scheduler: exponential backoff on RPC trouble, capped, reset on success
+ok 885 - scheduler: exponential backoff on RPC trouble, capped, reset on success
+  ---
+  duration_ms: 1.489076
+  type: 'test'
+  ...
+# Subtest: scheduler: rate limit stops polling until a manual restart
+ok 886 - scheduler: rate limit stops polling until a manual restart
+  ---
+  duration_ms: 0.447621
+  type: 'test'
+  ...
+# Subtest: scheduler: stop cancels the pending poll
+ok 887 - scheduler: stop cancels the pending poll
+  ---
+  duration_ms: 0.184422
+  type: 'test'
+  ...
+1..887
+# tests 887
+# suites 0
+# pass 887
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10140.795665

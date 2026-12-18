@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 28,
+  "key": "spy",
+  "unitId": "tapemind.role.28.spy",
+  "name": "Spy (public research)",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT; RENAME TO PUBLIC-RESEARCH AGENT IF RETAINED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Study public, licensed documents only; refuses private or credential material.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    22
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.network"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Lawful public-source policy and rate limits reviewed."
+  },
+  "tests": "test/roles/28-spy.test.js"
+}

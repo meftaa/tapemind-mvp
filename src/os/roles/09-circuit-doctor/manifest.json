@@ -1,0 +1,49 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 9,
+  "key": "circuit-doctor",
+  "unitId": "tapemind.role.09.circuit-doctor",
+  "name": "Circuit Doctor",
+  "priority": "P1",
+  "sourceStatus": "PLANNED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Diagnose mismatches and malformed netlists; propose repair candidates that are new and untrusted.",
+  "gate": {
+    "home": "Gate 2",
+    "cross": [
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only"
+  ],
+  "dependsOn": [
+    1,
+    6
+  ],
+  "permissions": {
+    "can": [
+      "read.spec",
+      "read.netlist",
+      "compute.compile",
+      "compute.verify",
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/09-circuit-doctor.test.js"
+}

@@ -1,0 +1,111 @@
+{
+  "format": "tapemind-report/1",
+  "tool": {
+    "name": "TapeMind Verifier",
+    "version": "0.1.0"
+  },
+  "createdAt": "2026-12-16T12:44:07.114Z",
+  "banner": null,
+  "disclaimer": "This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.",
+  "result": {
+    "status": "RPC_ERROR",
+    "statusLabel": "RPC ERROR",
+    "reason": "chain identity failed: RPC network error: fetch failed"
+  },
+  "mode": "live",
+  "scenario": null,
+  "chain": {
+    "network": "BNB Smart Chain",
+    "key": "bsc",
+    "expectedChainId": 56,
+    "reportedChainId": null,
+    "block": null,
+    "rpc": "https://bsc-dataseed.bnbchain.org",
+    "rpcSource": "https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/ (official BNB Chain docs; documented limit 10K requests / 5 min)",
+    "addressSource": "https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)",
+    "evidence": "TAP-02 states its encoding, evaluation semantics and read-only functions were confirmed read-only against this chain on 2026-09-29."
+  },
+  "subject": {
+    "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+    "circuitId": 3151
+  },
+  "circuit": null,
+  "implementation": null,
+  "netlist": null,
+  "spec": {
+    "name": "POPCOUNT8",
+    "sha256": "0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0",
+    "document": {
+      "format": "tapemind-spec/1",
+      "name": "POPCOUNT8",
+      "description": "Counts the 1 bits among 8 inputs; 4-bit result, LSB first.",
+      "kind": "combinational",
+      "inputs": [
+        "in0",
+        "in1",
+        "in2",
+        "in3",
+        "in4",
+        "in5",
+        "in6",
+        "in7"
+      ],
+      "outputs": [
+        "count0",
+        "count1",
+        "count2",
+        "count3"
+      ],
+      "definition": {
+        "type": "builtin",
+        "id": "POPCOUNT8"
+      },
+      "inputSemantics": {
+        "in0": "input bit 0",
+        "count0": "least significant output bit"
+      },
+      "assumptions": []
+    }
+  },
+  "method": {
+    "coverage": {
+      "method": "none",
+      "checked": 0,
+      "total": null,
+      "description": "Nothing was checked."
+    },
+    "differential": {
+      "status": "not_run",
+      "checked": 0,
+      "disagreements": []
+    },
+    "evaluation": "eth_call eval(id, inputs) at the pinned block, read-only; outputs compared bit by bit with the spec; netlist(id) decoded and simulated locally with TAP-02 rules for cross-check"
+  },
+  "checks": [],
+  "counterexamples": [],
+  "mismatchCount": 0,
+  "warnings": [],
+  "errors": [
+    {
+      "stage": "chain identity",
+      "kind": "transport",
+      "message": "RPC network error: fetch failed"
+    }
+  ],
+  "rpcStats": {
+    "requests": 3,
+    "calls": 1,
+    "batches": 0,
+    "retries": 2,
+    "errors": 1,
+    "rateLimited": false
+  },
+  "timing": {
+    "startedAt": "2026-12-16T12:44:03.822Z",
+    "finishedAt": "2026-12-16T12:44:07.113Z"
+  },
+  "reproduce": "node bin/tapemind.js verify --network bsc --processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c --circuit 3151 --spec examples/specs/popcount8.json",
+  "reproduceNote": "Run in the project folder. The spec file must hash to 0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0. A re-run reads the latest block, not block n/a.",
+  "notPublished": "This report was not published on-chain or anywhere else by TapeMind.",
+  "reportSha256": "0xc97eb300fa910a533d4d866be3745938a5f9fb82356024d692abe265c2be4e58"
+}

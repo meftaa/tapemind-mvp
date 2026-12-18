@@ -1,0 +1,49 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 48,
+  "key": "nft",
+  "unitId": "tapemind.role.48.nft",
+  "name": "NFT",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Check that a listed circuit behaves as its name claims; no purchase or sale.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    1,
+    44
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "compute.verify",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.trade",
+    "live.funds"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Owner approval per asset action."
+  },
+  "tests": "test/roles/48-nft.test.js"
+}

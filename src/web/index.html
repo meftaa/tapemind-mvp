@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TapeMind OS local sandbox workbench and read-only circuit verifier for 73 role units, Gate 2 Arena and TAP-02 circuits.">
+  <title>TapeMind OS and Verifier</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231b49c9'/%3E%3Crect x='6' y='6' width='12' height='12' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='9.5' y='9.5' width='5' height='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/web/styles.css">
+  <script type="module" src="/src/web/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M9 9h6v6H9z"></path>
+            <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"></path>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">TapeMind OS</div>
+          <p class="brand-sub">Local sandbox and verifier</p>
+        </div>
+      </div>
+
+      <nav class="nav-group" role="tablist" aria-label="TapeMind OS sections" aria-orientation="vertical">
+        <div class="nav-group-label">TapeMind OS</div>
+        <button class="nav-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>All-Gates Demo</span>
+          <span class="nav-count">G0-5+</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-gate3" aria-controls="panel-gate3" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Gate 3 Guardian</span>
+          <span class="nav-count">G3</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-gate4" aria-controls="panel-gate4" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12h6"></path></svg>
+          <span>Gate 4 Demo</span>
+          <span class="nav-count">G4</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-gate5" aria-controls="panel-gate5" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 3z"></path></svg>
+          <span>Gate 5 Demo</span>
+          <span class="nav-count">G5</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-workflow" aria-controls="panel-workflow" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="19" cy="18" r="2.5"></circle><path d="M7.5 11l9-4M7.5 13l9 4"></path></svg>
+          <span>OS workflow</span>
+          <span class="nav-count">ZH/EN/BN</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-roles" aria-controls="panel-roles" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path></svg>
+          <span>Role units</span>
+          <span class="nav-count">73</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-arena" aria-controls="panel-arena" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><circle cx="9" cy="14" r="2"></circle><circle cx="15" cy="9" r="2"></circle><path d="M9 14l6-5"></path></svg>
+          <span>Arena (Gate 2)</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-qualify" aria-controls="panel-qualify" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span>Qualify &amp; products</span>
+        </button>
+
+        <div class="nav-group-label nav-group-gap">Circuit verifier</div>
+        <button class="nav-btn" role="tab" id="tab-verify" aria-controls="panel-verify" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Verify</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span>Watch</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-candidate" aria-controls="panel-candidate" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h4"></path></svg>
+          <span>Local candidate</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-ready" aria-controls="panel-ready" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 15l2 2 4-4"></path></svg>
+          <span>Release readiness</span>
+        </button>
+        <button class="nav-btn" role="tab" id="tab-limits" aria-controls="panel-limits" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+          <span>Limits &amp; sources</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div>Live actions: disabled</div>
+        <div>Version <span id="ver"></span></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">TapeMind OS overview</h1>
+          <p class="page-sub" id="pageSub">Local sandbox workbench for 73 role units, deterministic workflow, Arena comparison and read-only circuit verification</p>
+        </div>
+        <div class="topbar-meta">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-lang="bn" aria-pressed="false">বাংলা</button>
+          </div>
+          <span class="mode-badge sandbox">Local sandbox</span>
+          <span id="modeBadge" class="mode-badge" aria-live="polite">Live read-only</span>
+        </div>
+      </header>
+
+      <div class="disclaimer-bar" role="note">
+        <strong>Scope boundary:</strong>
+        <span id="disclaimerText"></span>
+      </div>
+
+      <main id="main">
+        <!-- OVERVIEW -->
+        <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+          <div id="overviewStats" class="grid-stats">
+            <div class="stat-card">
+              <div class="stat-label">Role units</div>
+              <div class="stat-value" id="statRoles">73</div>
+              <div class="stat-delta">42 deterministic, 27 template, 4 human</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Automated tests</div>
+              <div class="stat-value" id="statTests">907 / 907</div>
+              <div class="stat-delta">887 baseline + web API tests on Windows</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Gate 2 status</div>
+              <div class="stat-value">Scoped</div>
+              <div class="stat-delta">Complete for 4-bit amount &lt;= cap only</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Gate 3 Guardian</div>
+              <div class="stat-value">Fail closed</div>
+              <div class="stat-delta">Blocks all live actions by default</div>
+            </div>
+          </div>
+
+          <div class="grid-overview">
+            <div class="card">
+              <h2>Gate progression and build status</h2>
+              <div class="tablewrap" id="overviewGates">
+                <p class="empty">Loading gate ledger…</p>
+              </div>
+              <h3>Platform verification runs</h3>
+              <div class="tablewrap" id="overviewRuns"></div>
+              <div class="actions">
+                <button type="button" class="primary" id="jumpDemo">Run All-Gates Demo</button>
+                <button type="button" class="secondary" id="jumpGate3">Open Gate 3 Guardian</button>
+                <button type="button" class="secondary" id="jumpWorkflow">Open OS workflow</button>
+                <button type="button" class="secondary" id="jumpRoles">Inspect 73 role units</button>
+                <button type="button" class="secondary" id="jumpArena">Open Gate 2 Arena</button>
+                <button type="button" class="secondary" id="jumpVerify">Open circuit verifier</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Open unresolved items</h2>
+              <p class="hint mb-12">These items remain open and are surfaced honestly without being masked.</p>
+              <div id="overviewOpen"></div>
+
+              <h3>Not built or disabled by design</h3>
+              <div class="tablewrap" id="overviewNotBuilt"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALL-GATES SANDBOX DEMO -->
+        <section role="tabpanel" id="panel-demo" aria-labelledby="tab-demo" hidden>
+          <div class="grid">
+            <form id="demoForm" class="card" novalidate>
+              <h2>All-Gates interactive sandbox demo</h2>
+              <p class="mock-banner" role="note" id="demoBanner">LOCAL SANDBOX DEMO: Gate 2 is complete for 4-bit amount &lt;= cap; Gates 3, 4, 5 and Later run in an ephemeral local sandbox with live execution disabled.</p>
+
+              <div class="row">
+                <label for="demoGoal">Policy goal (Chinese, English or Bangla)</label>
+                <textarea id="demoGoal" rows="2" spellcheck="false">Allow a payment only when the amount is at most the cap</textarea>
+                <div class="actions mt-8">
+                  <button type="button" class="chip-btn" id="demoPresetZh">Chinese spend-cap</button>
+                  <button type="button" class="chip-btn" id="demoPresetEn">English spend-cap</button>
+                  <button type="button" class="chip-btn" id="demoPresetBn">Bangla spend-cap</button>
+                </div>
+              </div>
+
+              <div class="row2">
+                <div>
+                  <label for="demoOperator">Named human operator</label>
+                  <input id="demoOperator" value="Local Operator" autocomplete="off">
+                </div>
+                <div>
+                  <label for="demoPayAmount">Gate 4 SIM payment (1-20; cap is 10)</label>
+                  <input id="demoPayAmount" inputmode="numeric" value="6">
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="demoWatchProc">Gate 1/3 watch processor</label>
+                <select id="demoWatchProc">
+                  <option value="sim:processor-1">sim:processor-1 (clean baseline)</option>
+                  <option value="sim:processor-2">sim:processor-2 (unresolved mismatch)</option>
+                </select>
+              </div>
+
+              <fieldset>
+                <legend>Interactive safety &amp; governance toggles</legend>
+                <label class="inline"><input type="checkbox" id="demoTriggerStop"> Engage Emergency Stop (Role 08) before Gate 4</label>
+                <label class="inline"><input type="checkbox" id="demoDaoVeto"> Apply human veto to Agent DAO proposal (Later)</label>
+                <label class="inline"><input type="checkbox" id="demoInjectFault"> Inject candidate fault (exercise Circuit Doctor)</label>
+              </fieldset>
+
+              <div class="actions">
+                <button type="submit" id="demoRunBtn" class="primary">Run All-Gates Demo</button>
+              </div>
+            </form>
+
+            <section class="card" aria-live="polite" aria-labelledby="demoHeading">
+              <h2 id="demoHeading">Gate 0-1 through Later live trace</h2>
+              <p class="empty" id="demoEmpty">Press Run All-Gates Demo to execute real role units across Gate 0-1, Gate 2, Gate 3, Gate 4, Gate 5 and Later in a single verifiable sandbox run.</p>
+              <div id="demoResult" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- GATE 3 DEMO: LOCAL GUARDIAN & HUMAN CONSOLE -->
+        <section role="tabpanel" id="panel-gate3" aria-labelledby="tab-gate3" hidden>
+          <div class="grid">
+            <form id="g3Form" class="card" novalidate>
+              <h2 id="g3FormTitle">Gate 3: Local Guardian &amp; Human Console Demo</h2>
+              <p class="hint mb-14" id="g3FormHint">Proves Guardian fails closed without human approval, then runs all 10 deterministic Guardian checks with your chosen approval, watch state, human veto, and Role 08 Emergency Stop. Live actions remain permanently disabled.</p>
+
+              <div class="row2">
+                <div>
+                  <label for="g3Operator">Named human operator (clear to test refusal)</label>
+                  <input id="g3Operator" value="Local Operator" autocomplete="off">
+                </div>
+                <div>
+                  <label for="g3Action">Guardian action scope</label>
+                  <select id="g3Action">
+                    <option value="release">release (live.release)</option>
+                    <option value="promotion">promotion (live.promote)</option>
+                    <option value="tapeout">tapeout (live.tapeout)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row2">
+                <div>
+                  <label for="g3ApprovalMode">Human approval test mode</label>
+                  <select id="g3ApprovalMode">
+                    <option value="valid">Valid HMAC approval (reaches ELIGIBLE_LIVE_ACTION_DISABLED)</option>
+                    <option value="none">No approval (fail-closed BLOCKED)</option>
+                    <option value="forged">Forged approval (tampered signer, BLOCKED)</option>
+                    <option value="expired">Expired approval (clock advanced, BLOCKED)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="g3WatchProc">Watcher baseline processor</label>
+                  <select id="g3WatchProc">
+                    <option value="sim:processor-1">sim:processor-1 (clean baseline)</option>
+                    <option value="sim:processor-2">sim:processor-2 (unresolved mismatch)</option>
+                  </select>
+                </div>
+              </div>
+
+              <fieldset>
+                <legend id="g3LegendControls">Human console overrides</legend>
+                <label class="inline"><input type="checkbox" id="g3Veto"> Apply human veto to this exact release subject</label>
+                <label class="inline"><input type="checkbox" id="g3Stop"> Engage Role 08 Emergency Stop before Guardian</label>
+                <label class="inline"><input type="checkbox" id="g3Resume"> Resume Emergency Stop as named human before Guardian</label>
+              </fieldset>
+
+              <div class="actions">
+                <button type="submit" id="g3RunBtn" class="primary">Run Gate 3 Guardian Demo</button>
+              </div>
+            </form>
+
+            <section class="card" aria-live="polite" aria-labelledby="g3Heading">
+              <h2 id="g3Heading">Gate 3 Guardian 10-check trace</h2>
+              <p class="empty" id="g3Empty">Press Run Gate 3 Guardian Demo to inspect fail-closed blocking, all 10 Guardian checks, Emergency Stop, Super conflict check, King authority refusal, Audit Trail and Doctor.</p>
+              <div id="g3Result" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- GATE 4 DEMO: SHADOW & SIMULATED EXECUTION -->
+        <section role="tabpanel" id="panel-gate4" aria-labelledby="tab-gate4" hidden>
+          <div class="grid">
+            <form id="g4Form" class="card" novalidate>
+              <h2 id="g4FormTitle">Gate 4: Shadow &amp; Simulated Execution Demo</h2>
+              <p class="hint mb-14" id="g4FormHint">Runs real Gate 4 units (Oracle, Gas-Fee, Shadow, Restricted Executor in shadow, canary and live-disabled modes, Phoenix and Healer) with cumulative SIM budget caps and optional Role 08 Emergency Stop.</p>
+
+              <div class="row2">
+                <div>
+                  <label for="g4Amount">SIM payment amount (1-50)</label>
+                  <input id="g4Amount" inputmode="numeric" value="6">
+                </div>
+                <div>
+                  <label for="g4TxCount">Consecutive canary transfers (1-5)</label>
+                  <input id="g4TxCount" inputmode="numeric" value="3">
+                </div>
+              </div>
+
+              <div class="row2">
+                <div>
+                  <label for="g4PerTx">Per-tx SIM cap (1-30)</label>
+                  <input id="g4PerTx" inputmode="numeric" value="10">
+                </div>
+                <div>
+                  <label for="g4Daily">Daily SIM cap (1-100)</label>
+                  <input id="g4Daily" inputmode="numeric" value="15">
+                </div>
+              </div>
+
+              <div class="row2">
+                <div>
+                  <label for="g4Recipient">Recipient (allow-list test)</label>
+                  <select id="g4Recipient">
+                    <option value="sim:vendor">sim:vendor (allow-listed)</option>
+                    <option value="sim:unlisted">sim:unlisted (rejected fail-closed)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="g4Operator">Named human operator (clear to test refusal)</label>
+                  <input id="g4Operator" value="Local Operator" autocomplete="off">
+                </div>
+              </div>
+
+              <fieldset>
+                <legend id="g4LegendKill">Kill switch</legend>
+                <label class="inline"><input type="checkbox" id="g4Stop"> Engage Role 08 Emergency Stop before execution</label>
+              </fieldset>
+
+              <div class="actions">
+                <button type="submit" id="g4RunBtn" class="primary">Run Gate 4 Demo</button>
+              </div>
+            </form>
+
+            <section class="card" aria-live="polite" aria-labelledby="g4Heading">
+              <h2 id="g4Heading">Gate 4 execution trace</h2>
+              <p class="empty" id="g4Empty">Press Run Gate 4 Demo to test Shadow comparison, canary SIM budget caps, live-disabled lockout, Phoenix and Healer.</p>
+              <div id="g4Result" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- GATE 5 DEMO: LEARNING & IMPROVEMENT PROPOSALS -->
+        <section role="tabpanel" id="panel-gate5" aria-labelledby="tab-gate5" hidden>
+          <div class="grid">
+            <form id="g5Form" class="card" novalidate>
+              <h2 id="g5FormTitle">Gate 5: Learning &amp; Improvement Proposals Demo</h2>
+              <p class="hint mb-14" id="g5FormHint">Runs real Gate 5 units (Evolver, RSI, Dream, Time-Travel, Agent School, Teacher, Mirror and Queen) in an isolated sandbox. Proposals are versioned and advisory only; protected components cannot be modified.</p>
+
+              <div class="row2">
+                <div>
+                  <label for="g5Nand">Baseline NAND count for Evolver (20-60)</label>
+                  <input id="g5Nand" inputmode="numeric" value="40">
+                </div>
+                <div>
+                  <label for="g5DreamCount">Dream synthetic scenarios (5-100)</label>
+                  <input id="g5DreamCount" inputmode="numeric" value="20">
+                </div>
+              </div>
+
+              <div class="row">
+                <label for="g5RsiTarget">RSI target component</label>
+                <select id="g5RsiTarget">
+                  <option value="generator">generator (allowed: emits versioned proposal)</option>
+                  <option value="guardian">guardian (protected: refused)</option>
+                  <option value="verifier">verifier (protected: refused)</option>
+                  <option value="emergency-stop">emergency-stop (protected: refused)</option>
+                </select>
+              </div>
+
+              <fieldset>
+                <legend id="g5LegendConsent">Privacy and consent</legend>
+                <label class="inline"><input type="checkbox" id="g5MirrorConsent" checked> Grant human consent for Mirror comparison (uncheck to test refusal)</label>
+              </fieldset>
+
+              <div class="actions">
+                <button type="submit" id="g5RunBtn" class="primary">Run Gate 5 Demo</button>
+              </div>
+            </form>
+
+            <section class="card" aria-live="polite" aria-labelledby="g5Heading">
+              <h2 id="g5Heading">Gate 5 proposals trace</h2>
+              <p class="empty" id="g5Empty">Press Run Gate 5 Demo to run Evolver, RSI protected-target refusal, Dream, Time-Travel, Agent School, Teacher, Mirror and Queen.</p>
+              <div id="g5Result" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- OS WORKFLOW -->
+        <section role="tabpanel" id="panel-workflow" aria-labelledby="tab-workflow" hidden>
+          <div class="grid">
+            <form id="wfForm" class="card" novalidate>
+              <h2>Run end-to-end OS workflow</h2>
+              <p class="hint mb-14">Runs goal translation, Brain planning, Architect compilation, NAND optimization, Arena comparison, Verifier, Watcher, Guardian and Evolver in a fresh local sandbox. Best possible outcome is ELIGIBLE_LIVE_ACTION_DISABLED.</p>
+
+              <div class="row">
+                <label for="wfGoal">Goal (English, Bangla or Chinese)</label>
+                <textarea id="wfGoal" rows="3" spellcheck="false">Allow a payment only when the amount is at most the cap</textarea>
+                <div class="actions mt-8">
+                  <button type="button" class="chip-btn" id="wfPresetZh">Chinese spend-cap</button>
+                  <button type="button" class="chip-btn" id="wfPresetEn">English spend-cap</button>
+                  <button type="button" class="chip-btn" id="wfPresetBn">Bangla spend-cap</button>
+                </div>
+              </div>
+
+              <div class="row2">
+                <div>
+                  <label for="wfOperator">Named human operator (optional)</label>
+                  <input id="wfOperator" value="Local Operator" autocomplete="off" placeholder="Leave blank to stop at policy gate">
+                </div>
+                <div>
+                  <label for="wfMaxVariants">Max candidate variants (1-50)</label>
+                  <input id="wfMaxVariants" inputmode="numeric" value="12">
+                </div>
+              </div>
+
+              <fieldset>
+                <legend>Human gate decisions</legend>
+                <label class="inline"><input type="checkbox" id="wfAppPolicy" checked> Approve translated policy hash</label>
+                <label class="inline"><input type="checkbox" id="wfAppRelease" checked> Approve release subject for Guardian</label>
+                <label class="inline"><input type="checkbox" id="wfAppPromote"> Approve sandbox version pointer promotion</label>
+              </fieldset>
+
+              <div class="row2">
+                <div>
+                  <label for="wfWatchProc">Fixture watch processor</label>
+                  <select id="wfWatchProc">
+                    <option value="sim:processor-1">sim:processor-1 (clean baseline)</option>
+                    <option value="sim:processor-2">sim:processor-2 (unresolved mismatch)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wfFault">Fault injection</label>
+                  <select id="wfFault">
+                    <option value="0">Off (normal candidates)</option>
+                    <option value="1">Inject fault (exercise Circuit Doctor)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" id="wfRunBtn" class="primary">Run workflow in sandbox</button>
+              </div>
+            </form>
+
+            <section class="card" aria-live="polite" aria-labelledby="wfHeading">
+              <h2 id="wfHeading">Workflow trace</h2>
+              <p class="empty" id="wfEmpty">Press Run workflow in sandbox to execute the deterministic pipeline from goal to learning proposal.</p>
+              <div id="wfResult" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 73 ROLE UNITS -->
+        <section role="tabpanel" id="panel-roles" aria-labelledby="tab-roles" hidden>
+          <div class="grid-roles">
+            <div class="card">
+              <h2>73 role units catalog</h2>
+              <div class="filter-bar">
+                <input id="roleSearch" type="search" placeholder="Search by name, key or purpose" aria-label="Search roles">
+                <select id="roleModeFilter" aria-label="Filter by mode">
+                  <option value="">All modes (73)</option>
+                  <option value="deterministic">Deterministic (42)</option>
+                  <option value="llm-assisted">LLM-assisted template (27)</option>
+                  <option value="human-controlled">Human-controlled (4)</option>
+                </select>
+                <select id="roleGateFilter" aria-label="Filter by gate">
+                  <option value="">All home gates</option>
+                  <option value="Gate 1">Gate 1 (10)</option>
+                  <option value="Gate 2">Gate 2 (12)</option>
+                  <option value="Gate 3">Gate 3 (10)</option>
+                  <option value="Gate 4">Gate 4 (10)</option>
+                  <option value="Gate 5">Gate 5 (8)</option>
+                  <option value="Later (unnumbered)">Later (23)</option>
+                </select>
+              </div>
+              <p class="hint mb-10" id="roleCountHint"></p>
+              <div class="role-list-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="num">#</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Mode</th>
+                      <th scope="col">Gate</th>
+                      <th scope="col">Priority</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rolesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <section class="card" aria-live="polite" aria-labelledby="roleInspectorHeading">
+              <h2 id="roleInspectorHeading">Role unit inspector</h2>
+              <p class="empty" id="roleInspectorEmpty">Select any role from the 73-unit table to inspect its manifest, permissions, restrictions and run its example in the local sandbox.</p>
+              <div id="roleInspector" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ARENA (GATE 2) -->
+        <section role="tabpanel" id="panel-arena" aria-labelledby="tab-arena" hidden>
+          <div class="grid">
+            <div class="card">
+              <h2>Local Arena comparison (Gate 2)</h2>
+              <p class="mock-banner" role="note">LOCAL ONLY: NOT TAPED OUT. Advisory Pareto comparison on NAND count and NAND logic depth for the 4-bit amount &lt;= cap scope.</p>
+              <p>Compiles and exhaustively verifies both built-in 4-bit constructions (borrow-ripple and mux-chain) across all 256 input pairs before computing structural metrics.</p>
+              <ul class="list">
+                <li>Correctness first: failing candidates receive no metrics and fail the Arena closed.</li>
+                <li>Pareto dominance on (NAND count, NAND logic depth) with no weighted score.</li>
+                <li>Netlist byte length (7 x NAND count) is shown for reference only.</li>
+                <li>Local structural metrics do not predict TapeOut cost, timing or gas.</li>
+              </ul>
+              <div class="actions">
+                <button type="button" id="arenaRunBtn" class="primary">Run Gate 2 Arena locally</button>
+              </div>
+            </div>
+
+            <section class="card" aria-live="polite" aria-labelledby="arenaHeading">
+              <h2 id="arenaHeading">Arena result and Pareto frontier</h2>
+              <p class="empty" id="arenaEmpty">Press Run Gate 2 Arena locally to compare borrow-ripple and mux-chain.</p>
+              <div id="arenaResult" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- QUALIFICATION & LOCAL PRODUCTS -->
+        <section role="tabpanel" id="panel-qualify" aria-labelledby="tab-qualify" hidden>
+          <div class="grid-equal">
+            <div class="card">
+              <h2>Sandbox First qualification</h2>
+              <p class="hint mb-14">Runs a verified 4-bit spend-cap circuit through simulated decisions with deterministic budget caps and adversarial out-of-range inputs. Simulation only; not proof of safety.</p>
+              <form id="qualForm" novalidate>
+                <div class="row2">
+                  <div>
+                    <label for="qDecisions">Simulated decisions (1-1000)</label>
+                    <input id="qDecisions" inputmode="numeric" value="250">
+                  </div>
+                  <div>
+                    <label for="qSeed">PRNG seed</label>
+                    <input id="qSeed" inputmode="numeric" value="1">
+                  </div>
+                </div>
+                <div class="row2">
+                  <div>
+                    <label for="qPerTx">Per-tx SIM cap (1-15)</label>
+                    <input id="qPerTx" inputmode="numeric" value="12">
+                  </div>
+                  <div>
+                    <label for="qDaily">Daily SIM cap</label>
+                    <input id="qDaily" inputmode="numeric" value="400">
+                  </div>
+                </div>
+                <div class="actions">
+                  <button type="submit" id="qualRunBtn" class="primary">Run qualification</button>
+                </div>
+              </form>
+              <div id="qualResult" class="mt-16" hidden></div>
+            </div>
+
+            <div class="card">
+              <h2>Local OS products (fixture sandbox)</h2>
+              <p class="hint mb-14">Evaluates RelayWatch (fixture relay lag and failover proposals with endpoint rotation disabled), TapeTrust (explainable unsigned evidence summary) and Self-Healing (sandbox proposals only).</p>
+              <div class="actions mb-14">
+                <button type="button" id="prodRunBtn" class="primary">Evaluate local products</button>
+              </div>
+              <p class="empty" id="prodEmpty">Press Evaluate local products to inspect RelayWatch, TapeTrust and Self-Healing outputs.</p>
+              <div id="prodResult" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERIFY -->
+        <section role="tabpanel" id="panel-verify" aria-labelledby="tab-verify" hidden>
+          <div class="grid">
+            <form id="verifyForm" class="card" novalidate>
+              <h2>1. Circuit</h2>
+              <div class="row">
+                <label for="network">Network</label>
+                <select id="network" name="network"></select>
+                <p class="hint" id="networkHint"></p>
+              </div>
+              <fieldset class="row" id="sourceSet">
+                <legend>What to check</legend>
+                <label class="inline"><input type="radio" name="source" value="chain" checked> Deployed circuit (eth_call)</label>
+                <label class="inline"><input type="radio" name="source" value="local"> Pasted netlist (local simulation only)</label>
+              </fieldset>
+              <div class="row live-only">
+                <label for="rpc">RPC endpoint</label>
+                <input id="rpc" name="rpc" type="url" autocomplete="off" spellcheck="false">
+                <p class="hint">Default is the chain's official public endpoint. Do not paste URLs that contain API keys: this page keeps everything in your browser, but URLs end up in reports (TapeMind strips credentials and query strings from them). One endpoint is used; TapeMind never switches endpoints to get around rate limits.</p>
+              </div>
+              <div class="row mock-only">
+                <label for="scenario">Mock scenario</label>
+                <select id="scenario" name="scenario"></select>
+                <p class="hint">Fixtures served by an in-memory fake node. Results are labelled MOCK DATA.</p>
+              </div>
+              <div class="row chain-only">
+                <label for="example">Fill from an example (optional)</label>
+                <select id="example"><option value="">Choose an example…</option></select>
+                <p class="hint" id="exampleHint"></p>
+              </div>
+              <div class="row2 chain-only">
+                <div>
+                  <label for="processor">Processor address</label>
+                  <input id="processor" name="processor" autocomplete="off" spellcheck="false" placeholder="0x...">
+                </div>
+                <div>
+                  <label for="circuitId">Circuit ID</label>
+                  <input id="circuitId" name="circuitId" inputmode="numeric" autocomplete="off" placeholder="e.g. 3151">
+                </div>
+              </div>
+              <div class="local-only">
+                <div class="row">
+                  <label for="netlistHex">Netlist bytes (hex, TAP-02 encoding)</label>
+                  <textarea id="netlistHex" rows="3" spellcheck="false" placeholder="0x0000000200000300000200000300000400000400000500"></textarea>
+                </div>
+                <div class="row2">
+                  <div><label for="localNin">Inputs (nIn)</label><input id="localNin" inputmode="numeric" value="2"></div>
+                  <div><label for="localNout">Outputs (nOut)</label><input id="localNout" inputmode="numeric" value="1"></div>
+                </div>
+              </div>
+
+              <h2>2. Declared spec</h2>
+              <div class="row">
+                <label for="specPreset">Spec</label>
+                <select id="specPreset"></select>
+              </div>
+              <div class="row">
+                <label for="specText">Spec JSON (tapemind-spec/1)</label>
+                <textarea id="specText" rows="9" spellcheck="false"></textarea>
+                <p class="hint" id="specStatus" aria-live="polite"></p>
+              </div>
+
+              <details class="row">
+                <summary>Limits and sampling</summary>
+                <div class="row2">
+                  <div>
+                    <label for="maxInputs">Exhaustive limit (inputs, max 12)</label>
+                    <input id="maxInputs" inputmode="numeric" value="10">
+                  </div>
+                  <div>
+                    <label class="inline"><input type="checkbox" id="sampleOn"> Allow a sampled check above the limit</label>
+                    <label for="sampleCount">Samples (max 512)</label>
+                    <input id="sampleCount" inputmode="numeric" value="64">
+                    <label for="sampleSeed">Seed</label>
+                    <input id="sampleSeed" inputmode="numeric" value="1">
+                  </div>
+                </div>
+                <p class="hint">A sampled check can find a counterexample but can never return VERIFIED.</p>
+              </details>
+
+              <div class="actions">
+                <button type="submit" id="verifyBtn" class="primary">Verify circuit</button>
+                <button type="button" id="cancelBtn" class="secondary" disabled>Cancel</button>
+              </div>
+              <div class="progress" aria-live="polite">
+                <progress id="progress" max="1" value="0" hidden></progress>
+                <span id="progressText"></span>
+              </div>
+            </form>
+
+            <section class="card result" id="resultCard" aria-live="polite" aria-labelledby="resultHeading">
+              <h2 id="resultHeading">Result</h2>
+              <p class="empty" id="resultEmpty">No verification yet. Pick a circuit and a spec, then press Verify circuit.</p>
+              <div id="result" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- WATCH -->
+        <section role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" hidden>
+          <div class="grid">
+            <form id="watchForm" class="card" novalidate>
+              <h2>Read-only watcher</h2>
+              <p class="hint mb-12">Polls a few read-only values and compares them with the last verification. It never reroutes, pauses or sends anything. States are OK, WARNING, FAIL or UNKNOWN, never safe.</p>
+              <div class="row"><label for="wNetwork">Network</label><select id="wNetwork"></select></div>
+              <div class="row live-w"><label for="wRpc">RPC endpoint</label><input id="wRpc" type="url" spellcheck="false" autocomplete="off"></div>
+              <div class="row2">
+                <div><label for="wProcessor">Processor</label><input id="wProcessor" spellcheck="false" autocomplete="off"></div>
+                <div><label for="wCircuit">Circuit ID</label><input id="wCircuit" inputmode="numeric"></div>
+              </div>
+              <div class="row"><label for="wInterval">Interval (seconds, at least 30)</label><input id="wInterval" inputmode="numeric" value="60"></div>
+              <p class="hint" id="baselineInfo">No baseline: run a verification first, then press Use as watch baseline.</p>
+              <div class="actions">
+                <button type="button" id="wOnce" class="secondary">Check once</button>
+                <button type="button" id="wStart" class="primary">Start watching</button>
+                <button type="button" id="wStop" class="secondary" disabled>Stop</button>
+              </div>
+              <p id="wState" class="hint" aria-live="polite"></p>
+            </form>
+            <section class="card" aria-live="polite" aria-labelledby="watchHeading">
+              <h2 id="watchHeading">Latest watch</h2>
+              <p class="empty" id="watchEmpty">Not started.</p>
+              <div id="watchResult" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- LOCAL CANDIDATE -->
+        <section role="tabpanel" id="panel-candidate" aria-labelledby="tab-candidate" hidden>
+          <div class="grid">
+            <div class="card">
+              <h2>Local candidate: amount within cap (4-bit)</h2>
+              <p class="mock-banner" role="note">LOCAL CANDIDATE — NOT TAPED OUT. This compiles a policy into a NAND-only TAP-02 netlist in your browser and checks it on all 256 inputs. No chain is read, nothing is taped out, deployed or published.</p>
+              <h3>Policy</h3>
+              <ul class="list">
+                <li><strong>allow = 1</strong> exactly when amount &lt;= cap; otherwise allow = 0.</li>
+                <li>Input pins 0-3: amount, least significant bit first (pin 0 = 1, pin 3 = 8).</li>
+                <li>Input pins 4-7: cap, least significant bit first (pin 4 = 1, pin 7 = 8).</li>
+                <li>Output pin 0: allow.</li>
+              </ul>
+              <h3>Limits</h3>
+              <ul class="list">
+                <li>Amount and cap are whole numbers from 0 to 15 in the same units. Values above 15 must be rejected by the caller before the circuit; 4 bits cannot hold them.</li>
+                <li>Per-transaction comparator only. Not a daily budget, balance tracker, payment executor or wallet policy, and it enforces no spending limit by itself.</li>
+                <li>Not a real-money safety guarantee, not audited, not production-ready.</li>
+              </ul>
+              <p class="hint">Spec: examples/specs/spend-cap.json (tapemind-spec/1). Command-line equivalent: <code>node bin/tapemind.js candidate --spec examples/specs/spend-cap.json</code></p>
+              <div class="actions">
+                <button type="button" id="candBtn" class="primary">Generate and check locally</button>
+              </div>
+
+              <div class="playground-box mt-16" id="candPlayground">
+                <h3>Interactive 20-NAND circuit playground</h3>
+                <p class="hint mb-10">Test any (amount, cap) pair through the compiled 20-NAND TAP-02 netlist and caller-side domain guard (0-15).</p>
+                <div class="row2">
+                  <div>
+                    <label for="pgAmount">Amount (0-15; try 16 for fail-closed)</label>
+                    <input id="pgAmount" inputmode="numeric" value="5">
+                  </div>
+                  <div>
+                    <label for="pgCap">Cap (0-15)</label>
+                    <input id="pgCap" inputmode="numeric" value="10">
+                  </div>
+                </div>
+                <div class="actions mt-8">
+                  <button type="button" id="pgEvalBtn" class="secondary">Evaluate 20-NAND circuit</button>
+                  <button type="button" class="chip-btn" id="pgPresetAllow">5 &lt;= 10 (Allow)</button>
+                  <button type="button" class="chip-btn" id="pgPresetDeny">12 &lt;= 10 (Deny)</button>
+                  <button type="button" class="chip-btn" id="pgPresetOod">16 &lt;= 10 (Out of range)</button>
+                </div>
+                <div id="pgResult" class="mt-10" hidden></div>
+              </div>
+            </div>
+            <section class="card" aria-live="polite" aria-labelledby="candHeading">
+              <h2 id="candHeading">Local result</h2>
+              <p class="empty" id="candEmpty">Nothing generated yet.</p>
+              <div id="candResult" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- READINESS -->
+        <section role="tabpanel" id="panel-ready" aria-labelledby="tab-ready" hidden>
+          <div class="card wide">
+            <h2>Release readiness (advisory only)</h2>
+            <p class="hint mb-12">This checklist is advice for the people who own the release. It cannot approve, promote or deploy anything.</p>
+            <div id="readiness"></div>
+          </div>
+        </section>
+
+        <!-- LIMITS -->
+        <section role="tabpanel" id="panel-limits" aria-labelledby="tab-limits" hidden>
+          <div class="card wide prose" id="limits"></div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>TapeMind local sandbox and read-only verifier. Community tool, not affiliated with TapeOut. No live transactions, no signing, no audit claims.</span>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+TapeMind Verifier 0.1.0 - verification report (tapemind-report/1)
+------------------------------------------------------------------------
+RESULT: RPC ERROR
+  chain identity failed: RPC network error: fetch failed
+
+Chain
+  network:        BNB Smart Chain (expected chain ID 56, node reported n/a)
+  RPC:            https://bsc-dataseed.bnbchain.org
+  addresses from: https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)
+
+Circuit
+  processor:      0xb1024b89886b9a34aa4ff5f31c411d708b20a14c
+  circuit ID:     3151
+
+Spec
+  name:           POPCOUNT8
+  sha256:         0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0
+  inputs:         in0, in1, in2, in3, in4, in5, in6, in7
+  outputs:        count0, count1, count2, count3
+
+Method and coverage
+  Nothing was checked.
+  local TAP-02 cross-check: not_run
+
+Checks
+
+Errors
+  - chain identity: [transport] RPC network error: fetch failed
+
+RPC usage: 3 HTTP requests, 1 calls, 2 retries, rate limited: no
+
+Reproduce (from the project folder)
+  node bin/tapemind.js verify --network bsc --processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c --circuit 3151 --spec examples/specs/popcount8.json
+  Run in the project folder. The spec file must hash to 0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0. A re-run reads the latest block, not block n/a.
+
+------------------------------------------------------------------------
+Created 2026-12-16T12:44:07.114Z. Report sha256 0xc97eb300fa910a533d4d866be3745938a5f9fb82356024d692abe265c2be4e58.
+This report was not published on-chain or anywhere else by TapeMind.
+
+This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.

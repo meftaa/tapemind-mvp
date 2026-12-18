@@ -1,0 +1,15 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "POPCOUNT8",
+  "description": "Counts the 1 bits among 8 inputs; 4-bit result, LSB first.",
+  "kind": "combinational",
+  "definition": {
+    "type": "builtin",
+    "id": "POPCOUNT8"
+  },
+  "inputSemantics": {
+    "in0": "input bit 0",
+    "count0": "least significant output bit"
+  },
+  "assumptions": []
+}

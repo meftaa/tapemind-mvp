@@ -1,0 +1,48 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 24,
+  "key": "oracle",
+  "unitId": "tapemind.role.24.oracle",
+  "name": "Oracle",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT / HIGH-RISK INPUT BRIDGE",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Format fixture data for a circuit with source, units, timestamp, quorum and freshness; fail closed.",
+  "gate": {
+    "home": "Gate 4",
+    "cross": [
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    22,
+    2
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.network"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Source, quorum and freshness design reviewed; live feeds authorised by the owner."
+  },
+  "tests": "test/roles/24-oracle.test.js"
+}

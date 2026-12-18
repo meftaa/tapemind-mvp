@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 32,
+  "key": "weather",
+  "unitId": "tapemind.role.32.weather",
+  "name": "Weather",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Weather fixture data with source, resolution, freshness and uncertainty; disagreement gives UNKNOWN.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    24
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.network"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "A concrete policy use case and source review."
+  },
+  "tests": "test/roles/32-weather.test.js"
+}

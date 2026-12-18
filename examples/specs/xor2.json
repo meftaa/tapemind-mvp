@@ -1,0 +1,20 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "XOR2",
+  "description": "Two-input XOR written as an expression.",
+  "kind": "combinational",
+  "inputs": [
+    "a",
+    "b"
+  ],
+  "outputs": [
+    "y"
+  ],
+  "definition": {
+    "type": "expr",
+    "outputs": {
+      "y": "(a and not b) or (not a and b)"
+    }
+  },
+  "assumptions": []
+}

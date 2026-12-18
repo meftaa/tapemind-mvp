@@ -1,0 +1,7 @@
+// Contract and behaviour tests for role 2 (watcher). Offline and deterministic.
+import { roleSuite, assert, liveBlocked, OPERATOR, SPEND_CAP_POLICY, exampleCandidate } from './_harness.js';
+
+roleSuite('watcher', [
+  ["clean fixture processor is OK; the unresolved implementation mismatch stays a WARNING", async ({ sb, run, example }) => { const ok = await run({ baseline: { processor: 'sim:processor-1' } }); assert.equal(ok.overall, 'OK'); const w = await run({ baseline: { processor: 'sim:processor-2' } }); assert.equal(w.overall, 'WARNING'); assert.ok(w.checks.some((c) => /IMPLEMENTATION_MISMATCH_UNRESOLVED/.test(c.detail))); assert.equal(w.actions.endpointRotation, 'DISABLED'); assert.equal(w.neverPass, true); }],
+  ["stale data, RPC errors and clock discrepancy never pass; a live read is DISABLED", async ({ sb, run, example }) => { const obs = { processors: [{ address: 'sim:processor-1', implementationHash: '0x1', pinnedImplementationHash: '0x1', sealed: true }], blocks: [{ number: 1, timestamp: '2025-12-01T00:00:00.000Z' }], rpcError: 'timeout' }; const s = await run({ observation: obs }); assert.equal(s.overall, 'UNKNOWN'); const c = await run({ observation: { ...obs, rpcError: undefined, blocks: [{ number: 2, timestamp: '2026-06-01T00:00:00.000Z' }] } }); assert.ok(c.checks.some((x) => /CLOCK_DISCREPANCY/.test(x.detail))); await run({ live: true }); assert.equal(liveBlocked(sb, 'live.rpc'), 1); }]
+]);

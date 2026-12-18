@@ -1,0 +1,16 @@
+
+[2026-12-16T12:56:37.166Z] MOCK DATA - overall WARNING
+  OK             RPC health and chain ID: chain 31337, responded in 1 ms
+  OK             Block freshness: latest block 1000000 is 0s old (limit 120s)
+  OK             Processor registered with the factory: isCPU = true
+  WARNING        Factory sealed: not sealed: the factory owner can upgrade processor code at any time
+  OK             Factory implementation: 0x000000000000000000000000000000000000f1f1 (matches baseline)
+  OK             Circuit implementation (beacon): 0x000000000000000000000000000000000000c1c1 (matches baseline)
+  OK             Processor proxy code hash: 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182 (matches baseline)
+  OK             Circuit dimensions: 8 in / 4 out / 0 state / 55 gates (matches baseline)
+  OK             Netlist hash: 0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6 (matches baseline)
+  OK             Re-verification available: combinational circuit: re-run Verify to re-check behaviour at the latest block
+  NOT_OBSERVABLE Agent wallet permissions and token approvals: Not checked. TapeMind does not know which wallet or contracts your agent uses.
+  NOT_OBSERVABLE Spending limits actually enforced on-chain: Not checked. A circuit that computes a cap does not prove any wallet enforces it.
+  NOT_OBSERVABLE Freshness and truth of the data fed into the circuit (oracles, relays, agents): Not observable from the circuit. The circuit only sees the bits it is given.
+  NOT_OBSERVABLE Outcomes of transactions that used this circuit: Not checked. eth_getLogs history scanning is not part of this MVP (and is disabled on the default BNB Chain endpoints).

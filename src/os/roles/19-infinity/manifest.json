@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 19,
+  "key": "infinity",
+  "unitId": "tapemind.role.19.infinity",
+  "name": "Infinity",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT; DO NOT RUN UNBOUNDED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Bounded recurring job runner; refuses unbounded loops.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    71,
+    8
+  ],
+  "permissions": {
+    "can": [
+      "compute.simulate",
+      "read.status",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Budgets, rate limits, monitoring, expiry and stop controls reviewed by the owner."
+  },
+  "tests": "test/roles/19-infinity.test.js"
+}

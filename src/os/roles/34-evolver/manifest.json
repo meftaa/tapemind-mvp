@@ -1,0 +1,53 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 34,
+  "key": "evolver",
+  "unitId": "tapemind.role.34.evolver",
+  "name": "Evolver",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Propose new candidate versions from outcomes; never approves, promotes or deploys.",
+  "gate": {
+    "home": "Gate 5",
+    "cross": []
+  },
+  "restrictions": [
+    "sandbox-only",
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    6,
+    33
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "compute.compile",
+      "compute.simulate",
+      "write.proposal",
+      "write.candidate"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.promote",
+    "live.deploy"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Gate 5 opened by the owner; proposals only, ever."
+  },
+  "tests": "test/roles/34-evolver.test.js"
+}

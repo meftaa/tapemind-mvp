@@ -1,0 +1,41 @@
+------------------------------------------------------------------------
+TapeMind LOCAL CANDIDATE — NOT TAPED OUT
+------------------------------------------------------------------------
+Result: VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN
+Stage:  LOCAL CANDIDATE — NOT TAPED OUT. Not evaluated on any chain. Not taped out. Not deployed. Not audited. Not a live verification report.
+
+Policy
+  Amount within cap (4-bit, per transaction)
+  allow = 1 exactly when amount <= cap; otherwise allow = 0
+  Pins: 0-3 = amount (pin 0 = 1, pin 1 = 2, pin 2 = 4, pin 3 = 8); 4-7 = cap (pin 4 = 1 ... pin 7 = 8). Output pin 0 = allow.
+  Domain: Amount and cap must each be whole numbers from 0 to 15 in the same units. Any value above 15 (or negative, or fractional) must be rejected by the caller before the circuit is evaluated. The circuit cannot see such values: 4 input bits can only hold 0 to 15.
+
+Lifecycle
+  [x] Generated local candidate
+  [x] Local exhaustive check passed (256/256)
+  [ ] Live on-chain verification - NOT REACHED
+  [ ] Taped out / deployed - NOT REACHED
+
+Hashes and size
+  Spec:      Spending cap (4-bit)  sha256 0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde
+  Netlist:   sha256 0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723  (140 bytes)
+  Gates:     20 NAND, 0 LATCH, 0 REF; nIn 8, nOut 1, nState 0
+  Compiler:  tapemind-candidate-compiler 0.1.0
+  Artifact:  sha256 0x7d29a13b2fd335bb739f1edabbbb9d1c482f6f7c922453eddb88b50ce446aaf8
+
+Candidates (every one checked before selection)
+  borrow-ripple   20 gates  256/256  LOCAL_CHECK_PASSED  <- selected
+  mux-chain       30 gates  256/256  LOCAL_CHECK_PASSED
+
+Coverage: 256/256 input combinations; witnesses: reference, tap02-simulator, declared-spec, compiler-ir
+
+Limitations
+  - Per-transaction comparator only: it compares one amount with one cap.
+  - It is not a daily budget, a balance tracker, a payment executor or a wallet policy, and it does not enforce any spending limit by itself.
+  - It is not a real-money safety guarantee. Whoever feeds the inputs must report them truthfully; the circuit cannot check that.
+  - Amount and cap must each be whole numbers from 0 to 15 in the same units. Any value above 15 (or negative, or fractional) must be rejected by the caller before the circuit is evaluated. The circuit cannot see such values: 4 input bits can only hold 0 to 15.
+
+Guardian/release gate: promotion is never automatic. A later Guardian/release-gate stage may read this artifact as one input. It must re-run `tapemind candidate --check` (or the same checks) itself, and it must not promote the candidate to tape-out or deployment on the strength of this file. Tape-out, on-chain registration and any live verification are separate, human-approved steps outside this tool.
+
+Reproduce: node bin/tapemind.js candidate --spec examples/specs/spend-cap.json --out candidate.json
+------------------------------------------------------------------------

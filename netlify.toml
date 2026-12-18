@@ -1,0 +1,22 @@
+# Netlify deploy for the TapeMind web workbench (read-only local-sandbox demo).
+[build]
+  publish = "."
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["src/**", "examples/**", "fixtures/**", "docs/role-matrix.json"]
+
+# The page lives at /src/web/index.html, same as the local server's "/".
+[[redirects]]
+  from = "/"
+  to = "/src/web/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

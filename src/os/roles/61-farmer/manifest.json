@@ -1,0 +1,48 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 61,
+  "key": "farmer",
+  "unitId": "tapemind.role.61.farmer",
+  "name": "Farmer",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT / HIGH-RISK FINANCIAL ACTIVITY",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Yield research with risk disclosure; no deposits, no yield claims.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    24,
+    51
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.funds",
+    "live.trade"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Owner approval and risk review."
+  },
+  "tests": "test/roles/61-farmer.test.js"
+}

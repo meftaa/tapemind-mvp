@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 73,
+  "key": "energy",
+  "unitId": "tapemind.role.73.energy",
+  "name": "Energy",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Measure compute/gas/resource use and suggest savings that keep correctness (re-verified).",
+  "gate": {
+    "home": "Gate 2",
+    "cross": [
+      "Gate 4"
+    ]
+  },
+  "restrictions": [],
+  "dependsOn": [
+    6
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "compute.verify",
+      "compute.simulate",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/73-energy.test.js"
+}

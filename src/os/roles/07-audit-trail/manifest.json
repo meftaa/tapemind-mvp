@@ -1,0 +1,49 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 7,
+  "key": "audit-trail",
+  "unitId": "tapemind.role.07.audit-trail",
+  "name": "Audit Trail",
+  "priority": "P0",
+  "sourceStatus": "PARTIAL",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Append-only evidence records and verifiable local exports. Publication and on-chain recording disabled.",
+  "gate": {
+    "home": "Gate 1",
+    "cross": [
+      "Gate 3",
+      "Gate 4",
+      "Gate 5"
+    ]
+  },
+  "restrictions": [],
+  "dependsOn": [
+    1
+  ],
+  "permissions": {
+    "can": [
+      "read.evidence",
+      "write.evidence",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": true,
+  "liveActionsModelled": [
+    "live.publish",
+    "live.onchain_record"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/07-audit-trail.test.js"
+}

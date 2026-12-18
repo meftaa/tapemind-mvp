@@ -1,0 +1,230 @@
+{
+  "format": "tapemind-report/1",
+  "tool": {
+    "name": "TapeMind Verifier",
+    "version": "0.1.0"
+  },
+  "createdAt": "2026-12-16T12:56:36.869Z",
+  "banner": "MOCK DATA - NOT A BLOCKCHAIN VERIFICATION. Every value below comes from an in-memory fake node and fake addresses.",
+  "disclaimer": "This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.",
+  "result": {
+    "status": "MOCK_DATA",
+    "statusLabel": "MOCK DATA",
+    "mockOutcome": "MISMATCH",
+    "mockOutcomeLabel": "MISMATCH",
+    "reason": "MOCK DATA, not a chain verification. With these fixtures the outcome would be MISMATCH: The circuit's on-chain outputs differ from the spec on 3 of 4 checked inputs."
+  },
+  "mode": "mock",
+  "scenario": "xor-vs-and",
+  "chain": {
+    "network": "MOCK (no chain, local fixtures)",
+    "key": "mock",
+    "expectedChainId": 31337,
+    "reportedChainId": 31337,
+    "block": {
+      "number": 1000000,
+      "timestamp": 1797425796,
+      "time": "2026-12-16T12:56:36.000Z",
+      "hash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbf4240",
+      "tag": "0xf4240",
+      "ageSeconds": 0
+    },
+    "rpc": "mock://tapemind-fixtures",
+    "rpcSource": "In-memory fake JSON-RPC node (src/core/mocknode.js). Nothing is read from any blockchain.",
+    "addressSource": "fake addresses, mock only",
+    "evidence": "Mock data. Circuits are TAP-02 vectors and constructed examples."
+  },
+  "subject": {
+    "processor": "0x000000000000000000000000000000000000aa01",
+    "circuitId": 2
+  },
+  "circuit": {
+    "nIn": 2,
+    "nOut": 1,
+    "nState": 0,
+    "gateCount": 4,
+    "processorName": "MockFixtures (not a real processor)",
+    "owner": "0x000000000000000000000000000000000000beef"
+  },
+  "implementation": {
+    "factory": "0x000000000000000000000000000000000000f0f0",
+    "factoryImplementation": "0x000000000000000000000000000000000000f1f1",
+    "factoryImplementationListed": "0x000000000000000000000000000000000000f1f1",
+    "factorySealed": false,
+    "circuitBeacon": "0x000000000000000000000000000000000000b0b0",
+    "circuitImplementation": "0x000000000000000000000000000000000000c1c1",
+    "circuitImplementationListed": "0x000000000000000000000000000000000000c1c1",
+    "processorCodeHash": "0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182",
+    "processorCodeHashListed": "0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182",
+    "source": "fake addresses, mock only"
+  },
+  "netlist": {
+    "bytes": 28,
+    "sha256": "0xd3f8f3a8316a49023a82436e92607f77a51e7f1b96b614b3d71417372f3f6a9f",
+    "hex": "0x00000002000003000000020000040000000300000400000005000006",
+    "hashNote": "SHA-256 of the raw bytes returned by netlist(id) at the pinned block. REF sub-circuits are hashed separately under refs.",
+    "decoded": {
+      "nand": 4,
+      "latch": 0,
+      "ref": 0,
+      "nState": 0,
+      "gatesIncludingRefs": 4,
+      "tap02": "TAP-02 Draft (2026-10-04)"
+    },
+    "refs": []
+  },
+  "spec": {
+    "name": "AND2",
+    "sha256": "0x76d2b29c7bebdbcd3f7fe4ec39a0e7f210a6eaf5af12053e239d4435e6394ea8",
+    "document": {
+      "format": "tapemind-spec/1",
+      "name": "AND2",
+      "description": "Two-input AND gate.",
+      "kind": "combinational",
+      "inputs": [
+        "a",
+        "b"
+      ],
+      "outputs": [
+        "y"
+      ],
+      "definition": {
+        "type": "builtin",
+        "id": "AND2"
+      },
+      "inputSemantics": {},
+      "assumptions": []
+    }
+  },
+  "method": {
+    "coverage": {
+      "method": "exhaustive-onchain-eval",
+      "checked": 4,
+      "total": 4,
+      "description": "Exhaustive: all 4 input combinations evaluated on-chain at block 1000000."
+    },
+    "differential": {
+      "status": "agree",
+      "checked": 4,
+      "agreed": 4,
+      "disagreements": []
+    },
+    "evaluation": "eth_call eval(id, inputs) at the pinned block, read-only; outputs compared bit by bit with the spec; netlist(id) decoded and simulated locally with TAP-02 rules for cross-check"
+  },
+  "checks": [
+    {
+      "id": "chain_id",
+      "label": "Chain ID",
+      "status": "pass",
+      "detail": "eth_chainId = 31337"
+    },
+    {
+      "id": "freshness",
+      "label": "Block freshness",
+      "status": "pass",
+      "detail": "pinned block 1000000, 0s old"
+    },
+    {
+      "id": "registered",
+      "label": "Processor registered with factory",
+      "status": "pass",
+      "detail": "factory 0x000000000000000000000000000000000000f0f0.isCPU(0x000000000000000000000000000000000000aa01) = true",
+      "source": "TapeKit SPEC B.1"
+    },
+    {
+      "id": "circuit_impl",
+      "label": "Circuit implementation matches pinned list",
+      "status": "pass",
+      "detail": "beacon.implementation() = 0x000000000000000000000000000000000000c1c1; listed 0x000000000000000000000000000000000000c1c1"
+    },
+    {
+      "id": "proxy_code",
+      "label": "Processor proxy code hash matches pinned list",
+      "status": "pass",
+      "detail": "keccak256(code) = 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182; listed 0x13950a48845a421e138936465fd68c9b4f3d6be066a03ee4259f6f9cb9fe6182"
+    },
+    {
+      "id": "factory_impl",
+      "label": "Factory implementation matches pinned list",
+      "status": "pass",
+      "detail": "ERC-1967 slot = 0x000000000000000000000000000000000000f1f1; listed 0x000000000000000000000000000000000000f1f1"
+    },
+    {
+      "id": "factory_sealed",
+      "label": "Factory sealed (no further upgrades)",
+      "status": "warn",
+      "detail": "isSealed() = false: the factory owner can still upgrade circuit code"
+    },
+    {
+      "id": "netlist_decode",
+      "label": "Netlist decodes and is well-formed (TAP-02 §3)",
+      "status": "pass",
+      "detail": "4 NAND, 0 LATCH, 0 REF"
+    },
+    {
+      "id": "metadata_consistency",
+      "label": "circuitInfo matches decoded netlist",
+      "status": "pass",
+      "detail": "circuitInfo nState=0, gateCount=4; decoded nState=0, gates=4"
+    },
+    {
+      "id": "dimensions",
+      "label": "Spec dimensions match circuit",
+      "status": "pass",
+      "detail": "2 in / 1 out"
+    },
+    {
+      "id": "spec_match",
+      "label": "On-chain outputs match spec",
+      "status": "fail",
+      "detail": "3 of 4 checked inputs differ"
+    }
+  ],
+  "counterexamples": [
+    {
+      "input": 1,
+      "inputBits": "a=1 b=0",
+      "expected": "0",
+      "expectedBits": "y=0",
+      "actual": "1",
+      "actualBits": "y=1"
+    },
+    {
+      "input": 2,
+      "inputBits": "a=0 b=1",
+      "expected": "0",
+      "expectedBits": "y=0",
+      "actual": "1",
+      "actualBits": "y=1"
+    },
+    {
+      "input": 3,
+      "inputBits": "a=1 b=1",
+      "expected": "1",
+      "expectedBits": "y=1",
+      "actual": "0",
+      "actualBits": "y=0"
+    }
+  ],
+  "mismatchCount": 3,
+  "warnings": [
+    "The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only."
+  ],
+  "errors": [],
+  "rpcStats": {
+    "requests": 13,
+    "calls": 16,
+    "batches": 1,
+    "retries": 0,
+    "errors": 0,
+    "rateLimited": false
+  },
+  "timing": {
+    "startedAt": "2026-12-16T12:56:36.850Z",
+    "finishedAt": "2026-12-16T12:56:36.868Z"
+  },
+  "reproduce": "node bin/tapemind.js verify --network mock --scenario xor-vs-and --spec examples/specs/and2.json",
+  "reproduceNote": "Run in the project folder. The spec file must hash to 0x76d2b29c7bebdbcd3f7fe4ec39a0e7f210a6eaf5af12053e239d4435e6394ea8.",
+  "notPublished": "This report was not published on-chain or anywhere else by TapeMind.",
+  "reportSha256": "0x49757c20a027776574b164c27b553885a12ee02f3dca9bf6c67f51af46e2630e"
+}

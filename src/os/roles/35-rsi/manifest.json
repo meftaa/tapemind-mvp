@@ -1,0 +1,51 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 35,
+  "key": "rsi",
+  "unitId": "tapemind.role.35.rsi",
+  "name": "RSI",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT / RECURSIVE SELF-IMPROVEMENT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Versioned improvement proposals with held-out tests; may not touch protected components.",
+  "gate": {
+    "home": "Gate 5",
+    "cross": []
+  },
+  "restrictions": [
+    "sandbox-only",
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    7,
+    49
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "read.evidence",
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.deploy",
+    "live.permission_change"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Gate 5 opened by the owner; proposals only, ever."
+  },
+  "tests": "test/roles/35-rsi.test.js"
+}

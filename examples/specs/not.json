@@ -1,0 +1,11 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "NOT",
+  "description": "Inverter (used with the stateful mock to show UNSUPPORTED).",
+  "kind": "combinational",
+  "definition": {
+    "type": "builtin",
+    "id": "NOT"
+  },
+  "assumptions": []
+}

@@ -1,0 +1,41 @@
+{
+  "format": "tapemind-spec/1",
+  "name": "Spending cap (4-bit)",
+  "description": "Allow a payment only when amount <= cap. Both are unsigned 4-bit values, LSB first.",
+  "kind": "combinational",
+  "inputs": [
+    "amount0",
+    "amount1",
+    "amount2",
+    "amount3",
+    "cap0",
+    "cap1",
+    "cap2",
+    "cap3"
+  ],
+  "outputs": [
+    "allow"
+  ],
+  "definition": {
+    "type": "compare",
+    "left": {
+      "lsb": 0,
+      "width": 4
+    },
+    "op": "<=",
+    "right": {
+      "lsb": 4,
+      "width": 4
+    }
+  },
+  "inputSemantics": {
+    "amount0": "requested amount, least significant bit (inputs 0-3)",
+    "cap0": "cap, least significant bit (inputs 4-7)",
+    "allow": "1 = payment allowed"
+  },
+  "assumptions": [
+    "Amount and cap are in the same units.",
+    "Whoever feeds these inputs (an agent, an oracle, a relay) reports them truthfully; this spec says nothing about that.",
+    "Amounts above 15 units must be rejected before reaching this circuit."
+  ]
+}

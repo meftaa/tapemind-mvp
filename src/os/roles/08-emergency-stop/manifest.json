@@ -1,0 +1,44 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 8,
+  "key": "emergency-stop",
+  "unitId": "tapemind.role.08.emergency-stop",
+  "name": "God Mode / Emergency Stop",
+  "priority": "P0",
+  "sourceStatus": "REQUIRED CONTROL, NOT AN AI AGENT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "human-controlled",
+  "purpose": "Independent human stop and revocation. Cannot be invoked or overridden by any AI role; grants no withdrawal authority.",
+  "gate": {
+    "home": "Gate 3",
+    "cross": [
+      "Gate 4",
+      "Gate 5",
+      "Later (unnumbered)"
+    ]
+  },
+  "restrictions": [
+    "human control"
+  ],
+  "dependsOn": [],
+  "permissions": {
+    "can": [
+      "read.status"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": true,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/08-emergency-stop.test.js"
+}

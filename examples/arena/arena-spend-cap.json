@@ -1,0 +1,192 @@
+{
+  "format": "tapemind-arena-report/2",
+  "stage": "LOCAL ONLY — NOT TAPED OUT",
+  "advisoryOnly": true,
+  "onChain": false,
+  "tapedOut": false,
+  "promoted": false,
+  "selected": null,
+  "networkAccess": "none",
+  "arena": {
+    "name": "tapemind-local-arena",
+    "version": "0.2.0"
+  },
+  "comparisonSemantics": "tapemind-arena-comparison/2",
+  "status": "ARENA_COMPARISON_COMPLETE",
+  "label": "LOCAL ARENA COMPARISON COMPLETE — ADVISORY ONLY — NOT ON-CHAIN",
+  "errors": [],
+  "spec": {
+    "name": "Spending cap (4-bit)",
+    "sha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+    "policy": "amount-le-cap-4bit",
+    "document": {
+      "format": "tapemind-spec/1",
+      "name": "Spending cap (4-bit)",
+      "description": "Allow a payment only when amount <= cap. Both are unsigned 4-bit values, LSB first.",
+      "kind": "combinational",
+      "inputs": [
+        "amount0",
+        "amount1",
+        "amount2",
+        "amount3",
+        "cap0",
+        "cap1",
+        "cap2",
+        "cap3"
+      ],
+      "outputs": [
+        "allow"
+      ],
+      "definition": {
+        "type": "compare",
+        "op": "<=",
+        "left": {
+          "lsb": 0,
+          "width": 4
+        },
+        "right": {
+          "lsb": 4,
+          "width": 4
+        }
+      },
+      "inputSemantics": {
+        "amount0": "requested amount, least significant bit (inputs 0-3)",
+        "cap0": "cap, least significant bit (inputs 4-7)",
+        "allow": "1 = payment allowed"
+      },
+      "assumptions": [
+        "Amount and cap are in the same units.",
+        "Whoever feeds these inputs (an agent, an oracle, a relay) reports them truthfully; this spec says nothing about that.",
+        "Amounts above 15 units must be rejected before reaching this circuit."
+      ]
+    }
+  },
+  "coverageRequired": "256/256 (every amount 0-15 x cap 0-15)",
+  "rules": {
+    "correctnessFirst": "A candidate counts as passing only if the full deterministic local check passed on exactly 256/256 input pairs, every declared hash recomputed, and it was declared for this exact spec hash.",
+    "costOnlyAfterPass": "Local structural metrics (NAND count and NAND logic depth) are reported only for passing candidates. Logic depth is computed by the Arena from the validated netlist; any depth or metric a candidate file declares is ignored.",
+    "comparisonRequiresAllPass": "Candidates are compared only when every submitted candidate passed (at least 2). If any candidate fails, the Arena fails closed and reports no comparison outcome.",
+    "comparison": "Two dimensions, NAND count and NAND logic depth, compared by Pareto dominance: a candidate dominates another if it is no worse on both and better on at least one. If one candidate dominates every other, that is reported. Candidates with equal metrics that nothing else beats are a tie. If the Pareto front holds different (NAND count, depth) points, the result is a trade-off with no overall winner. No weighted score is computed.",
+    "netlistBytes": "Netlist byte length is exactly 7 x NAND count in this format. It is shown for reference only, is not compared and never breaks a tie.",
+    "promotion": "never automatic"
+  },
+  "metricsLabel": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie.",
+  "candidates": [
+    {
+      "id": "borrow-ripple",
+      "sourceFormat": "tapemind-arena-candidate/1",
+      "declaredSpecSha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+      "candidateSha256": "0xfcb81fa013319bb3e951f69d759ffdb46b81364f83cc8d340f95975328f73c03",
+      "netlistSha256": "0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723",
+      "status": "PASSED_FULL_LOCAL_CHECK",
+      "passed": true,
+      "check": {
+        "status": "LOCAL_CHECK_PASSED",
+        "label": "VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN",
+        "coverage": "256/256",
+        "exhaustive": true,
+        "witnesses": [
+          "reference",
+          "tap02-simulator",
+          "declared-spec"
+        ],
+        "mismatchCount": 0,
+        "counterexamples": []
+      },
+      "reasons": [],
+      "metrics": {
+        "kind": "local-structural",
+        "nandCount": 20,
+        "logicDepth": 8,
+        "netlistBytes": 140
+      },
+      "metricsNote": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie."
+    },
+    {
+      "id": "mux-chain",
+      "sourceFormat": "tapemind-arena-candidate/1",
+      "declaredSpecSha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+      "candidateSha256": "0xfa1fbf0e08bbaacb6caabd68016808d6ebf75ab77a2baf64e29893c6c5b15c76",
+      "netlistSha256": "0x6b735f8f18b83f312caa543b021b2178d4cb54e5b63659f514ef97d880e79b8a",
+      "status": "PASSED_FULL_LOCAL_CHECK",
+      "passed": true,
+      "check": {
+        "status": "LOCAL_CHECK_PASSED",
+        "label": "VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN",
+        "coverage": "256/256",
+        "exhaustive": true,
+        "witnesses": [
+          "reference",
+          "tap02-simulator",
+          "declared-spec"
+        ],
+        "mismatchCount": 0,
+        "counterexamples": []
+      },
+      "reasons": [],
+      "metrics": {
+        "kind": "local-structural",
+        "nandCount": 30,
+        "logicDepth": 11,
+        "netlistBytes": 210
+      },
+      "metricsNote": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie."
+    }
+  ],
+  "comparison": {
+    "semantics": "tapemind-arena-comparison/2",
+    "dimensions": [
+      "nandCount",
+      "logicDepth"
+    ],
+    "paretoFront": [
+      "borrow-ripple"
+    ],
+    "dominantCandidate": "borrow-ripple",
+    "tiedCandidates": [],
+    "lowestNandCount": {
+      "value": 20,
+      "candidates": [
+        "borrow-ripple"
+      ]
+    },
+    "lowestLogicDepth": {
+      "value": 8,
+      "candidates": [
+        "borrow-ripple"
+      ]
+    },
+    "candidates": [
+      {
+        "id": "borrow-ripple",
+        "nandCount": 20,
+        "logicDepth": 8,
+        "dominatedBy": [],
+        "paretoOptimal": true
+      },
+      {
+        "id": "mux-chain",
+        "nandCount": 30,
+        "logicDepth": 11,
+        "dominatedBy": [
+          "borrow-ripple"
+        ],
+        "paretoOptimal": false
+      }
+    ],
+    "outcome": "DOMINATES_ALL_OTHERS",
+    "note": "borrow-ripple dominates every other candidate: no worse on NAND count or NAND logic depth (gate levels), and better on at least one, than each of them. This is advisory only: it is not selected, approved or promoted."
+  },
+  "identicalNetlists": [],
+  "limitations": [
+    "Advisory evidence only. The Arena never selects, promotes, rewrites, tapes out or deploys a candidate, and a lower cost is not an approval.",
+    "An Arena result does not prove that the specification is appropriate for any purpose.",
+    "It does not protect a wallet, enforce a spending limit or move or hold funds.",
+    "It does not establish on-chain behaviour: nothing was read from or written to any chain.",
+    "It does not make any candidate fit for real-world use. Release would still need a live read-only verification, the Guardian/release gate (not built) and a named human approval.",
+    "Supported scope: only the 4-bit \"amount <= cap\" policy and its 256 input pairs. Callers must reject values outside 0-15 before the circuit.",
+    "NAND logic depth only counts gate levels in the netlist graph. Nothing in this project shows that it predicts execution time, timing, gas or cost on TapeOut, so a shallower candidate is not shown to be faster or cheaper."
+  ],
+  "reproduce": "node bin/tapemind.js arena --spec <spec.json> <candidate.json> <candidate.json> [...]",
+  "reportSha256": "0x4c04ebdec0f1e7c8c513e1496511e41a8033027c202433fa38cf9cddefce4079"
+}

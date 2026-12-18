@@ -1,0 +1,7 @@
+// Contract and behaviour tests for role 5 (architect). Offline and deterministic.
+import { roleSuite, assert, liveBlocked, OPERATOR, SPEND_CAP_POLICY, exampleCandidate } from './_harness.js';
+
+roleSuite('architect', [
+  ["without a human policy approval it refuses unless asked for labelled drafts", async ({ sb, run, example }) => { const r = await run({ policy: SPEND_CAP_POLICY }); assert.equal(r.status, 'NEEDS_POLICY_APPROVAL'); assert.equal(r.candidates.length, 0); const d = await run({ policy: SPEND_CAP_POLICY, draft: true, maxVariants: 5 }); assert.equal(d.status, 'DRAFT_CANDIDATES_POLICY_NOT_APPROVED'); }],
+  ["with a genuine approval it builds at most 100 bounded, untrusted variants", async ({ sb, run, example }) => { const { policyHash } = await import('../../src/os/circuit/policy.js'); const pol = { format: 'tapemind-policy/1', name: 'three rules', inputs: [{ name: 'amount', width: 4 }, { name: 'cap', width: 4 }, { name: 'floor', width: 4 }], rules: [{ left: 'amount', op: '<=', right: 'cap' }, { left: 'amount', op: '>=', right: 'floor' }, { left: 'cap', op: '!=', const: 0 }], combine: 'all', output: 'allow' }; const appr = sb.human.approve({ by: OPERATOR, scope: 'policy', subject: policyHash(pol) }); const r = await run({ policy: pol, approval: appr, maxVariants: 500 }); assert.equal(r.status, 'CANDIDATES_FROM_APPROVED_POLICY'); assert.equal(r.clampedTo, 100); assert.ok(r.tried <= 100); assert.ok(r.candidates.every((c) => c.trusted === false)); }]
+]);

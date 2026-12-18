@@ -1,0 +1,49 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 72,
+  "key": "builder",
+  "unitId": "tapemind.role.72.builder",
+  "name": "Builder",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "Draft adapters and UI components from approved specs; untrusted until reviewed; never deployed.",
+  "gate": {
+    "home": "Gate 2",
+    "cross": [
+      "Gate 3",
+      "Gate 4",
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only",
+    "human control"
+  ],
+  "dependsOn": [
+    49
+  ],
+  "permissions": {
+    "can": [
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.deploy"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/72-builder.test.js"
+}

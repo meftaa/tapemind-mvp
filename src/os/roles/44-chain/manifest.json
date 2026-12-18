@@ -1,0 +1,52 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 44,
+  "key": "chain",
+  "unitId": "tapemind.role.44.chain",
+  "name": "Chain Agent",
+  "priority": "P2",
+  "sourceStatus": "PLANNED, GATED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Read fixture chain state and prepare call previews for a human; writes disabled.",
+  "gate": {
+    "home": "Gate 1",
+    "cross": [
+      "Gate 4"
+    ]
+  },
+  "restrictions": [
+    "read-only",
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    1
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "sim.chain",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.rpc",
+    "live.tx",
+    "live.tapeout"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Write path: Gate 4 and explicit human authorisation (not in this build)."
+  },
+  "tests": "test/roles/44-chain.test.js"
+}

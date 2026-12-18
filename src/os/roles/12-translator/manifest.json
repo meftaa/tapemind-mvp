@@ -1,0 +1,43 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 12,
+  "key": "translator",
+  "unitId": "tapemind.role.12.translator",
+  "name": "Translator",
+  "priority": "P1",
+  "sourceStatus": "PLANNED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "llm-assisted",
+  "purpose": "English/Bangla goal to a draft structured policy plus clarifying questions; never certifies its translation.",
+  "gate": {
+    "home": "Gate 1",
+    "cross": [
+      "Gate 2"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only",
+    "human control"
+  ],
+  "dependsOn": [],
+  "permissions": {
+    "can": [
+      "write.proposal"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/12-translator.test.js"
+}

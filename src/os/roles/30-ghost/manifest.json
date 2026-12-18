@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 30,
+  "key": "ghost",
+  "unitId": "tapemind.role.30.ghost",
+  "name": "Ghost",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT; AVOID AS AN UNOBSERVABLE CONTROL ROLE",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Visible, bounded, cancellable background jobs; refuses hidden operation.",
+  "gate": {
+    "home": "Gate 4",
+    "cross": []
+  },
+  "restrictions": [
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    71,
+    58
+  ],
+  "permissions": {
+    "can": [
+      "compute.simulate",
+      "write.report",
+      "write.state"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Visible logging, cancellation and budgets reviewed."
+  },
+  "tests": "test/roles/30-ghost.test.js"
+}

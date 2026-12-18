@@ -1,0 +1,46 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 64,
+  "key": "tank",
+  "unitId": "tapemind.role.64.tank",
+  "name": "Tank",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT; REMOVE AS AMBIGUOUS",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "human-controlled",
+  "purpose": "Human-defined risk reserve simulation; refuses to run without a defined objective.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    59
+  ],
+  "permissions": {
+    "can": [
+      "sim.ledger"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.funds"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Objective, liability, risk model and permissions defined by a human."
+  },
+  "tests": "test/roles/64-tank.test.js"
+}

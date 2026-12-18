@@ -1,0 +1,54 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 3,
+  "key": "guardian",
+  "unitId": "tapemind.role.03.guardian",
+  "name": "Guardian / Release Gate",
+  "priority": "P0",
+  "sourceStatus": "PLANNED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Fail-closed release decision for an exact spec hash, netlist hash, verifier report, watcher state, implementation status, permission scope, expiry and named human approval.",
+  "gate": {
+    "home": "Gate 3",
+    "cross": [
+      "Gate 4",
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "human control"
+  ],
+  "dependsOn": [
+    1,
+    2,
+    7,
+    8
+  ],
+  "permissions": {
+    "can": [
+      "read.approvals",
+      "read.evidence",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.release",
+    "live.tapeout",
+    "live.promote"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/03-guardian.test.js"
+}

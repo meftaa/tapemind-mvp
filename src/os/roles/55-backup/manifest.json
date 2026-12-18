@@ -1,0 +1,45 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 55,
+  "key": "backup",
+  "unitId": "tapemind.role.55.backup",
+  "name": "Backup",
+  "priority": "P1",
+  "sourceStatus": "PLANNED",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Hash-manifested snapshots with restore tests, corruption alerts and a secret scan.",
+  "gate": {
+    "home": "Gate 3",
+    "cross": [
+      "Gate 4"
+    ]
+  },
+  "restrictions": [],
+  "dependsOn": [
+    7,
+    22
+  ],
+  "permissions": {
+    "can": [
+      "read.evidence",
+      "write.state",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": true,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/55-backup.test.js"
+}

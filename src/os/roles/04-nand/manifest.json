@@ -1,0 +1,48 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 4,
+  "key": "nand",
+  "unitId": "tapemind.role.04.nand",
+  "name": "NAND Agent",
+  "priority": "P0",
+  "sourceStatus": "PARTIAL",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Compile supported policies into NAND-only TAP-02 candidates and optimise them; report size and depth.",
+  "gate": {
+    "home": "Gate 1",
+    "cross": [
+      "Gate 2",
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only"
+  ],
+  "dependsOn": [
+    1
+  ],
+  "permissions": {
+    "can": [
+      "read.spec",
+      "compute.compile",
+      "compute.verify",
+      "write.candidate"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/04-nand.test.js"
+}

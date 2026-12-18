@@ -1,0 +1,56 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 45,
+  "key": "executor",
+  "unitId": "tapemind.role.45.executor",
+  "name": "Executor",
+  "priority": "P2",
+  "sourceStatus": "NOT IMPLEMENTED; LATER PHASE ONLY",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Shadow and simulated canary execution with budget caps, allow-lists, expiry and kill switch.",
+  "gate": {
+    "home": "Gate 4",
+    "cross": [
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    8,
+    2
+  ],
+  "permissions": {
+    "can": [
+      "read.approvals",
+      "sim.ledger",
+      "compute.simulate",
+      "write.report",
+      "write.state"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [
+    "live.tx",
+    "live.wallet",
+    "live.funds",
+    "live.sign"
+  ],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Gate 4, independent security review, contract-enforced limits (not in this build)."
+  },
+  "tests": "test/roles/45-executor.test.js"
+}

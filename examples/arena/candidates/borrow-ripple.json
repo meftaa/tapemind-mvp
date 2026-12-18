@@ -1,0 +1,24 @@
+{
+  "format": "tapemind-arena-candidate/1",
+  "id": "borrow-ripple",
+  "stage": "LOCAL CANDIDATE — NOT TAPED OUT",
+  "onChain": false,
+  "tapedOut": false,
+  "spec": {
+    "sha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde"
+  },
+  "netlist": {
+    "encoding": "TAP-02 Draft records, NAND only (opcode 0x00)",
+    "nIn": 8,
+    "nOut": 1,
+    "gateCount": 20,
+    "byteLength": 140,
+    "hex": "0x000000010000060000000200000a00000001000003000000010000070000000300000d0000000700000c0000000b00000e0000000f000010000000010000040000000100000800000004000013000000080000120000001100001400000015000016000000010000050000000100000900000005000019000000090000180000001700001a0000001b00001c",
+    "sha256": "0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723"
+  },
+  "origin": {
+    "compiler": "tapemind-candidate-compiler 0.1.0",
+    "construction": "borrow-ripple"
+  },
+  "candidateSha256": "0xfcb81fa013319bb3e951f69d759ffdb46b81364f83cc8d340f95975328f73c03"
+}

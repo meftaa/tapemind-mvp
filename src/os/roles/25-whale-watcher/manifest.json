@@ -1,0 +1,44 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 25,
+  "key": "whale-watcher",
+  "unitId": "tapemind.role.25.whale-watcher",
+  "name": "Whale Watcher",
+  "priority": "P2",
+  "sourceStatus": "CONCEPT",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Alert on large movements in fixture data; alerts only, never trade instructions.",
+  "gate": {
+    "home": "Gate 4",
+    "cross": []
+  },
+  "restrictions": [
+    "human control"
+  ],
+  "dependsOn": [
+    2,
+    22
+  ],
+  "permissions": {
+    "can": [
+      "read.fixtures",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/25-whale-watcher.test.js"
+}

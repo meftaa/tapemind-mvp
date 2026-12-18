@@ -1,0 +1,49 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 6,
+  "key": "arena",
+  "unitId": "tapemind.role.06.arena",
+  "name": "Arena",
+  "priority": "P0",
+  "sourceStatus": "PARTIAL",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Exhaustive, boundary and adversarial sandbox comparison of candidates; correctness first, advisory ranking.",
+  "gate": {
+    "home": "Gate 2",
+    "cross": [
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only"
+  ],
+  "dependsOn": [
+    1,
+    4,
+    5
+  ],
+  "permissions": {
+    "can": [
+      "read.spec",
+      "compute.simulate",
+      "compute.verify",
+      "write.report"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/06-arena.test.js"
+}

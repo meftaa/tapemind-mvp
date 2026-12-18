@@ -1,0 +1,46 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 41,
+  "key": "clone",
+  "unitId": "tapemind.role.41.clone",
+  "name": "Clone",
+  "priority": "P3",
+  "sourceStatus": "CONCEPT; AVOID BLIND COPYING",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "Replicate a workflow configuration under a new identity with minimal, independent permissions.",
+  "gate": {
+    "home": "Later (unnumbered)",
+    "cross": []
+  },
+  "restrictions": [
+    "human control",
+    "disabled until condition"
+  ],
+  "dependsOn": [
+    3,
+    37
+  ],
+  "permissions": {
+    "can": [
+      "write.state",
+      "write.report",
+      "read.approvals"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "Owner approves clone enablement per clone."
+  },
+  "tests": "test/roles/41-clone.test.js"
+}

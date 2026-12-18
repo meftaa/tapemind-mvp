@@ -1,0 +1,65 @@
+{
+  "format": "tapemind-role-manifest/1",
+  "id": 15,
+  "key": "main",
+  "unitId": "tapemind.role.15.main",
+  "name": "Main",
+  "priority": "P1",
+  "sourceStatus": "PLANNED; PREFER ONE ORCHESTRATOR MODULE FIRST",
+  "buildStatus": "SANDBOX UNIT BUILT",
+  "mode": "deterministic",
+  "purpose": "One deterministic orchestrator: dependency scheduling, task allocation, progress and error handling.",
+  "gate": {
+    "home": "Gate 2",
+    "cross": [
+      "Gate 3",
+      "Gate 4",
+      "Gate 5"
+    ]
+  },
+  "restrictions": [
+    "sandbox-only"
+  ],
+  "dependsOn": [
+    1,
+    4,
+    6
+  ],
+  "permissions": {
+    "can": [
+      "invoke.role",
+      "read.status",
+      "write.report",
+      "write.state"
+    ],
+    "cannot": [
+      "every live.* capability (network, RPC, signing, transactions, tape-out, deployment, release, promotion, publication, wallet, funds, bridge, trade, endpoint rotation, on-chain records, governance execution, permission changes)",
+      "every human.* control (approve, veto, emergency stop, resume, revoke, permission change)"
+    ]
+  },
+  "invokes": [
+    "translator",
+    "brain",
+    "super",
+    "architect",
+    "nand",
+    "arena",
+    "verifier",
+    "guardian",
+    "audit-trail",
+    "evolver",
+    "circuit-doctor",
+    "soldier",
+    "watcher"
+  ],
+  "runsDuringStop": false,
+  "liveActionsModelled": [],
+  "deploy": {
+    "entry": "index.js",
+    "boundary": "separate Node.js process via bin/tapemind-role.js (JSON on stdin/stdout); own manifest, evidence actor id and state namespace",
+    "environment": "sandbox",
+    "liveEnabled": false,
+    "enableCondition": "home gate preconditions; live use not available in this build"
+  },
+  "tests": "test/roles/15-main.test.js"
+}
