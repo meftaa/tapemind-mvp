@@ -239,7 +239,9 @@ GitHub Actions runs `npm test` on every push ([workflow](.github/workflows/ci.ym
 
 ## 10. Safety Boundary & Security
 
-| Capability | State |
+**What TapeMind does NOT do.** These are deliberately switched off or not built. They are limits, not features:
+
+| ❌ Not available in TapeMind | State |
 |---|---|
 | Live blockchain writes and transactions | `DISABLED_BY_DESIGN` |
 | Live wallet, key management, real-funds custody | `DISABLED_BY_DESIGN` |
