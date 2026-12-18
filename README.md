@@ -239,14 +239,14 @@ GitHub Actions runs `npm test` on every push ([workflow](.github/workflows/ci.ym
 
 ## 10. Safety Boundary & Security
 
-**What TapeMind does NOT do.** These are deliberately switched off or not built. They are limits, not features:
+**Not available today.** These are switched off or not built in this prototype. Some may come later, but only through the gates in the [roadmap](docs/ROADMAP.md):
 
-| ❌ Not available in TapeMind | State |
-|---|---|
-| Live blockchain writes and transactions | `DISABLED_BY_DESIGN` |
-| Live wallet, key management, real-funds custody | `DISABLED_BY_DESIGN` |
-| Live payments and hardware/on-chain tape-out | `DISABLED_BY_DESIGN` |
-| External language model integration | `NOT_BUILT` |
+| Capability | Today | Future, per the roadmap |
+|---|---|---|
+| Live blockchain writes, transactions and payments | `DISABLED_BY_DESIGN` | Gate 4 restricted executor, **only after a security review**, with spending limits enforced on-chain or by the wallet |
+| Live wallet, key management, real-funds custody | `DISABLED_BY_DESIGN` | Gate 4 executor's own least-privilege key, never passing through the verifier or watcher |
+| Hardware / on-chain tape-out | `DISABLED_BY_DESIGN` | Manual only, behind the Guardian and a named human. **Automatic tape-out is not planned** |
+| External language model | `NOT_BUILT` | May draft specs for human review; **never** marks anything verified or approves a change |
 
 - The best possible Guardian outcome is `ELIGIBLE_LIVE_ACTION_DISABLED`.
 - The Emergency Stop cannot be invoked or overridden by any AI role and grants no withdrawal authority.
