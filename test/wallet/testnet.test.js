@@ -179,7 +179,8 @@ test('testnet page is separate, marked TESTNET ONLY and picks only between the t
   const html = readFileSync(join(ROOT, 'src', 'web', 'wallet-testnet.html'), 'utf8');
   assert.match(html, /<body data-wallet-mode="testnet">/);
   assert.match(html, /TESTNET ONLY/);
-  assert.equal([...html.matchAll(/<script/g)].length, 1);
+  // Two module scripts only: the wallet UI and the display-only label translator (src/web/wallet-i18n.js).
+  assert.deepEqual([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]), ['<script type="module" src="/src/wallet/ui.js">', '<script type="module" src="/src/web/wallet-i18n.js">']);
   assert.match(html, /<script type="module" src="\/src\/wallet\/ui\.js"><\/script>/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(readFileSync(join(ROOT, 'src', 'web', 'wallet.html'), 'utf8'), /data-wallet-mode/);

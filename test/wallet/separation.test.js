@@ -76,7 +76,8 @@ test('no role or agent can hold a wallet, signing, transaction or funds capabili
 test('wallet page: separate from the verifier page, no inline script or handlers, served by the existing static server', () => {
   const html = read(join(ROOT, 'src', 'web', 'wallet.html'));
   assert.match(html, /<script type="module" src="\/src\/wallet\/ui\.js"><\/script>/);
-  assert.equal([...html.matchAll(/<script/g)].length, 1);
+  // Two module scripts only: the wallet UI and the display-only label translator (src/web/wallet-i18n.js).
+  assert.deepEqual([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]), ['<script type="module" src="/src/wallet/ui.js">', '<script type="module" src="/src/web/wallet-i18n.js">']);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(read(join(ROOT, 'src', 'web', 'index.html')), /wallet\/ui\.js/);
   assert.doesNotMatch(read(join(ROOT, 'src', 'web', 'app.js')), /wallet/i);

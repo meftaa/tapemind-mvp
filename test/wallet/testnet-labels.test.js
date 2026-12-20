@@ -24,3 +24,30 @@ test('network match text is token-neutral; a user disconnect shows its reason', 
   const ui = readFileSync(join(ROOT, 'src/wallet/ui.js'), 'utf8');
   assert.match(ui, /c\.disconnect\(\);\n  clearDownstream\(\);\n  renderConnection\(c\.snapshot\(\)\);/);
 });
+
+test('wallet pages: zh / en / bn switcher translates the fixed labels and keeps TMTEST, NOT BEM and the mode', async () => {
+  const { WALLET_I18N } = await import('../../src/web/wallet-i18n.js');
+  const { COMMON, BY_MODE, STORAGE_KEY, SUPPORTED } = WALLET_I18N;
+  assert.equal(STORAGE_KEY, 'tapemind_lang'); // shared with the main site
+  assert.deepEqual([...SUPPORTED], ['zh', 'en', 'bn']);
+  for (const lang of ['zh', 'en', 'bn']) {
+    for (const [k, v] of Object.entries(COMMON)) if (k !== 'langNote' && !(k === 'noticeBody' && lang === 'en')) assert.ok(v[lang], `${k}.${lang}`);
+    for (const mode of ['testnet', 'mainnet']) {
+      const M = BY_MODE[mode];
+      for (const k of ['footSecond', 'title', 'sub', 'badge', 'noticeLead', 'noticeLeadBody', 'amount', 'foot']) assert.ok(M[k][lang], `${mode}.${k}.${lang}`);
+      assert.equal(M.stats.length, 3);
+    }
+    assert.match(BY_MODE.testnet.amount[lang], /TMTEST/);
+    assert.match(BY_MODE.testnet.amount[lang], /BEM/, 'the testnet amount label always says it is not BEM');
+    assert.match(BY_MODE.testnet.badge[lang], /97/);
+  }
+  for (const f of ['src/web/wallet-testnet.html', 'src/web/wallet.html']) {
+    const html = readFileSync(join(ROOT, f), 'utf8');
+    assert.match(html, /<script type="module" src="\/src\/web\/wallet-i18n\.js"><\/script>/);
+    for (const id of ['walletHint', 'nav-wallet-docs', 'langNote', 'pageTitle']) assert.match(html, new RegExp(`id="${id}"`), `${f} ${id}`);
+    assert.match(html, /data-lang="zh"[\s\S]*data-lang="en"[\s\S]*data-lang="bn"/);
+  }
+  const src = readFileSync(join(ROOT, 'src/web/wallet-i18n.js'), 'utf8');
+  assert.doesNotMatch(src, /import\s/, 'display-only module: imports nothing from the wallet');
+  assert.doesNotMatch(src, /eth_|request\(|ethereum/, 'never touches a wallet provider');
+});

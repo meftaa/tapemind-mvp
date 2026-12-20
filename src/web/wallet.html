@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/src/web/styles.css">
   <link rel="stylesheet" href="/src/web/wallet.css">
   <script type="module" src="/src/wallet/ui.js"></script>
+  <script type="module" src="/src/web/wallet-i18n.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +43,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           <span>Mainnet (disabled)</span>
         </a>
-        <a class="nav-btn" href="https://github.com/meftaa/tapemind-mvp/blob/main/docs/WALLET_TESTNET.md" rel="noopener noreferrer">
+        <a class="nav-btn" id="nav-wallet-docs" href="https://github.com/meftaa/tapemind-mvp/blob/main/docs/WALLET_TESTNET.md" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h4"></path></svg>
           <span>Wallet docs and QA</span>
         </a>
@@ -61,6 +62,11 @@
           <p class="page-sub">Connect an existing wallet and check a BEM recipient before any transfer</p>
         </div>
         <div class="topbar-meta">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="lang-btn" data-lang="bn" aria-pressed="false">বাংলা</button>
+          </div>
           <span class="mode-badge sandbox">Mainnet · transfers disabled</span>
           <span id="cfgBadge" class="mode-badge" aria-live="polite">CHECKING CONFIG</span>
         </div>
@@ -75,6 +81,7 @@
       </div>
 
       <main id="main" class="wallet-main">
+        <p id="langNote" class="hint lang-note" hidden></p>
         <div class="grid-stats">
             <div class="stat-card">
               <div class="stat-label">Network</div>
@@ -107,7 +114,7 @@
         <div class="grid-equal wallet-grid">
           <section class="card" aria-labelledby="h-wallet">
             <h2 id="h-wallet">1. Connect a wallet</h2>
-            <p class="hint">Wallet names are reported by the browser extension itself and cannot be proven by this page.</p>
+            <p class="hint" id="walletHint">Wallet names are reported by the browser extension itself and cannot be proven by this page.</p>
             <fieldset id="walletList" class="wallet-list"><legend>Wallets found in this browser</legend></fieldset>
             <div class="actions">
               <button id="btnConnect" class="primary" type="button" disabled>Connect selected wallet</button>
