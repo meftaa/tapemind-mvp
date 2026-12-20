@@ -1,0 +1,19 @@
+{
+  "format": "tapemind-bem-recipient-allowlist/1",
+  "payload": {
+    "chainId": 97,
+    "tokenContract": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+    "issuer": "tapemind-owner-bsc-testnet-1",
+    "sequence": 2,
+    "issuedAt": "2026-12-26T09:00:00Z",
+    "expiresAt": "2027-01-02T08:00:00Z",
+    "recipients": [
+      "0x1452cb27fae929923fd8a2ed3496d15ab57b6b7e"
+    ]
+  },
+  "signature": {
+    "alg": "Ed25519",
+    "keyId": "tapemind-owner-bsc-testnet-1",
+    "value": "0x7a637830acb4f63c7df67e5763e42879072147793ceea9993ae0abeb8b9864ddef002488c70cbd233de60ae8539ddee0034cfab13a7d81de15d75871b88b3e09"
+  }
+}
