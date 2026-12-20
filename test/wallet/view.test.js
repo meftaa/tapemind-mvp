@@ -40,10 +40,11 @@ test('view: confirmation screen lists chain, token, recipient, status and source
   assert.equal(Object.fromEntries(v.lines).Mode, 'TESTNET ONLY (owner-declared test network)');
   assert.equal(Object.fromEntries(v.lines).Network, 'BSC Testnet, chain 97');
   const keys = v.lines.map(([k]) => k);
-  for (const k of ['Mode', 'Token', 'Network', 'Token contract', 'From', 'Recipient', 'Recipient status', 'Amount', 'Estimated fee', 'Total']) assert.ok(keys.includes(k), k);
+  for (const k of ['Mode', 'Token', 'Network', 'Token contract', 'From', 'Recipient', 'Recipient status', 'Amount', 'Estimated fee', 'Maximum fee', 'Total']) assert.ok(keys.includes(k), k);
   const m = Object.fromEntries(v.lines);
-  assert.match(m['Estimated fee'], /^52000000000000 wei, about 0.000052 MOCK/);
-  assert.match(m.Total, /^7 TMTEST \+ about 0.000052 MOCK fee$/);
+  assert.equal(m['Estimated fee'], 'about 0.000052 MOCK (52000 gas × 1 gwei = 52000000000000 wei)');
+  assert.match(m['Maximum fee'], /^0\.0000572 MOCK \(gas limit 57200 × 1 gwei\)\. This gas limit and price are sent to your wallet as its suggested fee/);
+  assert.equal(m.Total, '7 TMTEST + about 0.000052 MOCK fee (at most 0.0000572 MOCK)');
   assert.match(m['Recipient status'], /^VERIFIED — onchain-registry/);
   assert.match(v.note, /TapeMind does not sign or send anything by itself/);
 });

@@ -5,7 +5,7 @@ import { BEM_TRANSFER_CONFIG } from '../../src/wallet/config.js';
 import { createWalletConnection } from '../../src/wallet/connection.js';
 import {
   preflightTransfer, createUserConfirmation, submitConfirmedTransfer, parseTokenAmount, formatUnits,
-  encodeErc20Transfer, ERC20_TRANSFER_SELECTOR, PREPARED_TTL_MS,
+  encodeErc20Transfer, ERC20_TRANSFER_SELECTOR, PREPARED_TTL_MS, GAS_LIMIT_HEADROOM_PERCENT,
 } from '../../src/wallet/transfer.js';
 import { mockProvider, walletEntry, registryConfig, allowlistConfig, testKey, signedDoc, forbidNetwork, NOW, MOCK_CHAIN, ACCOUNT, ACCOUNT_2, GOOD, OTHER, TOKEN, TX_HASH } from './mocks.js';
 
@@ -65,6 +65,7 @@ test('verified recipient: preflight checks the recipient again right now and pre
   assert.equal(t.amount, '2.5');
   assert.equal(t.amountUnits, '2500000000000000000');
   assert.equal(t.estimatedFee, String(52000n * 1_000_000_000n));
+  assert.equal(t.gasLimit, '57200'); assert.equal(t.gasPrice, '1000000000'); assert.equal(t.maxFee, String(57200n * 1_000_000_000n));
   assert.equal(t.verification.status, 'VERIFIED');
   assert.equal(t.verification.checkedAt, new Date(NOW).toISOString());
   assert.equal(Date.parse(t.expiresAt) - Date.parse(t.preparedAt), PREPARED_TTL_MS);
@@ -170,7 +171,9 @@ test('a confirmed transfer makes exactly one wallet send request with the exact 
   assert.equal(r.transactionHash, TX_HASH);
   const sent = p.calls.filter((c) => c.method === 'eth_sendTransaction');
   assert.equal(sent.length, 1);
-  assert.deepEqual(sent[0].params, [{ from: ACCOUNT, to: TOKEN, data: encodeErc20Transfer(GOOD, 3n * 10n ** 18n), value: '0x0' }]);
+  // The gas limit and price shown on the confirmation screen are the ones sent to the wallet.
+  assert.deepEqual(sent[0].params, [{ from: ACCOUNT, to: TOKEN, data: encodeErc20Transfer(GOOD, 3n * 10n ** 18n), value: '0x0', gas: '0x' + BigInt(prepared.gasLimit).toString(16), gasPrice: '0x' + BigInt(prepared.gasPrice).toString(16) }]);
+  assert.deepEqual(sent[0].params[0].gas, '0xdf70'); assert.deepEqual(sent[0].params[0].gasPrice, '0x3b9aca00');
   assert.ok(!p.methods().some((m) => /sign|wallet_|eth_sendRawTransaction/i.test(m)), 'TapeMind never asks for a signature itself');
   // single use
   assert.equal((await submitConfirmedTransfer({ prepared, confirmation, config, connection, deps })).code, 'ALREADY_USED');
@@ -241,3 +244,33 @@ test('signed-allowlist source works through the same preflight and blocks unlist
   assert.equal(no.code, 'RECIPIENT_NOT_VERIFIED');
   assert.equal(sends(p), 0);
 });
+
+// QA 2026-12-20 (BSC Testnet, tx 0x0beca881...cdf3f): eth_estimateGas 51725, eth_gasPrice 0.1 gwei; the app showed
+// 0.0000051725 tBNB, but the transaction carried no fee fields and MetaMask chose 1 gwei (0.000051332 tBNB paid).
+test('fee regression: the price and gas limit on the confirmation screen are exactly the ones sent to the wallet', async () => {
+  assert.equal(GAS_LIMIT_HEADROOM_PERCENT, 10n);
+  const { p, connection, config } = await setup({ gas: 51725n, gasPrice: 100_000_000n });
+  const { prepared } = await preflightTransfer({ config, connection, recipient: GOOD, amount: '0.000000000000000001', deps });
+  assert.equal(prepared.estimatedGas, '51725');
+  assert.equal(prepared.gasLimit, '56898'); // ceil(51725 * 1.10)
+  assert.equal(prepared.gasPrice, '100000000');
+  assert.equal(prepared.estimatedFee, '5172500000000'); // what the app showed in QA
+  assert.equal(prepared.maxFee, String(56898n * 100_000_000n));
+  const confirmation = createUserConfirmation(prepared, click(), { userActivation: { isActive: true } });
+  await submitConfirmedTransfer({ prepared, confirmation, config, connection, deps });
+  const [tx] = p.calls.find((c) => c.method === 'eth_sendTransaction').params;
+  assert.equal(BigInt(tx.gasPrice), BigInt(prepared.gasPrice), 'the wallet is offered the shown price, not left to pick its own');
+  assert.equal(BigInt(tx.gas), BigInt(prepared.gasLimit));
+  assert.ok(BigInt(tx.gas) * BigInt(tx.gasPrice) === BigInt(prepared.maxFee), 'the maximum fee shown is the most this transaction can cost at that price');
+  assert.ok(!('maxFeePerGas' in tx) && !('maxPriorityFeePerGas' in tx));
+});
+
+test('fee guard: a zero or missing gas price prepares nothing', async () => {
+  for (const gasPrice of [0n]) {
+    const { p, connection, config } = await setup({ gasPrice });
+    const r = await preflightTransfer({ config, connection, recipient: GOOD, amount: '1', deps });
+    assert.equal(r.ok, false); assert.equal(r.code, 'FEE_ESTIMATE_UNAVAILABLE');
+    assert.equal(sends(p), 0);
+  }
+});
+

@@ -54,6 +54,8 @@ export function describeVerification(r) {
 
 export function describeConfirmation(p) {
   const fee = formatUnits(p.estimatedFee, 18);
+  const maxFee = formatUnits(p.maxFee ?? p.estimatedFee, 18);
+  const gwei = formatUnits(p.gasPrice, 9);
   const feeUnit = p.feeSymbol ?? `native coin of chain ${p.chainId}`;
   const testToken = p.tokenKind === TEST_TOKEN_KIND;
   return {
@@ -67,8 +69,9 @@ export function describeConfirmation(p) {
       ['Recipient', toChecksumAddress(p.recipient)],
       ['Recipient status', `${p.verification.status} — ${p.verification.source.kind} ${p.verification.source.id}, checked ${p.verification.checkedAt}`],
       ['Amount', `${p.amount} ${p.tokenSymbol} (${p.amountUnits} base units)`],
-      ['Estimated fee', `${p.estimatedFee} wei, about ${fee} ${feeUnit} (estimate; your wallet shows the final fee)`],
-      ['Total', `${p.amount} ${p.tokenSymbol} + about ${fee} ${feeUnit} fee`],
+      ['Estimated fee', `about ${fee} ${feeUnit} (${p.estimatedGas} gas × ${gwei} gwei = ${p.estimatedFee} wei)`],
+      ['Maximum fee', `${maxFee} ${feeUnit} (gas limit ${p.gasLimit ?? p.estimatedGas} × ${gwei} gwei). This gas limit and price are sent to your wallet as its suggested fee; the wallet shows the final fee and may let you change it.`],
+      ['Total', `${p.amount} ${p.tokenSymbol} + about ${fee} ${feeUnit} fee (at most ${maxFee} ${feeUnit})`],
       ['Expires', p.expiresAt],
     ],
     note: 'Your wallet will open and ask you to approve and sign this one transaction. TapeMind does not sign or send anything by itself.',

@@ -25,6 +25,8 @@ import { rawProviderOf } from './connection.js';
 export const ERC20_TRANSFER_SELECTOR = '0xa9059cbb'; // transfer(address,uint256), checked in tests with keccak
 export const PREPARED_FORMAT = 'tapemind-bem-prepared-transfer/1';
 export const PREPARED_TTL_MS = 120_000;
+/** Extra gas allowed above eth_estimateGas, in percent; the confirmation shows the resulting maximum fee. */
+export const GAS_LIMIT_HEADROOM_PERCENT = 10n;
 const MAX_UINT256 = (1n << 256n) - 1n;
 
 const PREPARED = new WeakSet();          // objects created by preflightTransfer()
@@ -97,14 +99,17 @@ export async function preflightTransfer({ config, connection, recipient, amount,
   } catch {
     return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The fee could not be estimated (for example, the balance may be too low). Nothing was prepared.', { verification });
   }
-  if (gas <= 0n || gasPrice < 0n) return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The wallet returned an unusable fee estimate.', { verification });
+  if (gas <= 0n || gasPrice <= 0n) return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The wallet returned an unusable fee estimate.', { verification });
+  // The gas limit and price shown here are also put in the transaction (QA 2026-12-20: without fee fields
+  // MetaMask chose 1 gwei while eth_gasPrice said 0.1 gwei, so the shown fee was 10x too low).
+  const gasLimit = (gas * (100n + GAS_LIMIT_HEADROOM_PERCENT) + 99n) / 100n;
   if (connection.snapshot().generation !== generation) return blocked('STATE_CHANGED', 'The wallet account or network changed during the check. Start again.');
 
   const preparedAt = now();
   const body = {
     format: PREPARED_FORMAT, mode: config.mode, networkName: config.network?.name ?? null, chainId: token.chainId, tokenKind: token.kind ?? null, tokenSymbol: token.symbol, tokenContract: token.contract, decimals: token.decimals,
     from: snap.account, recipient: rp.address, amountUnits: amt.units.toString(), amount: formatUnits(amt.units, token.decimals),
-    data, estimatedGas: gas.toString(), gasPrice: gasPrice.toString(), estimatedFee: (gas * gasPrice).toString(),
+    data, estimatedGas: gas.toString(), gasLimit: gasLimit.toString(), gasPrice: gasPrice.toString(), estimatedFee: (gas * gasPrice).toString(), maxFee: (gasLimit * gasPrice).toString(),
     feeSymbol: token.nativeSymbol ?? null,
     verification: { status: verification.status, source: verification.source, checkedAt: verification.checkedAt, evidence: verification.evidence, bindingDigest: verification.bindingDigest, meaning: verification.meaning },
     walletId: snap.walletId, generation, configDigest: evaluation.digest,
@@ -162,8 +167,9 @@ export async function submitConfirmedTransfer({ prepared, confirmation, config, 
   if (!again.eligible || again.recipient !== prepared.recipient) return refuse('RECIPIENT_NOT_VERIFIED', `Recipient status changed to ${again.status}. Nothing was sent.`);
   if (connection.snapshot().generation !== prepared.generation) return refuse('STATE_CHANGED', 'The wallet, account or network changed since preparation.');
 
-  // No gas or fee fields: the wallet sets them and shows the final fee on its own screen.
-  const tx = { from: prepared.from, to: prepared.tokenContract, data: prepared.data, value: '0x0' };
+  // The gas limit and price the user confirmed are sent as the wallet's suggested fee. The wallet still shows
+  // the final fee on its own screen and may let the user change it there.
+  const tx = { from: prepared.from, to: prepared.tokenContract, data: prepared.data, value: '0x0', gas: '0x' + BigInt(prepared.gasLimit).toString(16), gasPrice: '0x' + BigInt(prepared.gasPrice).toString(16) };
   try {
     const hash = await raw.request({ method: 'eth_sendTransaction', params: [tx] });
     if (typeof hash !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(hash)) return deepFreeze({ status: 'OUTCOME_UNKNOWN', code: 'UNEXPECTED_WALLET_ANSWER', message: 'The wallet answered without a transaction hash. Check the wallet activity before trying anything again.' });
