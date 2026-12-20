@@ -195,3 +195,29 @@ Separation rules, enforced by tests: the Arena imports only `src/core/hex.js`, `
 ## Release gate vs emergency stop
 
 TapeMind only advises. The readiness checklist is advisory and enforces nothing. A future Guardian should be a deterministic, blocking policy that automation cannot bypass, bound to exact spec, netlist and implementation hashes, while accountable humans keep the ability to pause agents and revoke permissions at any time, independently of the Guardian. The Verifier and the Guardian stay separate: the Verifier establishes a bounded fact; the Guardian enforces release policy using that fact and other checks. See `docs/ROADMAP.md`.
+
+## Wallet connection and BEM recipient preflight (separate feature)
+
+`src/wallet/` and the page `src/web/wallet.html` are separate from everything above. Nothing in `src/core/` (verifier, watcher), `src/candidate/`, `src/arena/` or `src/os/` imports them, and they import only `src/core/keccak.js`, `src/core/hex.js` and the read-only client `src/core/rpc.js` (both directions are checked by `test/wallet/separation.test.js`).
+
+```
+ user chooses a wallet (EIP-6963 / window.bitkeep.ethereum / window.ethereum, self-reported names)
+        ▼
+ connect: eth_requestAccounts, eth_chainId            permission request; nothing on page load
+        ▼
+ read-only wallet reader                              chain, block, code, call, gas estimate only
+        ▼
+ recipient verification (owner-configured source)     registry or signed allowlist; fail closed;
+        │                                             bound to chain ID + exact address; no cache
+        ▼
+ transfer preflight                                   config reviewed + enabled; verify again now;
+        │                                             exact amount; fee estimate; single-use, 120 s
+        ▼
+ confirmation screen → trusted user click             synthetic/agent/background attempts refused
+        ▼
+ verify again → ONE eth_sendTransaction               the WALLET shows, signs and submits; no retry
+```
+
+Trust boundary: the wallet extension holds every key and makes every signature. Names and rdns values come from the extension and are not proven. RPC readers and allowlist hosts are transport only: a registry answer counts only if every configured reader agrees and the registry code hash matches; an allowlist counts only if the owner's Ed25519 signature verifies and it is bound to the chain, token, issuer, sequence and validity window. In this package the BEM configuration is empty, so the feature is mock-tested only and transfers are disabled. Mainnet (production) transfers are disabled in code; a separate testnet configuration refuses chain IDs 1, 56 and 196 and any value shared with production, and its review digest covers the mode. Testnet mode accepts only chain 97 (BSC Testnet, `ACCEPTED_TEST_NETWORKS`) and only an owner-deployed test token that is not BEM (`token.kind: 'owner-test-token-not-bem'`; symbols containing "BEM" and the known BEM contracts are refused). An owner-signed allowlist proves only that the owner listed an exact address for an exact chain and token; the owner's key and signing stay on the owner's machine. See `docs/WALLET.md` and `docs/WALLET_TESTNET.md`.
+
+See [`WALLET.md`](WALLET.md) and [`WALLET_TESTNET.md`](WALLET_TESTNET.md). Status on 2026-12-20: TMTEST (test token, NOT BEM) deployed and verified on BSC Testnet; owner-signed allowlist hosted and VALID; QA Phase 1 and Phase 2 passed in MetaMask (one 1-base-unit transfer, tx `0x0beca8814909c63b5c832666221442158527fc44a53a69ef86514ec7f79cdf3f`); testnet transfers enabled and owner-reviewed; mainnet transfers disabled in code.

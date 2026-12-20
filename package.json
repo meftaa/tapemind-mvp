@@ -32,6 +32,10 @@
     "os:manifests:check": "node scripts/gen-os-manifests.js --check",
     "role": "node bin/tapemind-role.js",
     "os:matrix": "node scripts/gen-role-matrix.js",
-    "os:matrix:check": "node scripts/gen-role-matrix.js --check"
+    "os:matrix:check": "node scripts/gen-role-matrix.js --check",
+    "test:wallet": "node scripts/run-tests.js test/wallet",
+    "wallet:config": "node scripts/wallet-config.js",
+    "wallet:config:testnet": "node scripts/wallet-config.js --testnet",
+    "wallet:tools": "node scripts/wallet-tools.js"
   }
 }

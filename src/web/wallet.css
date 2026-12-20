@@ -1,0 +1,13 @@
+.wallet-main { display: grid; gap: 16px; max-width: 900px; padding-top: 16px; }
+.wallet-main .card { border-radius: var(--radius); }
+.wallet-list { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0 0 12px; }
+.wallet-list label { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.wallet-list img { width: 20px; height: 20px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.plain { margin: 6px 0; padding-left: 18px; }
+.muted { color: var(--muted); }
+.big { font-size: 18px; font-weight: 600; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+input { width: 100%; font: inherit; padding: 6px 8px; }

@@ -10,13 +10,14 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// test/*.test.js (the original suite), then test/os/*.test.js and test/roles/*.test.js (TapeMind OS).
+// test/*.test.js (the original suite), then test/os/*.test.js and test/roles/*.test.js (TapeMind OS),
+// then test/wallet/*.test.js (the separate wallet connection and recipient preflight feature).
 const list = (dir) => readdirSync(join(root, dir), { withFileTypes: true })
   .filter((d) => d.isFile() && d.name.endsWith('.test.js'))
   .map((d) => join(dir, d.name))
   .sort();
 const only = process.argv[2];
-const dirs = only ? [only] : ['test', join('test', 'os'), join('test', 'roles')];
+const dirs = only ? [only] : ['test', join('test', 'os'), join('test', 'roles'), join('test', 'wallet')];
 const files = dirs.flatMap((d) => { try { return list(d); } catch { return []; } });
 
 if (files.length === 0) {

@@ -1,10 +1,10 @@
 # TapeMind — Local Sandbox OS & Read‑Only Circuit Verifier
 
 **A community-built prototype that checks a circuit before anyone trusts it.**
-TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Live writes, wallets, signing and payments are disabled by design.
+TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Mainnet writes, signing and payments are disabled by design. A separate **BSC Testnet-only** wallet flow (test token TMTEST, **NOT BEM**) lets the owner send user-confirmed test transfers.
 
 [![Status](https://img.shields.io/badge/status-community%20prototype-1b49c9)](#1-project-overview)
-[![Tests](https://img.shields.io/badge/tests-907%2F907%20passing-15803d)](#9-testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-994%2F994%20passing-15803d)](#9-testing-instructions)
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-Netlify-00ad9f?logo=netlify&logoColor=white)](https://tapemind-demo.netlify.app)
 [![Live actions](https://img.shields.io/badge/live%20actions-DISABLED-b91c1c)](#10-safety-boundary--security)
@@ -25,6 +25,8 @@ TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches 
 | Health check (JSON) | https://tapemind-demo.netlify.app/api/os/overview |
 | Spend‑cap circuit, amount 9 vs cap 12 | https://tapemind-demo.netlify.app/api/os/eval-spend-cap?amount=9&cap=12 |
 | Gate 3 Guardian demo | https://tapemind-demo.netlify.app/api/os/gate3-demo |
+| Testnet wallet page (BSC Testnet only, TMTEST, NOT BEM) | https://tapemind-demo.netlify.app/src/web/wallet-testnet.html |
+| Wallet docs and QA record | [`docs/WALLET.md`](docs/WALLET.md), [`docs/WALLET_TESTNET.md`](docs/WALLET_TESTNET.md) |
 | Full technical README | [`docs/TECHNICAL_README.md`](docs/TECHNICAL_README.md) |
 
 Verify it yourself in under a minute:
@@ -32,7 +34,7 @@ Verify it yourself in under a minute:
 ```bash
 git clone https://github.com/meftaa/tapemind-mvp.git
 cd tapemind-mvp
-npm test        # 907 tests, no network needed
+npm test        # 994 tests, no network needed
 npm start       # http://127.0.0.1:5173
 ```
 
@@ -228,7 +230,8 @@ npm run os:matrix:check
 
 | Environment | Result |
 |---|---|
-| Linux, Node v22.23.5 (re-run 2026‑12‑18) | **907 / 907 passed**, 0 failed, 0 skipped |
+| Linux, Node v22.23.5 (2026‑12‑20, with the wallet feature) | **994 / 994 passed**, 0 failed, 0 skipped (recorded in [`TEST_OUTPUT.txt`](TEST_OUTPUT.txt)) |
+| Linux, Node v22.23.5 (re-run 2026‑12‑18, before the wallet feature) | **907 / 907 passed**, 0 failed, 0 skipped |
 | Linux, Ubuntu 24.04.5 LTS (recorded in [`TEST_OUTPUT.txt`](TEST_OUTPUT.txt)) | 887 / 887 baseline passed |
 | Windows PowerShell 5.1 (project record) | 907 / 907 passed |
 | `arena:check` · `os:manifests:check` · `os:matrix:check` | all passed |

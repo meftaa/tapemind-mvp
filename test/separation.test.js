@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSession } from '../src/core/session.js';
 import { NETWORKS } from '../src/core/networks.js';
@@ -46,6 +46,7 @@ test('source tree contains no signing, key handling or transaction sending', () 
     const src = readFileSync(f, 'utf8');
     if (f.endsWith('rpc.js')) continue; // the allow-list file names nothing outside it
     if (f.endsWith('secret-words.js')) continue; // detection-only pattern list (refuse/flag); checked by test/os/secret-words.test.js
+    if (f.includes(join('src', 'wallet') + sep)) continue; // the separate wallet feature; its own narrower rules are in test/wallet/separation.test.js
     assert.ok(!banned.test(src), f);
   }
 });

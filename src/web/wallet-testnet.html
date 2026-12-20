@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TapeMind Wallet (TESTNET ONLY): TMTEST recipient check (test token, NOT BEM)</title>
+  <link rel="stylesheet" href="/src/web/styles.css">
+  <link rel="stylesheet" href="/src/web/wallet.css">
+  <script type="module" src="/src/wallet/ui.js"></script>
+</head>
+<body data-wallet-mode="testnet">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">▦</span>
+      <div>
+        <h1>TapeMind Wallet: TESTNET ONLY</h1>
+        <p class="sub">Connect an existing wallet and check a TMTEST (test token, NOT BEM) recipient before any transfer</p>
+      </div>
+    </div>
+    <span id="cfgBadge" class="mode-badge" aria-live="polite">CHECKING CONFIG</span>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <strong>Testnet only. No real funds, no mainnet.</strong> Use a test-only wallet account holding only test tokens. Mainnet chain IDs are refused.
+    <strong>Separate from circuit verification.</strong>
+    This page never creates or holds a wallet and never asks for a seed phrase, private key or keystore.
+    Your wallet keeps custody and does every signature. Nothing is sent automatically or in the background.
+    "Verified" means only that the configured source lists the exact address for this chain; it is not
+    identity/KYC, a legal status or a guarantee that the recipient is trustworthy.
+  </div>
+
+  <main id="main" class="wallet-main">
+    <section class="card" aria-labelledby="h-config">
+      <h2 id="h-config">Configuration</h2>
+      <p id="cfgStatus"></p>
+      <ul id="cfgMissing" class="plain"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-wallet">
+      <h2 id="h-wallet">1. Connect a wallet</h2>
+      <p class="muted">Wallet names are reported by the browser extension itself and cannot be proven by this page.</p>
+      <fieldset id="walletList" class="wallet-list"><legend>Wallets found in this browser</legend></fieldset>
+      <div class="actions">
+        <button id="btnConnect" type="button" disabled>Connect selected wallet</button>
+        <button id="btnDisconnect" type="button" disabled>Disconnect</button>
+      </div>
+      <dl id="connLines" class="kv"></dl>
+      <p id="connState" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-send">
+      <h2 id="h-send">2. Recipient and amount</h2>
+      <div class="row"><label for="recipient">Recipient address</label><input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+      <div class="row"><label for="amount">Amount (TMTEST, test token - NOT BEM)</label><input id="amount" autocomplete="off" inputmode="decimal" placeholder="e.g. 1.5"></div>
+      <div class="actions">
+        <button id="btnCheck" type="button">Check recipient</button>
+        <button id="btnPrepare" type="button">Review transfer</button>
+      </div>
+      <p id="verifyHead" aria-live="polite"></p>
+      <dl id="verifyLines" class="kv"></dl>
+      <p id="prepareMsg" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="confirmCard" hidden aria-labelledby="h-confirm">
+      <h2 id="h-confirm">3. Confirm</h2>
+      <p id="confirmTitle" class="big"></p>
+      <dl id="confirmLines" class="kv"></dl>
+      <p id="confirmNote" class="muted"></p>
+      <div class="actions">
+        <button id="btnConfirm" type="button">Confirm and open my wallet</button>
+        <button id="btnCancel" type="button">Cancel</button>
+      </div>
+      <p id="sendResult" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -288,3 +288,9 @@ No role that can move value (Executor 45, Bridge 47, NFT 48, Treasury 59, Banker
 | Candidate check (`src/candidate/check.js`) | 4, 5, 6 | Exists. |
 | Evidence store (append-only) | 7, 11, 22, 23, 55 | Planned. Each role has its own schema and access rules. |
 | Scheduler | 2, 19, 30, 71 | Planned under Time (71); the Watcher has its own interval logic today. |
+
+## Wallet feature (BSC Testnet only; merged 2026-12-20)
+
+See [`WALLET.md`](WALLET.md) and [`WALLET_TESTNET.md`](WALLET_TESTNET.md). Status on 2026-12-20: TMTEST (test token, NOT BEM) deployed and verified on BSC Testnet; owner-signed allowlist hosted and VALID; QA Phase 1 and Phase 2 passed in MetaMask (one 1-base-unit transfer, tx `0x0beca881…cdf3f`); testnet transfers enabled and owner-reviewed; mainnet transfers disabled in code.
+
+**Separate human path at Gate 4 (a feature, not a role):** existing-wallet connection and BEM recipient preflight (`src/wallet/`, `docs/WALLET.md`). A person connects their own wallet and signs one confirmed transfer in it. It is not the Executor (45) and is not reachable by any role; Chain Agent (44), Executor (45), Gas Fee (46), BEM Treasury (59), Guardian (3) and Emergency Stop (8) are unchanged and not wired to it. No role status or gate status changes. In this package it is MOCK-TESTED ONLY with transfers DISABLED (no canonical BEM values supplied); mainnet transfers are disabled in code and only a separate testnet-only configuration exists for validation (`docs/WALLET_TESTNET.md`).
