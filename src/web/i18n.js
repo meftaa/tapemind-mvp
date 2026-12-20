@@ -28,14 +28,16 @@ const DICT = {
     navCandidate: '本地候选电路',
     navReady: '发布就绪度',
     navLimits: '限制与来源',
+    navGroupWallet: '钱包',
+    navWallet: '测试网钱包',
     sidebarLiveDisabled: '实时操作：已禁用',
     sidebarVersion: '版本',
     badgeSandbox: '本地沙盒',
     badgeLiveReadOnly: '只读模式',
     badgeMock: '模拟数据',
     scopeBoundaryLabel: '范围边界：',
-    scopeDisclaimer: '本页面仅用于只读验证与本地沙盒模拟，不签名、不发送交易、不连接真实钱包，也不构成安全审计。所有 TapeMind OS 面板均在临时本地沙盒中运行，实时执行已禁用。',
-    footerText: 'TapeMind 本地沙盒与只读验证器。社区工具，与 TapeOut 无隶属关系。无实时交易、无签名、无审计背书。',
+    scopeDisclaimer: '本页面仅用于只读验证与本地沙盒模拟，不签名、不发送交易、不连接真实钱包，也不构成安全审计。所有 TapeMind OS 面板均在临时本地沙盒中运行，实时执行已禁用。独立的测试网钱包页面（侧边栏）可连接你自己的钱包，仅在 BSC 测试网上发送由你确认并签名的测试代币（TMTEST，非 BEM）转账。',
+    footerText: 'TapeMind 本地沙盒与只读验证器。社区工具，与 TapeOut 无隶属关系。OS 面板无实时交易、无签名；独立测试网钱包页面仅发送由用户签名的 BSC 测试网测试代币转账。无审计背书。',
 
     tabs: {
       'tab-overview': ['TapeMind OS 总览', '73 个角色单元、确定性工作流、Arena 对比与只读电路验证的本地沙盒工作台'],
@@ -58,7 +60,7 @@ const DICT = {
     statRolesLabel: '角色单元',
     statRolesDelta: '42 确定性，27 模板，4 人工控制',
     statTestsLabel: '自动化测试',
-    statTestsDelta: '887 项基线 + Windows Web API 测试',
+    statTestsDelta: '907 项 OS/Web + 89 项钱包测试（Linux，2026-12-20）',
     statGate2Label: '门控 2 状态',
     statGate2Value: '限定范围完成',
     statGate2Delta: '仅针对 4 位 amount <= cap 范围完成',
@@ -462,14 +464,16 @@ const DICT = {
     navCandidate: 'Local candidate',
     navReady: 'Release readiness',
     navLimits: 'Limits & sources',
+    navGroupWallet: 'Wallet',
+    navWallet: 'Testnet wallet',
     sidebarLiveDisabled: 'Live actions: disabled',
     sidebarVersion: 'Version',
     badgeSandbox: 'Local sandbox',
     badgeLiveReadOnly: 'Live read-only',
     badgeMock: 'Mock data',
     scopeBoundaryLabel: 'Scope boundary:',
-    scopeDisclaimer: 'Read-only verifier and local sandbox simulation. No signing, no transactions, no wallets, no security audit. All TapeMind OS panels run in an ephemeral local sandbox with live execution disabled.',
-    footerText: 'TapeMind local sandbox and read-only verifier. Community tool, not affiliated with TapeOut. No live transactions, no signing, no audit claims.',
+    scopeDisclaimer: 'Read-only verifier and local sandbox simulation. No signing, no transactions, no wallets, no security audit. All TapeMind OS panels run in an ephemeral local sandbox with live execution disabled. The separate Testnet wallet page (sidebar) connects your own wallet for user-signed BSC Testnet transfers of a test token (TMTEST, NOT BEM) only.',
+    footerText: 'TapeMind local sandbox and read-only verifier. Community tool, not affiliated with TapeOut. No live transactions or signing in the OS panels; the separate testnet wallet page sends only user-signed BSC Testnet test-token transfers. No audit claims.',
 
     tabs: {
       'tab-overview': ['TapeMind OS overview', 'Local sandbox workbench for 73 role units, deterministic workflow, Arena comparison and read-only circuit verification'],
@@ -491,7 +495,7 @@ const DICT = {
     statRolesLabel: 'Role units',
     statRolesDelta: '42 deterministic, 27 template, 4 human',
     statTestsLabel: 'Automated tests',
-    statTestsDelta: '887 baseline + web API tests on Windows',
+    statTestsDelta: '907 OS/web + 89 wallet tests (Linux, 2026-12-20)',
     statGate2Label: 'Gate 2 status',
     statGate2Value: 'Scoped',
     statGate2Delta: 'Complete for 4-bit amount <= cap only',
@@ -882,14 +886,16 @@ const DICT = {
     navCandidate: 'স্থানীয় ক্যান্ডিডেট',
     navReady: 'রিলিজ প্রস্তুতি',
     navLimits: 'সীমাবদ্ধতা ও উৎস',
+    navGroupWallet: 'ওয়ালেট',
+    navWallet: 'টেস্টনেট ওয়ালেট',
     sidebarLiveDisabled: 'লাইভ অ্যাকশন: নিষ্ক্রিয়',
     sidebarVersion: 'সংস্করণ',
     badgeSandbox: 'স্থানীয় স্যান্ডবক্স',
     badgeLiveReadOnly: 'শুধু পড়ার মোড',
     badgeMock: 'মক ডেটা',
     scopeBoundaryLabel: 'সীমা:',
-    scopeDisclaimer: 'শুধুমাত্র পঠনযোগ্য যাচাইকারী এবং স্থানীয় স্যান্ডবক্স সিমুলেশন। কোনো সাইন-ইন, লেনদেন, ওয়ালেট বা অডিট নয়। সমস্ত TapeMind OS প্যানেল স্থানীয় স্যান্ডবক্সে চলে এবং লাইভ অ্যাকশন নিষ্ক্রিয়।',
-    footerText: 'TapeMind স্থানীয় স্যান্ডবক্স এবং রিড-অনলি ভেরিফায়ার। কোনো লাইভ লেনদেন বা স্বাক্ষর নেই।',
+    scopeDisclaimer: 'শুধুমাত্র পঠনযোগ্য যাচাইকারী এবং স্থানীয় স্যান্ডবক্স সিমুলেশন। কোনো সাইন-ইন, লেনদেন, ওয়ালেট বা অডিট নয়। সমস্ত TapeMind OS প্যানেল স্থানীয় স্যান্ডবক্সে চলে এবং লাইভ অ্যাকশন নিষ্ক্রিয়। আলাদা টেস্টনেট ওয়ালেট পেজ (সাইডবার) শুধু BSC টেস্টনেটে আপনার নিজের ওয়ালেট দিয়ে স্বাক্ষর করা টেস্ট টোকেন (TMTEST, BEM নয়) ট্রান্সফারের জন্য।',
+    footerText: 'TapeMind স্থানীয় স্যান্ডবক্স এবং রিড-অনলি ভেরিফায়ার। OS প্যানেলে কোনো লাইভ লেনদেন বা স্বাক্ষর নেই; আলাদা টেস্টনেট ওয়ালেট পেজ শুধু ব্যবহারকারীর স্বাক্ষরিত BSC টেস্টনেট টেস্ট-টোকেন ট্রান্সফার পাঠায়।',
 
     tabs: {
       'tab-overview': ['TapeMind OS সারসংক্ষেপ', '৭৩টি রোল ইউনিট, ওয়ার্কফ্লো, Arena তুলনা এবং রিড-অনলি সার্কিট ভেরিফায়ার স্যান্ডবক্স'],
@@ -911,7 +917,7 @@ const DICT = {
     statRolesLabel: 'রোল ইউনিট',
     statRolesDelta: '৪২ নির্ধারিত, ২৭ টেমপ্লেট, ৪ মানব-নিয়ন্ত্রিত',
     statTestsLabel: 'স্বয়ংক্রিয় পরীক্ষা',
-    statTestsDelta: '৮৮৭ বেসলাইন + Windows Web API পরীক্ষা',
+    statTestsDelta: '৯০৭ OS/ওয়েব + ৮৯ ওয়ালেট পরীক্ষা (Linux, ২০২৬-১২-২০)',
     statGate2Label: 'গেট ২ অবস্থা',
     statGate2Value: 'সীমিত পরিসরে সম্পূর্ণ',
     statGate2Delta: 'শুধুমাত্র ৪-বিট amount <= cap এর জন্য সম্পূর্ণ',
@@ -1117,6 +1123,7 @@ export function applyStaticTranslations() {
   const groupLabels = document.querySelectorAll('.nav-group-label');
   if (groupLabels[0]) groupLabels[0].textContent = t('navGroupOs');
   if (groupLabels[1]) groupLabels[1].textContent = t('navGroupVerifier');
+  if (groupLabels[2]) groupLabels[2].textContent = t('navGroupWallet');
 
   const navMap = [
     ['tab-overview', 'navOverview'],
@@ -1133,6 +1140,7 @@ export function applyStaticTranslations() {
     ['tab-candidate', 'navCandidate'],
     ['tab-ready', 'navReady'],
     ['tab-limits', 'navLimits'],
+    ['nav-wallet', 'navWallet'],
   ];
   for (const [id, key] of navMap) {
     const span = document.querySelector(`#${id} > span:first-of-type`);

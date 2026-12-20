@@ -206,6 +206,8 @@ code {
   stroke-width: 1.5;
 }
 
+a.nav-btn { text-decoration: none; }
+
 .nav-btn:hover {
   background-color: var(--surface-subtle);
   color: var(--fg);

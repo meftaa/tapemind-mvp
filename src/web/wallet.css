@@ -1,13 +1,26 @@
-.wallet-main { display: grid; gap: 16px; max-width: 900px; padding-top: 16px; }
-.wallet-main .card { border-radius: var(--radius); }
-.wallet-list { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0 0 12px; }
-.wallet-list label { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
-.wallet-list img { width: 20px; height: 20px; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
-.kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
-.plain { margin: 6px 0; padding-left: 18px; }
-.muted { color: var(--muted); }
-.big { font-size: 18px; font-weight: 600; }
-.ok { color: var(--ok); } .bad { color: var(--bad); }
-input { width: 100%; font: inherit; padding: 6px 8px; }
+/* Wallet pages: reuse the TapeMind OS shell (styles.css) and add only wallet-specific pieces. */
+a.nav-btn { text-decoration: none; }
+a.nav-btn[aria-current="page"] { background-color: var(--accent-soft); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+a.nav-btn[aria-current="page"] svg { color: var(--accent); }
+a.nav-btn[aria-current="page"] .nav-count { color: var(--accent); }
+.wallet-main { display: grid; gap: 20px; }
+.wallet-main .grid-stats { margin-bottom: 0; }
+.wallet-grid { align-items: start; }
+.wallet-list { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 8px 12px; margin: 0 0 12px; }
+.wallet-list legend { font-size: 12.5px; color: var(--fg-muted); padding: 0 4px; }
+.wallet-list label { display: flex; align-items: center; gap: 10px; padding: 6px 0; margin: 0; font-weight: 500; cursor: pointer; }
+.wallet-list img { width: 20px; height: 20px; border-radius: 4px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 13px; }
+.kv:empty { display: none; }
+.kv dt { color: var(--fg-muted); }
+.kv dd { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; color: var(--fg); }
+.plain { margin: 6px 0 0; padding-left: 18px; }
+.plain:empty { display: none; }
+.big { font-size: 18px; font-weight: 600; margin-bottom: 12px; color: var(--fg); }
+#verifyHead:empty, #connState:empty, #prepareMsg:empty, #sendResult:empty { display: none; }
+#verifyHead.ok, #verifyHead.bad, .conn-state, .send-result { display: inline-block; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid; margin: 12px 0 0; }
+#verifyHead.ok { color: var(--ok); background-color: var(--ok-bg); border-color: var(--ok-line); }
+#verifyHead.bad { color: var(--bad); background-color: var(--bad-bg); border-color: var(--bad-line); }
+.conn-state, .send-result { color: var(--fg); background-color: var(--surface-subtle); border-color: var(--line); font-weight: 500; }
+.confirm-card { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+@media (max-width: 1100px) { .wallet-grid { grid-template-columns: minmax(0, 1fr); } }

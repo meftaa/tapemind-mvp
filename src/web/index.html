@@ -96,6 +96,15 @@
         </button>
       </nav>
 
+      <nav class="nav-group" aria-label="Wallet">
+        <div class="nav-group-label nav-group-gap">Wallet</div>
+        <a class="nav-btn" id="nav-wallet" href="/src/web/wallet-testnet.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"></path><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"></path><circle cx="16.5" cy="14" r="1.25"></circle></svg>
+          <span>Testnet wallet</span>
+          <span class="nav-count">97</span>
+        </a>
+      </nav>
+
       <div class="sidebar-foot">
         <div>Live actions: disabled</div>
         <div>Version <span id="ver"></span></div>
@@ -135,8 +144,8 @@
             </div>
             <div class="stat-card">
               <div class="stat-label">Automated tests</div>
-              <div class="stat-value" id="statTests">907 / 907</div>
-              <div class="stat-delta">887 baseline + web API tests on Windows</div>
+              <div class="stat-value" id="statTests">996 / 996</div>
+              <div class="stat-delta">907 OS/web + 89 wallet tests (Linux, 2026-12-20)</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Gate 2 status</div>
@@ -785,7 +794,7 @@
       </main>
 
       <footer class="foot">
-        <span>TapeMind local sandbox and read-only verifier. Community tool, not affiliated with TapeOut. No live transactions, no signing, no audit claims.</span>
+        <span>TapeMind local sandbox and read-only verifier. Community tool, not affiliated with TapeOut. No live transactions or signing in the OS panels; the separate testnet wallet page sends only user-signed BSC Testnet test-token transfers. No audit claims.</span>
       </footer>
     </div>
   </div>

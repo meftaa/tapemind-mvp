@@ -3,74 +3,151 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect an existing wallet and check a BEM recipient before any transfer.">
   <title>TapeMind Wallet: BEM recipient check</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231b49c9'/%3E%3Crect x='6' y='6' width='12' height='12' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='9.5' y='9.5' width='5' height='5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/src/web/styles.css">
   <link rel="stylesheet" href="/src/web/wallet.css">
   <script type="module" src="/src/wallet/ui.js"></script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">▦</span>
-      <div>
-        <h1>TapeMind Wallet</h1>
-        <p class="sub">Connect an existing wallet and check a BEM recipient before any transfer</p>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 9h6v6H9z"></path><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"></path></svg>
+        </span>
+        <div>
+          <div class="brand-title">TapeMind OS</div>
+          <p class="brand-sub">Local sandbox and verifier</p>
+        </div>
       </div>
+
+      <nav class="nav-group" aria-label="TapeMind sections">
+        <div class="nav-group-label">TapeMind OS</div>
+        <a class="nav-btn" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>Overview and gates</span>
+        </a>
+
+        <div class="nav-group-label nav-group-gap">Wallet</div>
+        <a class="nav-btn" id="nav-wallet-testnet" href="/src/web/wallet-testnet.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"></path><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"></path><circle cx="16.5" cy="14" r="1.25"></circle></svg>
+          <span>Testnet wallet</span>
+          <span class="nav-count">97</span>
+        </a>
+        <a class="nav-btn" id="nav-wallet-mainnet" href="/src/web/wallet.html" aria-current="page" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Mainnet (disabled)</span>
+        </a>
+        <a class="nav-btn" href="https://github.com/meftaa/tapemind-mvp/blob/main/docs/WALLET_TESTNET.md" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h4"></path></svg>
+          <span>Wallet docs and QA</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div>Mainnet transfers: disabled</div>
+        <div>Mainnet wallet: check only</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Mainnet wallet</h1>
+          <p class="page-sub">Connect an existing wallet and check a BEM recipient before any transfer</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="mode-badge sandbox">Mainnet · transfers disabled</span>
+          <span id="cfgBadge" class="mode-badge" aria-live="polite">CHECKING CONFIG</span>
+        </div>
+      </header>
+
+      <div class="disclaimer-bar" role="note">
+        <strong>Mainnet transfers are disabled.</strong> This page can connect a wallet and check a recipient, but no transfer can be prepared or sent. <strong>Separate from circuit verification.</strong>
+        This page never creates or holds a wallet and never asks for a seed phrase, private key or keystore.
+        Your wallet keeps custody and does every signature. Nothing is sent automatically or in the background.
+        "Verified" means only that the configured source lists the exact address for this chain; it is not
+        identity/KYC, a legal status or a guarantee that the recipient is trustworthy.
+      </div>
+
+      <main id="main" class="wallet-main">
+        <div class="grid-stats">
+            <div class="stat-card">
+              <div class="stat-label">Network</div>
+              <div class="stat-value">Mainnet</div>
+              <div class="stat-delta">Transfers disabled in code</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Token</div>
+              <div class="stat-value">BEM</div>
+              <div class="stat-delta">Not configured for transfers</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Recipient check</div>
+              <div class="stat-value">Read-only</div>
+              <div class="stat-delta">Checks only; nothing can be sent</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Signing</div>
+              <div class="stat-value">Your wallet</div>
+              <div class="stat-delta">TapeMind never signs or sends by itself</div>
+            </div>
+        </div>
+
+        <section class="card" aria-labelledby="h-config">
+          <h2 id="h-config">Configuration</h2>
+          <p id="cfgStatus"></p>
+          <ul id="cfgMissing" class="plain"></ul>
+        </section>
+
+        <div class="grid-equal wallet-grid">
+          <section class="card" aria-labelledby="h-wallet">
+            <h2 id="h-wallet">1. Connect a wallet</h2>
+            <p class="hint">Wallet names are reported by the browser extension itself and cannot be proven by this page.</p>
+            <fieldset id="walletList" class="wallet-list"><legend>Wallets found in this browser</legend></fieldset>
+            <div class="actions">
+              <button id="btnConnect" class="primary" type="button" disabled>Connect selected wallet</button>
+              <button id="btnDisconnect" class="secondary" type="button" disabled>Disconnect</button>
+            </div>
+            <dl id="connLines" class="kv"></dl>
+            <p id="connState" class="conn-state" aria-live="polite"></p>
+          </section>
+
+          <section class="card" aria-labelledby="h-send">
+            <h2 id="h-send">2. Recipient and amount</h2>
+            <div class="row"><label for="recipient">Recipient address</label><input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+            <div class="row"><label for="amount">Amount (BEM)</label><input id="amount" autocomplete="off" inputmode="decimal" placeholder="e.g. 1.5"></div>
+            <div class="actions">
+              <button id="btnCheck" class="secondary" type="button">Check recipient</button>
+              <button id="btnPrepare" class="primary" type="button">Review transfer</button>
+            </div>
+            <p id="verifyHead" aria-live="polite"></p>
+            <dl id="verifyLines" class="kv"></dl>
+            <p id="prepareMsg" class="hint" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <section class="card confirm-card" id="confirmCard" hidden aria-labelledby="h-confirm">
+          <h2 id="h-confirm">3. Confirm</h2>
+          <p id="confirmTitle" class="big"></p>
+          <dl id="confirmLines" class="kv"></dl>
+          <p id="confirmNote" class="hint"></p>
+          <div class="actions">
+            <button id="btnConfirm" class="primary" type="button">Confirm and open my wallet</button>
+            <button id="btnCancel" class="secondary" type="button">Cancel</button>
+          </div>
+          <p id="sendResult" class="send-result" aria-live="polite"></p>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>TapeMind wallet page. Community tool, not affiliated with TapeOut. Mainnet transfers are disabled. No audit claims.</span>
+      </footer>
     </div>
-    <span id="cfgBadge" class="mode-badge" aria-live="polite">CHECKING CONFIG</span>
-  </header>
-
-  <div class="disclaimer" role="note">
-    <strong>Separate from circuit verification.</strong>
-    This page never creates or holds a wallet and never asks for a seed phrase, private key or keystore.
-    Your wallet keeps custody and does every signature. Nothing is sent automatically or in the background.
-    "Verified" means only that the configured source lists the exact address for this chain; it is not
-    identity/KYC, a legal status or a guarantee that the recipient is trustworthy.
   </div>
-
-  <main id="main" class="wallet-main">
-    <section class="card" aria-labelledby="h-config">
-      <h2 id="h-config">Configuration</h2>
-      <p id="cfgStatus"></p>
-      <ul id="cfgMissing" class="plain"></ul>
-    </section>
-
-    <section class="card" aria-labelledby="h-wallet">
-      <h2 id="h-wallet">1. Connect a wallet</h2>
-      <p class="muted">Wallet names are reported by the browser extension itself and cannot be proven by this page.</p>
-      <fieldset id="walletList" class="wallet-list"><legend>Wallets found in this browser</legend></fieldset>
-      <div class="actions">
-        <button id="btnConnect" type="button" disabled>Connect selected wallet</button>
-        <button id="btnDisconnect" type="button" disabled>Disconnect</button>
-      </div>
-      <dl id="connLines" class="kv"></dl>
-      <p id="connState" aria-live="polite"></p>
-    </section>
-
-    <section class="card" aria-labelledby="h-send">
-      <h2 id="h-send">2. Recipient and amount</h2>
-      <div class="row"><label for="recipient">Recipient address</label><input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
-      <div class="row"><label for="amount">Amount (BEM)</label><input id="amount" autocomplete="off" inputmode="decimal" placeholder="e.g. 1.5"></div>
-      <div class="actions">
-        <button id="btnCheck" type="button">Check recipient</button>
-        <button id="btnPrepare" type="button">Review transfer</button>
-      </div>
-      <p id="verifyHead" aria-live="polite"></p>
-      <dl id="verifyLines" class="kv"></dl>
-      <p id="prepareMsg" aria-live="polite"></p>
-    </section>
-
-    <section class="card" id="confirmCard" hidden aria-labelledby="h-confirm">
-      <h2 id="h-confirm">3. Confirm</h2>
-      <p id="confirmTitle" class="big"></p>
-      <dl id="confirmLines" class="kv"></dl>
-      <p id="confirmNote" class="muted"></p>
-      <div class="actions">
-        <button id="btnConfirm" type="button">Confirm and open my wallet</button>
-        <button id="btnCancel" type="button">Cancel</button>
-      </div>
-      <p id="sendResult" aria-live="polite"></p>
-    </section>
-  </main>
 </body>
 </html>

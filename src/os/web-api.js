@@ -63,12 +63,13 @@ function buildOverview() {
       byGate,
       byPriority,
       baselineTests: 887,
-      testsPassing: 907,
-      testsTotal: 907,
+      testsPassing: 996,
+      testsTotal: 996,
     },
     verificationRuns: [
       { platform: 'Linux (Ubuntu 24.04.5 LTS, Node v22.23.5)', suite: 'npm test', result: '887 / 887 passed', checks: 'arena:check, os:manifests:check, os:matrix:check passed' },
       { platform: 'Windows PowerShell 5.1', suite: 'node scripts/run-tests.js', result: '907 / 907 passed', checks: '887 baseline + 20 web API, i18n, Gate 3/4/5, bug-regression & all-gates demo tests; arena:check, os:manifests:check, os:matrix:check passed' },
+      { platform: 'Linux (Node v22, 2026-12-20)', suite: 'npm test', result: '996 / 996 passed', checks: '907 OS/web + 89 wallet tests (BSC Testnet TMTEST flow, allowlist, fee regression); arena:check, os:manifests:check, os:matrix:check passed' },
     ],
     gates: [
       { gate: 'Gate 0-1', name: 'Read-only Verifier & Watcher', status: 'PROTOTYPE', detail: 'Read-only eth_call verification, local TAP-02 evaluation, drift watcher, reproducible reports.' },
