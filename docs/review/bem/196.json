@@ -1,0 +1,132 @@
+{
+  "chain": 196,
+  "url": "https://rpc.xlayer.tech",
+  "bridgeApp": "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952",
+  "owner": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+  "block": 79114079,
+  "observedUTC": "2026-12-21T19:58:43.315759+00:00",
+  "safe": {
+    "singleton": "0x29fcb43b46531bca003ddc8fcb67ffe91900c762",
+    "threshold": 3,
+    "owners": [
+      "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+      "0x1183a1a0f98dd2ef8f66895c6811bbf43032843e",
+      "0x10234c956afb92e72981395bd2d7bfb93be83efa",
+      "0x9e511687c9cb754c9879e94409c8c68e33968789",
+      "0x847fd73f075130b5913b72d846fdb8b947091bc5"
+    ],
+    "version": "1.4.1",
+    "runtime": {
+      "length": 24421,
+      "runtimeKeccak256": "0xb1f926978a0f44a2c0ec8fe822418ae969bd8c3f18d61e5103100339894f81ff",
+      "runtimeSHA256": "c44b4d05d68c38405960653358247a004d6cf74c9ee508c250b7999f1aa8d524"
+    },
+    "proxy": {
+      "length": 171,
+      "runtimeKeccak256": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c",
+      "runtimeSHA256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e"
+    }
+  },
+  "reads": [
+    {
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0x4b72f5f",
+        false
+      ],
+      "result": {
+        "number": "0x4b72f5f",
+        "hash": "0x4a77adf9b22bda34fee8bd928b0843a4abec4347a351a248c314f862194fc820",
+        "timestamp": "0x6b2984eb"
+      }
+    },
+    {
+      "method": "eth_getCode",
+      "params": [
+        "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+        "0x4b72f5f"
+      ],
+      "result": {
+        "length": 171,
+        "runtimeKeccak256": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c",
+        "runtimeSHA256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e"
+      }
+    },
+    {
+      "method": "eth_getStorageAt",
+      "params": [
+        "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+        "0x0",
+        "0x4b72f5f"
+      ],
+      "result": "0x00000000000000000000000029fcb43b46531bca003ddc8fcb67ffe91900c762"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952",
+          "data": "0x8da5cb5b"
+        },
+        "0x4b72f5f"
+      ],
+      "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+          "data": "0xe75235b8"
+        },
+        "0x4b72f5f"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000003"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+          "data": "0xa0e67e2b"
+        },
+        "0x4b72f5f"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000571d447f4f24688ec35ccf07f1d6993655f6af150000000000000000000000001183a1a0f98dd2ef8f66895c6811bbf43032843e00000000000000000000000010234c956afb92e72981395bd2d7bfb93be83efa0000000000000000000000009e511687c9cb754c9879e94409c8c68e33968789000000000000000000000000847fd73f075130b5913b72d846fdb8b947091bc5"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+          "data": "0xffa1ad74"
+        },
+        "0x4b72f5f"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+          "data": "0xa619486e"
+        },
+        "0x4b72f5f"
+      ],
+      "result": "0x00000000000000000000000029fcb43b46531bca003ddc8fcb67ffe91900c762"
+    },
+    {
+      "method": "eth_getCode",
+      "params": [
+        "0x29fcb43b46531bca003ddc8fcb67ffe91900c762",
+        "0x4b72f5f"
+      ],
+      "result": {
+        "length": 24421,
+        "runtimeKeccak256": "0xb1f926978a0f44a2c0ec8fe822418ae969bd8c3f18d61e5103100339894f81ff",
+        "runtimeSHA256": "c44b4d05d68c38405960653358247a004d6cf74c9ee508c250b7999f1aa8d524"
+      }
+    }
+  ]
+}

@@ -20,6 +20,9 @@ const only = process.argv[2];
 const dirs = only ? [only] : ['test', join('test', 'os'), join('test', 'roles'), join('test', 'wallet')];
 const files = dirs.flatMap((d) => { try { return list(d); } catch { return []; } });
 
+// Include the read-only receipt CLI in the full CI run. A missing test file is an error.
+if (!only) files.push(join('tools', 'receipt', 'receipt.test.mjs'));
+
 if (files.length === 0) {
   console.error('No test files found in test/.');
   process.exit(1);

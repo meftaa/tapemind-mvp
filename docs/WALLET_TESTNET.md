@@ -1,5 +1,7 @@
 # Wallet feature: TESTNET-ONLY validation
 
+**22 December 2026 · Demo wallet hold.** Do not connect or sign on the demo. The [origin review](review/metamask/UPDATE.md) is open. The [W14 type-2 replay](../tools/receipt/README.md) compares existing evidence only. The confirmation is owner-reported, not run here. The exact wallet observations and receipt-block runtime are missing. No repeat transfer is requested. See [later metadata](review/token/metadata.md) and [design-only spending controls](LIMITS_DESIGN.md).
+
 **Current status, 22 December 2026 in Dhaka.** The owner-reviewed TMTEST configuration supports only user-confirmed BSC Testnet transfers on chain 97. The active file is sequence 1. Sequence 2 is signed and pending. See [the owner runbook](TESTNET_OPS.md) and [the new receipt checks](TMTEST_EVIDENCE.md). Earlier MetaMask browser QA was owner-reported, not run here. No new transfer was made. Mainnet remains disabled in code, with canonical BEM inputs unset. No owner should repeat the deployment.
 
 **Historical context.** The initial checklist predates the deployment record below. The initial status text, old configuration table and uncompleted-step language in the previous document conflicted with the handover and the actual testnet settings. The table now describes the initial state only. Refer to [BEM research](BEM_CANONICAL_CHAIN.md) for new evidence.

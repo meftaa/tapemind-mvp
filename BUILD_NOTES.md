@@ -1,5 +1,11 @@
 # TapeMind MVP build notes
 
+## Wallet and evidence review · 22 December 2026, Dhaka
+
+Based on `0bd5102`. Added the standalone receipt checker to the offline suite, two endpoint checks and four demo hold checks. The full run includes all 77 receipt tests. See [current output](TEST_OUTPUT.txt). No wallet config, token, production switch, signed list or Netlify deployment was changed in this review. The demo hold applies when the new UI is served. [Review details](MAINNET_READINESS.md).
+
+## Earlier releases
+
 ## Netlify follow-up · 22 December 2026, Dhaka
 
 The pre-mainnet archive (SHA-256 `0c89f7d801ed22b5c5319efc14d71753734059221e76b36bca1cbafa4f37ac8f`) contained a static import in the function. Bundling that version with esbuild 0.25.12 reproduced the missing role manifest error. The corrected adapter loads the OS from its shipped module URL. Deployment `6b2977b541ad978b68ce72f5` passed 19 public checks, including Gate 3. Its 262 runtime files are a subset of this repository. Preserve the deployed file selection when updating the site. Do not publish the entire development checkout or the surrounding release archives.

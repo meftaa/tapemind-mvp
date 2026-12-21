@@ -14,6 +14,11 @@ import { describeConnection, describeVerification, describeConfirmation } from '
 // so changing this attribute cannot enable them; testnet mode refuses mainnet chains.
 const mode = document.body.dataset.walletMode === 'testnet' ? 'testnet' : 'production';
 const config = mode === 'testnet' ? BEM_TESTNET_CONFIG : BEM_TRANSFER_CONFIG;
+// Pause both wallet pages on the demo and its Netlify deploy aliases while
+// the earlier origin warning is reviewed. No query or form can lift the hold.
+const host = window.location.hostname.toLowerCase().replace(/\.+$/, '');
+const demo = 'tapemind-demo.netlify.app';
+const held = host === demo || host.endsWith('--' + demo);
 const $ = (id) => document.getElementById(id);
 let list = { wallets: [] };
 let chosenId = null;
@@ -76,7 +81,7 @@ function renderConnection(snap) {
   $('btnConnect').disabled = !chosenId || Boolean(connection);
 }
 
-$('btnConnect').addEventListener('click', async () => {
+if (!held) $('btnConnect').addEventListener('click', async () => {
   const w = selectWallet(list, chosenId);
   if (!w || connection) return;
   const expectedChainId = config.token.chainId ?? null;
@@ -87,7 +92,7 @@ $('btnConnect').addEventListener('click', async () => {
   renderConnection(c.snapshot());
 });
 
-$('btnDisconnect').addEventListener('click', () => {
+if (!held) $('btnDisconnect').addEventListener('click', () => {
   if (!connection) return;
   const c = connection; connection = null;
   c.disconnect();
@@ -105,9 +110,9 @@ async function check() {
   kv($('verifyLines'), [...d.lines, ['Meaning', d.meaning], ...(d.sourceMeaning ? [['This source', d.sourceMeaning]] : [])]);
 }
 
-$('btnCheck').addEventListener('click', async () => { if (busy) return; busy = true; try { await check(); } finally { busy = false; } });
+if (!held) $('btnCheck').addEventListener('click', async () => { if (busy) return; busy = true; try { await check(); } finally { busy = false; } });
 
-$('btnPrepare').addEventListener('click', async () => {
+if (!held) $('btnPrepare').addEventListener('click', async () => {
   if (busy) return; busy = true;
   try {
     clearDownstream();
@@ -124,9 +129,9 @@ $('btnPrepare').addEventListener('click', async () => {
   } finally { busy = false; }
 });
 
-$('btnCancel').addEventListener('click', () => clearDownstream());
+if (!held) $('btnCancel').addEventListener('click', () => clearDownstream());
 
-$('btnConfirm').addEventListener('click', async (event) => {
+if (!held) $('btnConfirm').addEventListener('click', async (event) => {
   if (busy || !prepared) return;
   busy = true;
   const p = prepared; prepared = null; // one click, one attempt
@@ -140,6 +145,17 @@ $('btnConfirm').addEventListener('click', async (event) => {
   } finally { busy = false; $('btnConfirm').disabled = true; }
 });
 
-renderConfig();
-watchWallets(window, (l) => { list = l; renderWallets(); });
-renderConnection(null);
+if (held) {
+  document.body.dataset.walletHold = 'review';
+  $('cfgBadge').textContent = 'WALLET PAUSED';
+  $('cfgStatus').textContent = 'Wallet access is paused during review of a site warning. Do not connect or sign.';
+  for (const id of ['walletList','recipient','amount','btnConnect','btnDisconnect','btnCheck','btnPrepare','btnConfirm']) {
+    $(id).disabled = true;
+  }
+  $('confirmCard').hidden = true;
+  document.querySelector('.wallet-grid').hidden = true;
+} else {
+  renderConfig();
+  watchWallets(window, (l) => { list = l; renderWallets(); });
+  renderConnection(null);
+}

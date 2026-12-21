@@ -16,7 +16,7 @@ Every gate keeps these rules:
 
 ## Where things stand
 
-**22 December 2026, Dhaka.** The local pre-mainnet package has 1037 / 1037 tests passing, up from 997 at `d687a39`. Runs used Debian 13.7 x86_64, kernel 6.18.64 with Node v20.20.2 / npm 10.8.2, v22.24.0 / 10.9.9 and v24.24.0 / 11.21.3. [Evidence](../TEST_OUTPUT.txt) and [outstanding prerequisites](../MAINNET_READINESS.md). Windows pre-mainnet checks passed (owner-reported, not run here). The Netlify role manifest fix has a separate [offline regression check](../scripts/netlify-check.mjs).
+**22 December 2026, Dhaka.** The review package based on `0bd5102` has 1118 / 1118 tests passing, up from 997 at `d687a39`. Runs used Debian 13.7 x86_64, kernel 6.18.64 with Node v20.20.2 / npm 10.8.2, v22.24.0 / 10.9.9 and v24.24.0 / 11.21.3. [Evidence](../TEST_OUTPUT.txt) and [outstanding prerequisites](../MAINNET_READINESS.md). Windows pre-mainnet checks passed (owner-reported, not run here). The Netlify role manifest fix has a separate [offline regression check](../scripts/netlify-check.mjs).
 
 | Gate | Status |
 |---|---|
@@ -43,10 +43,10 @@ What exists, precisely:
 
 ## Next actions, before any new feature
 
-1. Record the Windows build, Node.js and npm versions and the output of the updated adapter check. Complete the [W14 owner retest](TESTNET_OPS.md#3-w14-fee-comparison-in-metamask). The owner's Windows runs of the 138- and 145-test packages have no Node.js version captured; the 163-test run was on Node v26.13.0 with no npm version captured.
+1. Record the Windows build, Node.js and npm versions and the output of the updated adapter check. Use the [existing W14 replay](../tools/receipt/README.md). Keep demo wallet use on hold pending [origin review](review/metamask/UPDATE.md). Do not repeat the transfer. The owner's Windows runs of the 138- and 145-test packages have no Node.js version captured; the 163-test run was on Node v26.13.0 with no npm version captured.
 2. Keep `LOCAL ONLY — NOT TAPED OUT` prominent on the candidate artifact and report.
-3. Review the factory upgrades and verified implementation sources before adopting or relying on a new pin.
-4. Only then choose the next bounded policy or feature. Do not move to daily budgets until there is a sound stateful and wallet-state design, and never use an AI score as the enforcement mechanism.
+3. Review the [original receipts and sampled upgrades](review/factory/UPDATE.md), complete the event history and match deployed sources before adopting or relying on a new pin.
+4. Only then choose the next bounded policy or feature. Review the [limits design](LIMITS_DESIGN.md) and [BEM bridge evidence](review/bem/UPDATE.md). Do not move to daily budgets until there is a sound stateful and wallet-state design, and never use an AI score as the enforcement mechanism.
 
 ## Gate 0: define policy and evidence
 

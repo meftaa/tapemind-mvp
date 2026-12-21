@@ -1,5 +1,7 @@
 # BSC Testnet operations and wallet QA
 
+**22 December 2026 · Demo wallet hold.** Do not connect or sign on the demo. The [origin review](review/metamask/UPDATE.md) is open. The [W14 type-2 replay](../tools/receipt/README.md) compares existing evidence only. The confirmation is owner-reported, not run here. The exact wallet observations and receipt-block runtime are missing. No repeat transfer is requested. See [later metadata](review/token/metadata.md) and [design-only spending controls](LIMITS_DESIGN.md).
+
 **Owner-run only. Chain 97, TMTEST, eight decimals.** TMTEST is separate from BEM. Keep production disabled. The initial setup notes in [WALLET_TESTNET.md](WALLET_TESTNET.md) are historical. Deployment actions and prior MetaMask QA are **owner-reported, not run here**. The [public receipts](TMTEST_EVIDENCE.md) were checked separately. No new wallet QA is claimed.
 
 ## 1. Publish the signed sequence 2 once
@@ -202,6 +204,8 @@ Every mirror must respond and agree on the complete canonical envelope. Both Ed2
 **Remaining limit.** The client has no persistent sequence memory. A previously signed, still-current pair can be replayed across sessions if every mirror returns it and its active sequence meets the configured floor. Raise `minSequence` after adoption of a newer list and obtain a fresh owner review for that config change. Clock accuracy, HTTPS delivery and revocation remain operational dependencies. This design does not supply instant revocation.
 
 ## 3. W14 fee comparison in MetaMask
+
+**Historical procedure only.** Use the existing [receipt replay](../tools/receipt/README.md). Keep wallet QA paused pending review.
 
 Use an isolated test-only profile with MetaMask only. No mainnet, no bridge and no real funds. The earlier submitted transfer `0x0beca8814909c63b5c832666221442158527fc44a53a69ef86514ec7f79cdf3f` at block 149563128 predates the fix. The later fee prompt was rejected. Both are owner-reported, not run here.
 

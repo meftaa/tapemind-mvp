@@ -1,5 +1,9 @@
 # TapeMind architecture (MVP)
 
+## Review boundaries
+
+The standalone [receipt checker](../tools/receipt/README.md) runs outside the browser. Its offline replay accepts partial public evidence without granting any authority. In this source revision the demo hostname and Netlify deploy aliases skip wallet discovery and action registration on both wallet pages. The [hold](review/metamask/UPDATE.md) is a UI precaution. It cannot revoke extension permissions or change previously served code. The [limits design](LIMITS_DESIGN.md) is a proposal outside the executor.
+
 ## Netlify runtime
 
 The read-only [function](../netlify/functions/os-api.mjs) resolves the OS web API by URL at request time. This keeps each module's relative paths intact. Bundling the registry into the adapter had moved its manifest lookup to the function directory. Keep the source tree, examples, fixtures and role matrix in the [included files](../netlify.toml). The [adapter check](../scripts/netlify-check.mjs) imports the adapter in isolation before copying those runtime files into position. The hosted demos are simulations. They cannot use an enrolled console.

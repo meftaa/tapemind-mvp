@@ -63,11 +63,11 @@ function buildOverview() {
       byGate,
       byPriority,
       baselineTests: 997,
-      testsPassing: 1037,
-      testsTotal: 1037,
+      testsPassing: 1118,
+      testsTotal: 1118,
     },
     verificationRuns: [
-      { platform: 'Debian 13.7 x86_64 (Node 20.20.2, 22.24.0, 24.24.0)', suite: 'npm test', result: '1037 / 1037 passed', checks: 'Arena, 73 manifests and role matrix checked. Production transfers disabled.' },
+      { platform: 'Debian 13.7 x86_64 (Node 20.20.2, 22.24.0, 24.24.0)', suite: 'npm test', result: '1118 / 1118 passed', checks: 'Arena, 73 manifests and role matrix checked. Production transfers disabled.' },
       { platform: 'Windows PowerShell', suite: 'npm.cmd test', result: 'Pending owner run', checks: 'Earlier package results do not cover this build.' },
     ],
     gates: [

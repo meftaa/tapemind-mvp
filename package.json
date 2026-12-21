@@ -36,6 +36,8 @@
     "test:wallet": "node scripts/run-tests.js test/wallet",
     "wallet:config": "node scripts/wallet-config.js",
     "wallet:config:testnet": "node scripts/wallet-config.js --testnet",
-    "wallet:tools": "node scripts/wallet-tools.js"
+    "wallet:tools": "node scripts/wallet-tools.js",
+    "receipt:replay": "node tools/receipt/receipt.mjs --replay",
+    "test:receipt": "node --test tools/receipt/receipt.test.mjs"
   }
 }

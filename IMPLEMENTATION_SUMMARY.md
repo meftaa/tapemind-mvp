@@ -1,8 +1,12 @@
 # Implementation summary
 
+**22 December 2026 · Review in progress.** Do not connect a wallet or sign on the demo. The [origin warning](docs/review/metamask/UPDATE.md) is unresolved. This revision pauses wallet discovery and controls on the demo hostname and its Netlify deploy aliases. The earlier hosted build was checked separately. A Git update alone does not establish what is served.
+
+The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fields. It cannot establish the exact wallet settings. See [factory history](docs/review/factory/UPDATE.md), [BEM bridge samples](docs/review/bem/UPDATE.md), [proposed limits](docs/LIMITS_DESIGN.md) and the [mainnet decision record](MAINNET_READINESS.md). Production remains disabled.
+
 ## Pre-mainnet package · 22 December 2026, Dhaka
 
-**Production disabled.** [Readiness matrix](MAINNET_READINESS.md) and [handover](HANDOVER.md) describe the current version and remaining owner decisions. GitHub base `d687a39` had 997 tests. The new review build has 1037/1037 passing on Debian 13.7 for Node 20, 22 and 24. See [test output](TEST_OUTPUT.txt).
+**Production disabled.** [Readiness matrix](MAINNET_READINESS.md) and [handover](HANDOVER.md) describe the current version and remaining owner decisions. GitHub base `d687a39` had 997 tests. The new review build has 1118/1118 passing on Debian 13.7 for Node 20, 22 and 24. See [test output](TEST_OUTPUT.txt).
 
 - The testnet wallet remains restricted to TMTEST on BSC Testnet 97. It rechecks the chain, original connection, config, signed evidence and expiry before the wallet request. Only the owner can confirm. [Testnet operations](docs/TESTNET_OPS.md) covers the active single-file renewal and inactive two-file overlap mode.
 - The enrolled CLI console uses local OS identity. The Guardian replays the verifier, requires a subsequent fresh fixture watch and binds the approval to both reports, the exact scope and processor. [Gate 3](docs/GATE3_REVIEW.md) still needs independent live evidence and owner acceptance. LOCAL ONLY — NOT TAPED OUT.

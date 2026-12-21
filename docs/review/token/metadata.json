@@ -1,0 +1,49 @@
+{
+  "startUTC": "2026-12-21T19:57:57+00:00",
+  "endUTC": "2026-12-21T19:58:07+00:00",
+  "chain": 97,
+  "contract": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+  "blockNumber": 149828346,
+  "tag": "0x8ee32fa",
+  "matchingEndpoints": [
+    "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+    "https://bsc-testnet-dataseed.bnbchain.org"
+  ],
+  "blockHash": "0x27940604ee655a4ef2c5b0959ae706140ec1b5d7ed115b6d4e378694dc218067",
+  "blockTimeUTC": "2026-12-21T19:58:01+00:00",
+  "deployment": {
+    "blockNumber": "0x8e9f0e3",
+    "blockHash": "0x440b6c1705876d58e1ae2158fc8a7dd1eb75686d0f689f6798a67fae00b3229f",
+    "transactionHash": "0xceeb906437838e98609bb38be93391ea9c4b2462d10217854a179e040b4eae1e",
+    "contractAddress": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+    "status": "0x1"
+  },
+  "runtimeBytes": 1402,
+  "runtimeSHA256": "4bfcb384734c3d4273403d874c8de3110d2ec8954537a6d8098c5a5975ffb793",
+  "calls": [
+    {
+      "method": "name()",
+      "selector": "0x06fdde03",
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001d546170654d696e64205465737420546f6b656e202d204e4f542042454d000000",
+      "decoded": "TapeMind Test Token - NOT BEM"
+    },
+    {
+      "method": "symbol()",
+      "selector": "0x95d89b41",
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000006544d544553540000000000000000000000000000000000000000000000000000",
+      "decoded": "TMTEST"
+    },
+    {
+      "method": "decimals()",
+      "selector": "0x313ce567",
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008",
+      "decoded": 8
+    },
+    {
+      "method": "totalSupply()",
+      "selector": "0x18160ddd",
+      "result": "0x00000000000000000000000000000000000000000000000000005af3107a4000",
+      "decoded": 100000000000000
+    }
+  ]
+}

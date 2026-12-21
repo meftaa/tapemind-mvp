@@ -1,3 +1,28 @@
+TapeMind wallet evidence review | 22 Dec 2026 Dhaka | based on 0bd5102
+Debian GNU/Linux 13.7 x86_64 | Linux 6.18.64 | fresh ZIP extractions
+Node v20.20.2 / npm 10.8.2    1118 pass, 0 fail, 0 cancelled, 0 skipped
+Node v22.24.0 / npm 10.9.9    1118 pass, 0 fail, 0 cancelled, 0 skipped
+Node v24.24.0 / npm 11.21.3   1118 pass, 0 fail, 0 cancelled, 0 skipped
+
+On each runtime
+npm test                          0 (includes Netlify adapter and receipt cases)
+npm run test:receipt              0 (77/77, subset of full suite)
+npm run arena:check               0
+npm run os:manifests:check        0 (all 73 manifests in sync)
+npm run os:matrix:check           0 (role matrix is up to date)
+node scripts/netlify-check.mjs    0 (offline only)
+npm run wallet:config:testnet     0 ENABLED_FOR_USER_CONFIRMED_TESTNET_TRANSFERS
+Digest 0xb31ba28df8b96967932c3c9c16bd80889cef8a134f63a596803ad494520e45a4
+npm run wallet:config             3 PRODUCTION_DISABLED_IN_CODE
+Local signed files                0 sequence 1 VALID, 3 sequence 2 UNCERTAIN (future)
+npm run receipt:replay            2 PUBLIC_FIELDS_ONLY (W14)
+Receipt --strict without inputs   3 BLOCKED
+node docs/review/factory/compare.mjs  0 (four CREATE addresses)
+
+No extension or Windows retest. No independent audit. Production disabled.
+
+Historical output from 0bd5102 follows
+--------------------------------------
 TapeMind Netlify integration | 22 Dec 2026 Dhaka
 The full npm test run includes the standalone adapter regression followed by
 the original 1037 tests. Separate bundled check with esbuild 0.25.12 passed

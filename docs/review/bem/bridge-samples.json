@@ -1,0 +1,102 @@
+{
+  "methods": [
+    "eth_chainId",
+    "eth_getTransactionReceipt",
+    "eth_getBlockByNumber"
+  ],
+  "sources": {
+    "56": {
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "observedUTC": "2026-12-21T20:41:16.273218+00:00"
+    },
+    "196": {
+      "rpc": "https://rpc.xlayer.tech",
+      "observedUTC": "2026-12-21T20:41:13.920428+00:00"
+    }
+  },
+  "oapps": {
+    "56": "0xa84b8d3893de6e9922f2b29be1e1b115845f5e72",
+    "196": "0x60e62efa9405d6873c5deabd4e6cc91c25363952"
+  },
+  "endpointIds": {
+    "56": 30102,
+    "196": 30274
+  },
+  "bscToken": "0x5ce033b2bfca3af30b3e8c8457deaf776a8b695a",
+  "feeRecipient": "0x7a0d49c1c18eba36023f64d795ae688b61c41996",
+  "eventTopics": {
+    "Transfer": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+    "OFTSent": "0x85496b760a4b7f8d66384b9df21b381f5d1b1e79f229a47aaf4c232edc2fe59a",
+    "OFTReceived": "0xefed6d3500546b29533b128a29e3a94d70788727f0507505ac12eaf2e578fd9c"
+  },
+  "samples": [
+    {
+      "guid": "0x019a18636a01adef127a301d37cff593ffb8c8f08fcc79bf9894854277cc737d",
+      "source": {
+        "chainId": 56,
+        "tx": "0xeef7c259e0b2d6b2910d79f1672a5cc7cd8777baff36f5583838ebf2159fad47",
+        "status": "0x1",
+        "block": 140661688,
+        "blockHash": "0x7a8d24561be1a37f1818c6c064f710ee4d58fdc9d81a5e455fa71c40310e7961",
+        "transactionIndex": 9,
+        "blockUTC": "2026-12-21T15:04:17+00:00",
+        "eventLogIndices": {
+          "OFTSent": 243,
+          "custodyOrBurn": 237,
+          "feeTransfer": 238
+        }
+      },
+      "destination": {
+        "chainId": 196,
+        "tx": "0x10a98ea6565a0270bfe05dec3a1ea5e32ece6c4915223dd9dcf900b2789841b6",
+        "status": "0x1",
+        "block": 79096461,
+        "blockHash": "0xecc5c1e3d918a750712ba2696b543a527930a77c0004b5d58b66193281e8a0b0",
+        "transactionIndex": 1,
+        "blockUTC": "2026-12-21T15:04:57+00:00",
+        "eventLogIndices": {
+          "OFTReceived": 1,
+          "mintOrRelease": 0
+        }
+      },
+      "sentBaseUnits": "3383768300",
+      "feeRecipientBaseUnits": "16918900",
+      "netBaseUnits": "3366849400",
+      "extraAboveFlooredBpsBaseUnits": "59"
+    },
+    {
+      "guid": "0x5adcb7e26f4d9496f02ad695f255a4236dac5d224fb896dcaf99dfb1220d77d0",
+      "source": {
+        "chainId": 196,
+        "tx": "0x28582d3dc7b4ee92cef59aa740df1dfdcaebcf19b5e9f4303f6597ea5dd11dcc",
+        "status": "0x1",
+        "block": 79095610,
+        "blockHash": "0x97b48464afbd61ac252f26a6588728b5c182f8fc8df4570690afd23d16ff8354",
+        "transactionIndex": 24,
+        "blockUTC": "2026-12-21T14:50:46+00:00",
+        "eventLogIndices": {
+          "OFTSent": 65,
+          "custodyOrBurn": 59,
+          "feeTransfer": 60
+        }
+      },
+      "destination": {
+        "chainId": 56,
+        "tx": "0xf8cf8f6b6dd53efaa7b8befef9e9dfb63650ab173a7eb74d5ae05b9e952a228c",
+        "status": "0x1",
+        "block": 140659944,
+        "blockHash": "0x36bd003b4d1c6ded334884b11f8970939c20b06379809b6c22af256afeb5a3ef",
+        "transactionIndex": 19,
+        "blockUTC": "2026-12-21T14:51:12+00:00",
+        "eventLogIndices": {
+          "OFTReceived": 322,
+          "mintOrRelease": 321
+        }
+      },
+      "sentBaseUnits": "5041109700",
+      "feeRecipientBaseUnits": "25205600",
+      "netBaseUnits": "5015904100",
+      "extraAboveFlooredBpsBaseUnits": "52"
+    }
+  ]
+}

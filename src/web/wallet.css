@@ -25,3 +25,7 @@ a.nav-btn[aria-current="page"] .nav-count { color: var(--accent); }
 .confirm-card { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
 @media (max-width: 1100px) { .wallet-grid { grid-template-columns: minmax(0, 1fr); } }
 .lang-note { margin: 0; }
+
+/* The hosted review notice replaces the two interactive panels. */
+body[data-wallet-hold="review"] .wallet-grid[hidden] { display: none; }
+body[data-wallet-hold="review"] #cfgStatus { font-weight: 600; }

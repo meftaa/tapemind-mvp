@@ -1,0 +1,31 @@
+{
+  "UTC": "2026-12-21T19:59:36.025982+00:00",
+  "chainId": 56,
+  "endpoints": [
+    "https://bsc-dataseed.bnbchain.org",
+    "https://bsc-rpc.blockreq.com/v1/rpc/public"
+  ],
+  "methods": [
+    "eth_chainId",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt"
+  ],
+  "controls": [
+    {
+      "hash": "0xaeda6139f69ef00c8d6e5968c7413b54ccf056cf1145acd9546c2f431add7a94",
+      "creator": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+      "blockHash": "0x683fb0b563467fe270d1cdde0df860d4d312dbd1268312c26355cbeccf43290a",
+      "block": 129161279,
+      "nonce": 1294,
+      "address": "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2"
+    },
+    {
+      "hash": "0xd1077e26c94f4e404b7500ded06a01ce9192d076fdfa9ab8ac2a91d7e3bc88ee",
+      "creator": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+      "blockHash": "0xcd480e71ef1cc7e7ad60d9a0775b24f1544cd64be749c33ba649fdd7498cb6bc",
+      "block": 132387602,
+      "nonce": 1318,
+      "address": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4"
+    }
+  ]
+}

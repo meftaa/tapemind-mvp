@@ -39,7 +39,7 @@ try {
       assert.equal(data.overallStatus, 'ELIGIBLE_LIVE_ACTION_DISABLED');
     }
     if (path === 'overview') {
-      assert.equal(data.counts.testsPassing, 1037);
+      assert.equal(data.counts.testsPassing, 1118);
       assert.equal(data.counts.roles, 73);
     }
     if (path.startsWith('eval-spend-cap')) assert.equal(data.nandAllow, 1);

@@ -11,7 +11,8 @@
 | L9 | Debian 13.7 runs now cover Node v20.20.2, v22.24.0 and v24.24.0. [Test record](../TEST_OUTPUT.txt) | Windows pre-mainnet checks passed (owner-reported, not run here). Exact versions and the new adapter check remain pending. |
 | W2 | [Main MetaMask identifier and Bitget legacy source](SECURITY_REVIEW.md) confirmed in primary references. | Labels are self-reported. Bitget rdns unconfirmed. |
 | W4, W10–W13 | Chain 97 only. Recheck chain, config, fee fields, lifetime and current recipient evidence. [Controls](../test/wallet/preconditions.test.js) | User wallet behavior and live hosting require separate checks. |
-| W14 | Reconciled historical gas limit and receipt in [TMTEST evidence](TMTEST_EVIDENCE.md). | Owner retest of corrected request remains open. |
+| W14 | [Public type-2 replay](../tools/receipt/README.md) reconciles the corrected request with the receipt. | Historical code and exact wallet observations missing. Do not repeat. |
+| W17 | [Site alert](review/metamask/UPDATE.md) remains unexplained. Demo wallet discovery and controls paused in source. | Verify deployment and resolve the origin review before resuming. |
 | W15 | Opt-in signed pairs switch at the 300-second skew boundary. Both signatures and every mirror must agree. [Tests](../test/wallet/renewal.test.js) | Single document still active. No durable highest-sequence store. Owner publishes the successor and reviews future settings. |
 | W16 | HTTP service binds to 127.0.0.1 and checks host, port and supplied origin. [Tests](../test/local-serving.test.js) | Does not govern a hosted deployment. |
 | Evidence | [Two factory upgrades](FACTORY_FOLLOWUP.md) and [BEM governance reads](BEM_CANONICAL_CHAIN.md) narrow earlier questions. | Both factory warnings remain. No new implementation pin, canonical-chain decision or security sign-off. |

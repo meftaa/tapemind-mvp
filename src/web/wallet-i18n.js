@@ -178,6 +178,18 @@ export function applyWalletLanguage(doc, lang) {
   set('#btnCancel', COMMON.btnCancel);
   set('.foot > span', M.foot);
 
+  if (doc.body?.dataset?.walletHold === 'review') {
+    const label = {en:'Wallet paused', zh:'钱包已暂停', bn:'ওয়ালেট স্থগিত'};
+    const reason = {
+      en:'Wallet access is paused during review of a site warning. Do not connect or sign.',
+      zh:'正在核查网站警告，钱包已暂停使用。请勿连接钱包或签名。',
+      bn:'সাইটের সতর্কতা পর্যালোচনা করা হচ্ছে। ওয়ালেট সংযোগ বা স্বাক্ষর করবেন না।',
+    };
+    if (foot[1]) foot[1].textContent = pick(label);
+    set('#cfgBadge', label);
+    set('#cfgStatus', reason);
+    set('.topbar .page-sub', reason);
+  }
   const note = doc.getElementById('langNote');
   if (note) { note.textContent = pick(COMMON.langNote); note.hidden = !note.textContent; }
 

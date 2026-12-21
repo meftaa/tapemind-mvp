@@ -1,0 +1,10 @@
+{
+  "publicTransactionHash": "0x5fa6af3c6525bdf1f8dff0a15f2e3681536268e8cc0975615c171e0e148d22cc",
+  "estimatedGas": "34591",
+  "previewLimit": "38051",
+  "previewPriceWei": "100000000",
+  "previewEstimatedFeeWei": "3459100000000",
+  "previewMaximumFeeWei": "3805100000000",
+  "walletLimit": null,
+  "walletPriceWei": null
+}

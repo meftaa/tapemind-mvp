@@ -1,5 +1,7 @@
 # Circuit 3151 and the BSC factory
 
+**Update on 22 December.** [Original receipts and archive slots](review/factory/UPDATE.md) confirm implementation creation at 116041991, proxy creation at 116042002 and both observed changes. Complete log coverage and source matches are outstanding. Preserve both warnings and the reviewed pin.
+
 **2026-12-22 in Dhaka, 2026-12-21 UTC. Decision — retain both warnings and leave the pin unchanged.** Two upgrade transactions explain how the factory moved beyond the values in TAPs and TapeKit. The current implementation is identifiable at the observed blocks. Its source and the complete upgrade history still require confirmation. A pin records a reviewed expectation. Copying a live observation into it would remove a warning without reviewing that code.
 
 ## What changed
@@ -40,7 +42,7 @@ Code sizes were read with eth_getCode from BNB Chain at 140686712. Each address 
 
 | Address | Contract and deployment | Source match | Project evidence |
 |---|---|---|---|
-| [0xa68ccf4931d98ad0a4be15ee40542edc0dec6422](https://bscscan.com/address/0xa68ccf4931d98ad0a4be15ee40542edc0dec6422#code) | Yes, 7,671 bytes. Creation block BLOCKED. | BLOCKED | TapeMind pin, [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md#deployments) and [TAP-10 main](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md#deployments). Their earlier measurements are project reports. |
+| [0xa68ccf4931d98ad0a4be15ee40542edc0dec6422](https://bscscan.com/address/0xa68ccf4931d98ad0a4be15ee40542edc0dec6422#code) | Yes, 7,671 bytes. Creation block 116041991. | BLOCKED | TapeMind pin, [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md#deployments) and [TAP-10 main](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md#deployments). Their earlier measurements are project reports. |
 | [0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2](https://bscscan.com/address/0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2#code) | Yes, 7,734 bytes, block 129161279 | BLOCKED | [TapeKit config](https://github.com/TapeOutProtocol/TapeKit/blob/main/kernel/src/config.js), [TAP-10 draft](https://github.com/TapeOutProtocol/TAPs/blob/6dbb2d3ef596c240620e9617aa973f21bf882a48/TAPs/TAP-10.md#deployments), [PR 88](https://github.com/TapeOutProtocol/TAPs/pull/88) open and unmerged when checked. |
 | [0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4](https://bscscan.com/address/0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4#code) | Yes, 9,376 bytes, block 132387602 | BLOCKED | No full-address hit in the TapeOutProtocol GitHub code search. The November upgrade receipt and fresh slot reads identify this implementation. |
 
@@ -77,7 +79,7 @@ function Read-FactoryEvidence($Method, $Arguments) {
 if ((Read-FactoryEvidence 'eth_chainId' @()) -ne '0x38') { throw 'Wrong network' }
 $pin = Read-FactoryEvidence 'eth_getBlockByNumber' @('0x862b578',$false)
 if ($pin.hash -ne '0xd628588b61ae9c3bee3c6809edb56757cc603aca452ef0492824019d35dd870a') { throw 'Wrong block' }
-$filter = @{address='0x68224f668083c29e9800be2a646d42d18cedf7e2'; topics=@('0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'); fromBlock='0x0'; toBlock='0x862b578'}
+$filter = @{address='0x68224f668083c29e9800be2a646d42d18cedf7e2'; topics=@('0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'); fromBlock='0x6eaa912'; toBlock='0x862b578'}
 $logs = @(Read-FactoryEvidence 'eth_getLogs' @($filter))
 ConvertTo-Json -InputObject $logs -Depth 12
 ```

@@ -1,0 +1,35 @@
+{
+  "package": "@safe-global/safe-contracts",
+  "version": "1.4.1",
+  "url": "https://registry.npmjs.org/@safe-global/safe-contracts/-/safe-contracts-1.4.1.tgz",
+  "registryIntegrity": "sha512-fP1jewywSwsIniM04NsqPyVRFKPMAuirC3ftA/TA4X3Zc5EnwQp/UCJUU2PL/37/z/jMo8UUaJ+pnFNWmMU7dQ==",
+  "tarballSHA256": "8803f7cf26e2c58300b8136342faa7b8bce59436e300f52115fa25b095e0bf79",
+  "artifacts": [
+    {
+      "path": "package/build/artifacts/contracts/SafeL2.sol/SafeL2.json",
+      "field": "deployedBytecode",
+      "decodedLength": 24421,
+      "sha256": "c44b4d05d68c38405960653358247a004d6cf74c9ee508c250b7999f1aa8d524",
+      "matchesBothChains": true
+    },
+    {
+      "path": "package/build/artifacts/contracts/proxies/SafeProxy.sol/SafeProxy.json",
+      "field": "deployedBytecode",
+      "decodedLength": 171,
+      "sha256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e",
+      "matchesBothChains": true
+    }
+  ],
+  "registry": {
+    "url": "https://raw.githubusercontent.com/safe-global/safe-deployments/908626e65ba37ef518a37a9dcd73c8f3dc3624da/src/assets/v1.4.1/safe_l2.json",
+    "sha256": "251fa37efda97db37019565c320e19fd2d62c35494048524ad2e5da039bc1645",
+    "canonical": {
+      "address": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",
+      "codeHash": "0xb1f926978a0f44a2c0ec8fe822418ae969bd8c3f18d61e5103100339894f81ff"
+    },
+    "networkAddresses": {
+      "56": "canonical",
+      "196": "canonical"
+    }
+  }
+}

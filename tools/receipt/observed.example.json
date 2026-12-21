@@ -1,0 +1,10 @@
+{
+  "publicTransactionHash": null,
+  "estimatedGas": null,
+  "previewLimit": null,
+  "previewPriceWei": null,
+  "previewEstimatedFeeWei": null,
+  "previewMaximumFeeWei": null,
+  "walletLimit": null,
+  "walletPriceWei": null
+}

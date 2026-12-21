@@ -1,0 +1,236 @@
+{
+  "baseURL": "https://tapemind-demo.netlify.app/",
+  "sourceCommit": "0bd5102f9abe16009f51bf91c3b36e45202c7cd3",
+  "startUTC": "2026-12-21T20:40:53+00:00",
+  "endUTC": "2026-12-21T20:41:17+00:00",
+  "files": [
+    {
+      "path": "src/web/wallet-testnet.html?lang=en",
+      "servedBytes": 10046,
+      "servedSHA256": "9d8cd8255ea392f195fcd6c4455840bd1b10461b53e9f068f4ddfb46d76314c7",
+      "sourceBytes": 9521,
+      "sourceSHA256": "8c040f844999353d3258580e6f5c575eb3b1a2e1f1d55de540e009342d9feb87",
+      "match": false,
+      "htmlSummary": [
+        "host comment added",
+        "two navigation links reformatted, .html suffix omitted",
+        "public host badge script added"
+      ]
+    },
+    {
+      "path": "src/web/wallet-testnet.html",
+      "servedBytes": 10046,
+      "servedSHA256": "9d8cd8255ea392f195fcd6c4455840bd1b10461b53e9f068f4ddfb46d76314c7",
+      "sourceBytes": 9521,
+      "sourceSHA256": "8c040f844999353d3258580e6f5c575eb3b1a2e1f1d55de540e009342d9feb87",
+      "match": false,
+      "htmlSummary": [
+        "host comment added",
+        "two navigation links reformatted, .html suffix omitted",
+        "public host badge script added"
+      ]
+    },
+    {
+      "path": "src/web/wallet.html",
+      "servedBytes": 9766,
+      "servedSHA256": "f6727e720b004bf3ee4f6b7c91c8973d5aed19e912229a516f188b29b5f3a04a",
+      "sourceBytes": 9241,
+      "sourceSHA256": "0a388ade34a27414c5aec9c1d171043e975b5ff54e6da026144b3e69836721bc",
+      "match": false,
+      "htmlSummary": [
+        "host comment added",
+        "two navigation links reformatted, .html suffix omitted",
+        "public host badge script added"
+      ]
+    },
+    {
+      "path": "src/web/styles.css",
+      "servedBytes": 18760,
+      "servedSHA256": "f8d02187b6c03b2021b31140cf155652550e78d1cfcada5f16303acc0cb94fc9",
+      "sourceBytes": 18760,
+      "sourceSHA256": "f8d02187b6c03b2021b31140cf155652550e78d1cfcada5f16303acc0cb94fc9",
+      "match": true
+    },
+    {
+      "path": "src/web/wallet.css",
+      "servedBytes": 2246,
+      "servedSHA256": "f0dd9a7bb9747e9d6d9b30ce3b614c37817c79e6b424aade3be39d5033e53453",
+      "sourceBytes": 2246,
+      "sourceSHA256": "f0dd9a7bb9747e9d6d9b30ce3b614c37817c79e6b424aade3be39d5033e53453",
+      "match": true
+    },
+    {
+      "path": "src/web/wallet-i18n.js",
+      "servedBytes": 17605,
+      "servedSHA256": "8c0e3a3494b6970915433fdfc3085618e81ea21e33b8c9305217a19da4cf7d33",
+      "sourceBytes": 17605,
+      "sourceSHA256": "8c0e3a3494b6970915433fdfc3085618e81ea21e33b8c9305217a19da4cf7d33",
+      "match": true
+    },
+    {
+      "path": "src/wallet/address.js",
+      "servedBytes": 3062,
+      "servedSHA256": "372c0e0bbcdd24f7ab0ebf1e60dc452f18f61733de5d4cd6a05a6040c5457d3d",
+      "sourceBytes": 3062,
+      "sourceSHA256": "372c0e0bbcdd24f7ab0ebf1e60dc452f18f61733de5d4cd6a05a6040c5457d3d",
+      "match": true
+    },
+    {
+      "path": "src/wallet/allowlist-build.js",
+      "servedBytes": 5840,
+      "servedSHA256": "bf2a760520f8da46602e31ff8c34ab9451fb6d18dec334c0a58dc530493d9dcd",
+      "sourceBytes": 5840,
+      "sourceSHA256": "bf2a760520f8da46602e31ff8c34ab9451fb6d18dec334c0a58dc530493d9dcd",
+      "match": true
+    },
+    {
+      "path": "src/wallet/config.js",
+      "servedBytes": 16514,
+      "servedSHA256": "c97c582d66c819126779caefc0d7aa635745e47dcc96c89e59ae345c6c4ac8bc",
+      "sourceBytes": 16514,
+      "sourceSHA256": "c97c582d66c819126779caefc0d7aa635745e47dcc96c89e59ae345c6c4ac8bc",
+      "match": true
+    },
+    {
+      "path": "src/wallet/connection.js",
+      "servedBytes": 8779,
+      "servedSHA256": "55b4e8bc430b6312ac0b7e802e49f78c15492397c711cfadf0c0047eb6555703",
+      "sourceBytes": 8779,
+      "sourceSHA256": "55b4e8bc430b6312ac0b7e802e49f78c15492397c711cfadf0c0047eb6555703",
+      "match": true
+    },
+    {
+      "path": "src/wallet/providers.js",
+      "servedBytes": 7515,
+      "servedSHA256": "0742b776c08b27439245f914f44bb752ee92276a4e2f0168711a1cbad00b1067",
+      "sourceBytes": 7515,
+      "sourceSHA256": "0742b776c08b27439245f914f44bb752ee92276a4e2f0168711a1cbad00b1067",
+      "match": true
+    },
+    {
+      "path": "src/wallet/testnet-config.js",
+      "servedBytes": 4428,
+      "servedSHA256": "968383268545c07a8709cb2efd938d006ac4dfd5c878a8b76f1860217246d08c",
+      "sourceBytes": 4428,
+      "sourceSHA256": "968383268545c07a8709cb2efd938d006ac4dfd5c878a8b76f1860217246d08c",
+      "match": true
+    },
+    {
+      "path": "src/wallet/transfer.js",
+      "servedBytes": 17292,
+      "servedSHA256": "e3c4aa7395adcc92909318e7eab785971e5ff3f6e8281fd3f364f440d14e4a31",
+      "sourceBytes": 17292,
+      "sourceSHA256": "e3c4aa7395adcc92909318e7eab785971e5ff3f6e8281fd3f364f440d14e4a31",
+      "match": true
+    },
+    {
+      "path": "src/wallet/ui.js",
+      "servedBytes": 7853,
+      "servedSHA256": "561c50e17937b5ad259bbff967a5f73c68e5ce9c3b1cc7cfbfb42696a261eccb",
+      "sourceBytes": 7853,
+      "sourceSHA256": "561c50e17937b5ad259bbff967a5f73c68e5ce9c3b1cc7cfbfb42696a261eccb",
+      "match": true
+    },
+    {
+      "path": "src/wallet/verification.js",
+      "servedBytes": 21667,
+      "servedSHA256": "ee15066a9de529fcf1ac8daffc72db8386f1c3396513569058e556cee0262ebe",
+      "sourceBytes": 21667,
+      "sourceSHA256": "ee15066a9de529fcf1ac8daffc72db8386f1c3396513569058e556cee0262ebe",
+      "match": true
+    },
+    {
+      "path": "src/wallet/view.js",
+      "servedBytes": 4832,
+      "servedSHA256": "ac75c69ce93b02c9dc851d634d7140ba6cb9e603850c30d2b7323ab7ed2d0bcb",
+      "sourceBytes": 4832,
+      "sourceSHA256": "ac75c69ce93b02c9dc851d634d7140ba6cb9e603850c30d2b7323ab7ed2d0bcb",
+      "match": true
+    },
+    {
+      "path": "src/core/networks.js",
+      "servedBytes": 4891,
+      "servedSHA256": "dd660ee26646aa2cd1f32787320178746305b0cec21c66690ade2d41d1b4d2b9",
+      "sourceBytes": 4891,
+      "sourceSHA256": "dd660ee26646aa2cd1f32787320178746305b0cec21c66690ade2d41d1b4d2b9",
+      "match": true
+    },
+    {
+      "path": "src/core/rpc.js",
+      "servedBytes": 7465,
+      "servedSHA256": "edd0a43cca845caf6940b2024ec12305da567a3136f2ddc60fdee56ded480f78",
+      "sourceBytes": 7465,
+      "sourceSHA256": "edd0a43cca845caf6940b2024ec12305da567a3136f2ddc60fdee56ded480f78",
+      "match": true
+    },
+    {
+      "path": "src/core/hex.js",
+      "servedBytes": 3544,
+      "servedSHA256": "77b4671e72f569ec5b2a0aa8682892f9c2ef1cfe2c6c7516a92f125b08401f97",
+      "sourceBytes": 3544,
+      "sourceSHA256": "77b4671e72f569ec5b2a0aa8682892f9c2ef1cfe2c6c7516a92f125b08401f97",
+      "match": true
+    },
+    {
+      "path": "src/core/abi.js",
+      "servedBytes": 5173,
+      "servedSHA256": "228adfb1a7e712f261dd324e1361bea1046431bb1cd26b8ed3d9af7f8efcd95b",
+      "sourceBytes": 5173,
+      "sourceSHA256": "228adfb1a7e712f261dd324e1361bea1046431bb1cd26b8ed3d9af7f8efcd95b",
+      "match": true
+    },
+    {
+      "path": "src/core/keccak.js",
+      "servedBytes": 2524,
+      "servedSHA256": "c6a8b3053f4ea511f3d287fbfec4898f97b4f5e6b3052be046beb02ab01ce1d0",
+      "sourceBytes": 2524,
+      "sourceSHA256": "c6a8b3053f4ea511f3d287fbfec4898f97b4f5e6b3052be046beb02ab01ce1d0",
+      "match": true
+    }
+  ],
+  "deployRecord": {
+    "id": "6b2977b541ad978b68ce72f5",
+    "state": "ready",
+    "currentDeployAtCheck": true,
+    "published_at": "2026-12-21T19:02:25.994Z",
+    "commit_ref": null,
+    "branch": null
+  },
+  "additionalReads": [
+    {
+      "path": "src/web/wallet-testnet.html?lang=en",
+      "baseURL": "https://6b2977b541ad978b68ce72f5--tapemind-demo.netlify.app/",
+      "receivedUTC": "2026-12-21T20:42:17+00:00",
+      "bytes": 10046,
+      "sha256": "9d8cd8255ea392f195fcd6c4455840bd1b10461b53e9f068f4ddfb46d76314c7"
+    },
+    {
+      "path": "src/wallet/ui.js",
+      "baseURL": "https://6b2977b541ad978b68ce72f5--tapemind-demo.netlify.app/",
+      "receivedUTC": "2026-12-21T20:42:17+00:00",
+      "bytes": 7853,
+      "sha256": "561c50e17937b5ad259bbff967a5f73c68e5ce9c3b1cc7cfbfb42696a261eccb"
+    },
+    {
+      "path": "src/wallet/testnet-config.js",
+      "baseURL": "https://6b2977b541ad978b68ce72f5--tapemind-demo.netlify.app/",
+      "receivedUTC": "2026-12-21T20:42:17+00:00",
+      "bytes": 4428,
+      "sha256": "968383268545c07a8709cb2efd938d006ac4dfd5c878a8b76f1860217246d08c"
+    },
+    {
+      "path": "src/wallet/transfer.js",
+      "baseURL": "https://6b2977b541ad978b68ce72f5--tapemind-demo.netlify.app/",
+      "receivedUTC": "2026-12-21T20:42:17+00:00",
+      "bytes": 17292,
+      "sha256": "e3c4aa7395adcc92909318e7eab785971e5ff3f6e8281fd3f364f440d14e4a31"
+    },
+    {
+      "path": ".netlify/scripts/hud?variant=public",
+      "baseURL": "https://tapemind-demo.netlify.app/",
+      "receivedUTC": "2026-12-21T20:42:22+00:00",
+      "bytes": 36372,
+      "sha256": "e95ffbce975f3d2116600bac386ae97853a2fbf8e40bcf1059144a94de425333"
+    }
+  ]
+}

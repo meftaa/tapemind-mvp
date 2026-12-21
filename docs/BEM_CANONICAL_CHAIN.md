@@ -1,5 +1,7 @@
 # TapeOut BEM chain decision
 
+**22 December follow-up.** [Two bridge deliveries](review/bem/UPDATE.md) reconcile gross amounts, fees and net credits in both directions. [Sampled controller records](review/bem/summary.md) show the same 3-of-5 threshold and owner set at two blocks. The remaining governance, deployed source and issuer questions still block production. No canonical chain has been selected.
+
 **Recommendation for owner review on 22 December 2026, Dhaka.** Treat BNB Smart Chain (BSC, 56) as the likely origin of TapeOut BEM. Treat X Layer (196) as a separate bridged representation. The BSC token's immutable minter is the mining pool, the BSC adapter points at that token, the two bridge peers point at each other, and the adapter held exactly the observed X Layer supply in two snapshots. This supports an origin and representation distinction. It cannot establish the publisher's policy or guarantee continued backing.
 
 **Decision pending.** `canonicalChain = null`, `canonicalToken = null` (TODO(owner)). No production configuration was filled. Neither mainnet is an accepted transfer network. TMTEST on BSC Testnet (97) remains a different token. [BemFoundation/BEM](https://github.com/BemFoundation/BEM/blob/main/README.md) describes TRC20 BEMT and BEMPIRE. Its repository title is a name collision. Exclude it from TapeOut evidence.

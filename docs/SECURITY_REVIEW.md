@@ -1,5 +1,7 @@
 # Wallet and local server control review
 
+**22 December 2026 · Demo wallet hold.** Do not connect or sign on the demo. The [origin review](review/metamask/UPDATE.md) is open. The [W14 type-2 replay](../tools/receipt/README.md) compares existing evidence only. The confirmation is owner-reported, not run here. The exact wallet observations and receipt-block runtime are missing. No repeat transfer is requested. See [later metadata](review/token/metadata.md) and [design-only spending controls](LIMITS_DESIGN.md).
+
 **Internal review, not an external audit.** The independent security sign-off remains **BLOCKED**. The checks here cover stated controls, offline wallet behavior, local HTTP responses and source references. They do not establish the absence of Critical or High findings. No independent severity assessment, live extension testing or live transaction was performed in this review. Production remains disabled.
 
 ## What needs protection

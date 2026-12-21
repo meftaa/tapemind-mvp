@@ -1,10 +1,14 @@
 # TapeMind — Local Sandbox OS & Read‑Only Circuit Verifier
 
+**22 December 2026 · Review in progress.** Do not connect a wallet or sign on the demo. The [origin warning](docs/review/metamask/UPDATE.md) is unresolved. This revision pauses wallet discovery and controls on the demo hostname and its Netlify deploy aliases. The earlier hosted build was checked separately. A Git update alone does not establish what is served.
+
+The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fields. It cannot establish the exact wallet settings. See [factory history](docs/review/factory/UPDATE.md), [BEM bridge samples](docs/review/bem/UPDATE.md), [proposed limits](docs/LIMITS_DESIGN.md) and the [mainnet decision record](MAINNET_READINESS.md). Production remains disabled.
+
 **A community-built prototype that checks a circuit before anyone trusts it.**
 TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Mainnet writes, signing and payments are disabled by design. A separate **BSC Testnet-only** wallet flow (test token TMTEST, **NOT BEM**) lets the owner send user-confirmed test transfers.
 
 [![Status](https://img.shields.io/badge/status-community%20prototype-1b49c9)](#1-project-overview)
-[![Tests](https://img.shields.io/badge/tests-1037%2F1037%20passing-15803d)](#9-testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-1118%2F1118%20passing-15803d)](#9-testing-instructions)
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-Netlify-00ad9f?logo=netlify&logoColor=white)](https://tapemind-demo.netlify.app)
 [![Live actions](https://img.shields.io/badge/live%20actions-DISABLED-b91c1c)](#10-safety-boundary--security)
@@ -25,7 +29,7 @@ TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches 
 | Health check (JSON) | https://tapemind-demo.netlify.app/api/os/overview |
 | Spend‑cap circuit, amount 9 vs cap 12 | https://tapemind-demo.netlify.app/api/os/eval-spend-cap?amount=9&cap=12 |
 | Gate 3 Guardian demo | https://tapemind-demo.netlify.app/api/os/gate3-demo |
-| Testnet wallet page (BSC Testnet only, TMTEST, NOT BEM) | https://tapemind-demo.netlify.app/src/web/wallet-testnet.html |
+| Demo wallet access on hold | [Origin review](docs/review/metamask/UPDATE.md) |
 | Wallet docs and QA record | [`docs/WALLET.md`](docs/WALLET.md), [`docs/WALLET_TESTNET.md`](docs/WALLET_TESTNET.md) |
 | Full technical README | [`docs/TECHNICAL_README.md`](docs/TECHNICAL_README.md) |
 
@@ -34,7 +38,7 @@ Verify it yourself in under a minute:
 ```bash
 git clone https://github.com/meftaa/tapemind-mvp.git
 cd tapemind-mvp
-npm test        # 1037 tests, no network needed
+npm test        # 1118 tests, no network needed
 npm start       # http://127.0.0.1:5173
 ```
 
@@ -228,7 +232,7 @@ npm run os:matrix:check
 
 | Environment | Result |
 |---|---|
-| Debian GNU/Linux 13.7 x86_64, kernel 6.18.64 | 1037 / 1037 passed on each of Node v20.20.2 (npm 10.8.2), v22.24.0 (npm 10.9.9) and v24.24.0 (npm 11.21.3) |
+| Debian GNU/Linux 13.7 x86_64, kernel 6.18.64 | 1118 / 1118 passed on each of Node v20.20.2 (npm 10.8.2), v22.24.0 (npm 10.9.9) and v24.24.0 (npm 11.21.3) |
 | Windows PowerShell 5.1 | Pre-mainnet ZIP, 1037/1037 and follow-up checks passed (owner-reported, not run here). Exact Node/npm versions and the new adapter check remain open. |
 | `arena:check`, `os:manifests:check`, `os:matrix:check` | All passed |
 | `wallet:config:testnet` / `wallet:config` | 0 / 3 expected. Production stays disabled. |

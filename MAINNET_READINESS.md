@@ -1,7 +1,7 @@
 # Mainnet decision record
 
 **BLOCKED · 22 December 2026, Dhaka · MEFTA**
-Review base `meftaa/tapemind-mvp` at `d687a394a35bf0961554b9829db779bbb59c0f6e`. The [Netlify runtime update](BUILD_NOTES.md) covers the sandbox and testnet only. Production transfers remain disabled in code. No payment authority, release permission or Gate 3 acceptance follows from the test count.
+Review base `meftaa/tapemind-mvp` at `0bd5102f9abe16009f51bf91c3b36e45202c7cd3`. The [Netlify runtime update](BUILD_NOTES.md) covers the sandbox and testnet only. Production transfers remain disabled in code. No payment authority, release permission or Gate 3 acceptance follows from the test count.
 
 **First action.** Preserve recipient B's testnet verification. [Follow the owner runbook](docs/TESTNET_OPS.md) on **26 December at 15:00 Dhaka** if the exact files and configuration still match. Publication must occur from **26 December 14:55 until strictly before 27 December 15:07 Dhaka**. That is 26 December 08:55 to 27 December 09:07 UTC, end excluded. Sequence 2 expires 2 January 2027 at 14:00 Dhaka.
 
@@ -19,14 +19,15 @@ PASS covers the specific check or deliverable listed. FAIL means a known conditi
 | Future rollover implementation | PASS | Opt-in overlapping signed pairs, strict mirror agreement and no recipient union. Existing config and URL still use single-file mode. |
 | Future list content, signing, hosting and review | OWNER | Select endpoint and sequence floor. Only the owner signs on their PC and reviews the new digest before adoption. Plan sequence 3 before January 2. |
 | Durable sequence policy | BLOCKED | The implementation does not remember the highest list across fresh sessions. Define revocation, freshness and rollback policy before relying on production authorization. [Control review](docs/SECURITY_REVIEW.md) |
-| W14 one-unit MetaMask retest | OWNER | Compare gas limit, price, UI estimate and ceiling, wallet and receipt using [section 3](docs/TESTNET_OPS.md). Return public transaction hash and redacted values. Original extension QA is owner-reported, not run here. |
+| W14 corrected one-unit request | BLOCKED | [Offline replay](tools/receipt/README.md) confirms the type-2 public fields. Missing unedited wallet values and historical runtime. Wallet interaction was owner-reported, not run here. No repeat. |
+| Demo wallet origin | BLOCKED | [Observed differences and review](docs/review/metamask/UPDATE.md). Hold connections and signing pending classification and host reconciliation. The source hold needs separate deployment verification. |
 | Bitget Q1–Q14 | OWNER | Optional for the current TMTEST prototype. A claim of tested Bitget support requires an owner run. Document scope and any exclusions. All extension actions stay with the owner. |
 | Fresh factory state and two upgrades | PASS | [Readbacks and receipts](docs/FACTORY_FOLLOWUP.md) identify implementation `0x51535d8e…` at 140686712 and upgrades at 129161678 and 132388725. |
-| Reviewed pin, implementation history and code | BLOCKED | Obtain the three source records, original deployment block and full event history using the [factory checks](docs/FACTORY_FOLLOWUP.md). Review before changing the pin. |
+| Reviewed pin, implementation history and code | BLOCKED | [Original creations](docs/review/factory/UPDATE.md) and sampled transitions confirmed. Obtain three source matches and complete event history using the [factory checks](docs/FACTORY_FOLLOWUP.md). Review before changing the pin. |
 | POPCOUNT8 behavior | PASS | [BSC #3151](docs/evidence/factory/live-3151-140686717.json) matched all 256 inputs at block 140686717 only. |
 | Clean implementation and sealed factory | FAIL | The observed implementation differs from the reviewed expectation and the factory reports unsealed. Both warnings remain. A zero beacon owner does not seal the factory. |
 | Historical date provenance | BLOCKED | Research snapshot December 8 and historical block December 16 describe different events. The original build clock lacks an independent time record. [Date analysis](docs/FACTORY_FOLLOWUP.md) |
-| BEM origin and governance evidence | PASS | [BEM table](docs/BEM_CANONICAL_CHAIN.md) covers two chains, owner lists, threshold, adapter, minting, indexed holders and sample liquidity. BSC is a candidate origin. BEMT is excluded. |
+| BEM origin and governance evidence | PASS | [BEM table](docs/BEM_CANONICAL_CHAIN.md) covers two chains, owner lists, threshold, adapter, minting, indexed holders and sample liquidity. The [controller checks](docs/review/bem/summary.md) and [two deliveries](docs/review/bem/UPDATE.md) support BSC as a candidate origin. BEMT is excluded. |
 | Bridge source and publisher confirmation | BLOCKED | Verify adapter and X Layer sources and authority. The claims of no official testnet and no recipient registry remain the TapeOut team's word, not proof. Return the records requested in the BEM table. |
 | Choose canonical chain, contract, decimals and recipients | OWNER | Record the exact deployment and approved sources in writing after review. No production address was selected. |
 | Gate 3 local checks, authentication and stop | PASS | [Gap table and drill](docs/GATE3_REVIEW.md). Complete replay, subsequent fixture watch, exact approval scope, OS enrollment, separate stop. LOCAL ONLY — NOT TAPED OUT. |
@@ -35,10 +36,10 @@ PASS covers the specific check or deliverable listed. FAIL means a known conditi
 | Wallet controls, provider references and HTTP restrictions | PASS | [Internal review](docs/SECURITY_REVIEW.md). A final network and evidence check, config binding, loopback server, origin checks, CSP and dependency inventory have local evidence. |
 | Wallet identity and actual host behavior | BLOCKED | Provider labels remain self-reported. The MetaMask main identifier has a primary source. Bitget rdns lacks confirmation. Verify actual release hosting and extension behavior before reliance. |
 | Independent security assessment and severity closure | BLOCKED | The internal review is not an external audit. Obtain an independent written scope tied to the reviewed tree, findings with severity, remediation and retest results. Absence of Critical or High findings has not been established. |
-| Enforced transaction and daily limits | BLOCKED | Specify state, units, day boundary, concurrency, recovery, revocation and wallet or on-chain enforcement. The simulation ledger does not enforce limits on a wallet. |
-| Linux regression suite and consistency | PASS | [Release test log](TEST_OUTPUT.txt). 1037/1037 on each of three Node versions. All 73 manifests, role matrix and Arena report reproduced. |
+| Enforced transaction and daily limits | BLOCKED | Review the [proposed model](docs/LIMITS_DESIGN.md), decide its unset inputs, implement authoritative enforcement and independently test it. The simulation ledger does not enforce limits on a wallet. |
+| Linux regression suite and consistency | PASS | [Release test log](TEST_OUTPUT.txt). 1118/1118 on each of three Node versions. All 73 manifests, role matrix and Arena report reproduced. |
 | Windows platform evidence | OWNER | Pre-mainnet tests passed on Windows (owner-reported, not run here). Record the Windows build, Node, npm, current adapter result and console permissions per the [Windows checks](HANDOVER.md). |
-| Merge, publication and binding to final content | OWNER | Inspect the patches against the current branch. Recheck all changed files, CI, published digest and served bytes after any owner-approved change. Only the owner merges or pushes. |
+| Deployment and source identity | BLOCKED | Bind the exact reviewed release to a deployment and reconcile all served bytes, CI and host additions. Publication to GitHub does not resolve this. |
 
 ## Draft only
 

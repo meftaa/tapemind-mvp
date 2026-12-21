@@ -1,5 +1,9 @@
 # TapeMind handover · 22 December 2026, Dhaka
 
+**22 December 2026 · Review in progress.** Do not connect a wallet or sign on the demo. The [origin warning](docs/review/metamask/UPDATE.md) is unresolved. This revision pauses wallet discovery and controls on the demo hostname and its Netlify deploy aliases. The earlier hosted build was checked separately. A Git update alone does not establish what is served.
+
+The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fields. It cannot establish the exact wallet settings. See [factory history](docs/review/factory/UPDATE.md), [BEM bridge samples](docs/review/bem/UPDATE.md), [proposed limits](docs/LIMITS_DESIGN.md) and the [mainnet decision record](MAINNET_READINESS.md). Production remains disabled.
+
 **MEFTA / meftaa · Netlify integration · mainnet blocked**
 
 This source includes the Netlify function fix and its offline regression check. Run `npm test` in the project root. On Windows PowerShell use `npm.cmd test`. Do not reapply the original five patches to a checkout that already includes these changes. The ZIP, patches and reports mentioned below refer to the earlier pre-mainnet archive. See [build notes](BUILD_NOTES.md) for the deployment record.
@@ -14,7 +18,7 @@ The code starts from GitHub `meftaa/tapemind-mvp` main at `d687a394a35bf0961554b
 2. [Testnet instructions](docs/TESTNET_OPS.md). The Dec 26 reminder is a notification only. Sequence 1 remains active in the shipped tree. Sequence 2 is signed and pending. Publish only during the stated window. No signing or wallet interaction is needed to host this existing file.
 3. [Factory evidence](docs/FACTORY_FOLLOWUP.md) and [BEM research](docs/BEM_CANONICAL_CHAIN.md). Read-only observations are block-specific. Both original warnings and the factory pin remain.
 4. [Gate 3 review](docs/GATE3_REVIEW.md) and [internal control review](docs/SECURITY_REVIEW.md). Sandbox approvals cannot authorize live action.
-5. [Roadmap](docs/ROADMAP.md), [defect ledger](docs/DEFECT_LEDGER.md), [TMTEST evidence](docs/TMTEST_EVIDENCE.md) and [test record](TEST_OUTPUT.txt). The six reports in the ZIP's sibling `reports/` folder distinguish intermediate results from release results.
+5. [Roadmap](docs/ROADMAP.md), [defect ledger](docs/DEFECT_LEDGER.md), [TMTEST evidence](docs/TMTEST_EVIDENCE.md) and [test record](TEST_OUTPUT.txt). The earlier pre-mainnet archive contains its own historical reports.
 
 ### Time-sensitive owner action
 
@@ -40,7 +44,7 @@ npm.cmd run wallet:config
 $LASTEXITCODE
 ```
 
-Return the exact versions, OS build, ZIP SHA-256, test summary, check exit codes and printed statuses. Expect 1037 passes, no failures or skips, three successful consistency checks, then 0 for testnet and 3 for production. Run `npm.cmd start` to open `http://127.0.0.1:5173` on the same machine. Complete the owner-only exercises separately. Do not share credentials or private console state.
+Return the exact versions, OS build, ZIP SHA-256, test summary, check exit codes and printed statuses. Expect 1118 passes, no failures or skips, three successful consistency checks, then 0 for testnet and 3 for production. Run `npm.cmd start` to open `http://127.0.0.1:5173` on the same machine. Complete the owner-only exercises separately. Do not share credentials or private console state.
 
 ## Historical patch review for the original archive only
 

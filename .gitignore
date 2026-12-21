@@ -8,3 +8,6 @@ node_modules/
 .tapemind-console/
 .env
 .env.*
+
+# Local records for the receipt CLI
+/tools/receipt/observed.json
