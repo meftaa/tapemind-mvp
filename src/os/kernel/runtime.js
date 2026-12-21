@@ -25,6 +25,11 @@ export function createRuntime({ registry, clock, evidence, humanConsole = null, 
   if (!registry || !clock || !evidence) throw new TypeError('runtime needs a registry, clock and evidence log');
   const lim = { ...DEFAULT_LIMITS, ...limits };
   const stores = new Map();
+  // Only results returned by the runtime count. An imported log or a report's
+  // self-hash alone cannot attest that these roles ran here, in this order.
+  let verificationDigest = null;
+  let watchDigest = null;
+  let evidenceRevision = 0;
   const ledger = simLedger ?? createSimLedger({ accounts: { 'sim:treasury': 10_000, 'sim:operator': 1_000, 'sim:vendor': 0, 'sim:pool': 5_000 } });
   const counters = { invocations: 0, completed: 0, failed: 0, denied: 0, liveBlocked: 0, byRole: {} };
   const sys = { type: 'system', id: 'runtime' };
@@ -73,6 +78,13 @@ export function createRuntime({ registry, clock, evidence, humanConsole = null, 
       },
       isVetoed(subject) { require('read.approvals'); return humanConsole ? humanConsole.isVetoed(subject) : false; },
       stopState: () => ({ stopped: humanConsole ? humanConsole.isStopped() : false }),
+      gateEvidence(verification, watch) {
+        require('read.evidence');
+        return {
+          verifier: Boolean(verificationDigest && verification && verificationDigest === hashOf(verification)),
+          watcher: Boolean(watchDigest && watch && watchDigest === hashOf(watch)),
+        };
+      },
       evidenceView(filter) { require('read.evidence'); return evidence.entries(filter); },
       evidenceVerify() { require('read.evidence'); return evidence.verify(); },
       state: {
@@ -129,6 +141,14 @@ export function createRuntime({ registry, clock, evidence, humanConsole = null, 
       evidence.append(sys, 'blocked_by_revocation', { role: m.key });
       throw new PermissionDenied(`${m.unitId}: permissions revoked by a human`);
     }
+    if (m.key === 'treasury' && ['approve', 'propose-grant'].includes(input?.action)) humanConsole.requireOperator(opts.human.by);
+    const tracksGate = m.key === 'verifier' || m.key === 'watcher';
+    if (tracksGate) {
+      if (m.key === 'verifier') verificationDigest = null;
+      watchDigest = null;
+      evidenceRevision++;
+    }
+    const revision = evidenceRevision;
     bump(m.key, 'invocations');
     evidence.append(m.mode === 'human-controlled' ? { type: 'human', id: opts.human.by } : callerActor, 'role_invoked', { role: m.key, unitId: m.unitId, inputHash: hashOf(input ?? {}), caller });
     const ctx = makeCtx(entry, opts);
@@ -139,6 +159,10 @@ export function createRuntime({ registry, clock, evidence, humanConsole = null, 
       const result = clone(out);
       bump(m.key, 'completed');
       evidence.append({ type: 'role', id: m.unitId }, 'role_completed', { role: m.key, outputHash: hashOf(result ?? {}), steps: ctx.steps() });
+      if (tracksGate && revision === evidenceRevision) {
+        if (m.key === 'verifier') verificationDigest = hashOf(result.verification);
+        else if (verificationDigest) watchDigest = hashOf(result);
+      }
       return result;
     } catch (e) {
       bump(m.key, 'failed');

@@ -22,6 +22,8 @@ test('OS-L2 tapemind os run: waits without an operator, ELIGIBLE with one; expor
   const dir = mkdtempSync(join(tmpdir(), 'tm-cli-'));
   try {
     assert.equal(run(dir, 'run', '--goal', GOAL).status, 4);
+    assert.notEqual(run(dir, 'run', '--goal', GOAL, '--operator', 'Test Operator', '--approve', 'policy,release').status, 0);
+    assert.equal(run(dir, 'enroll', '--by', 'Test Operator', '--state', join(dir, '.tapemind-os-state')).status, 0);
     const out = join(dir, 'wf.json'); const ev = join(dir, 'ev.json');
     const r = run(dir, 'run', '--goal', GOAL, '--operator', 'Test Operator', '--approve', 'policy,release', '--out', out, '--evidence-out', ev);
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -38,6 +40,8 @@ test('OS-L3 stop and resume need a named human and persist in the state folder',
     assert.equal(run(dir, 'stop', '--by', 'Test Operator', '--reason', 'drill').status, 0);
     const blocked = run(dir, 'run', '--goal', GOAL, '--operator', 'Test Operator', '--approve', 'policy,release');
     assert.match(blocked.stdout, /STOPPED_BY_HUMAN/);
+    assert.notEqual(run(dir, 'resume', '--by', 'Test Operator').status, 0);
+    assert.equal(run(dir, 'enroll', '--by', 'Test Operator', '--state', join(dir, '.tapemind-os-state')).status, 0);
     assert.equal(run(dir, 'resume', '--by', 'Test Operator', '--reason', 'done').status, 0);
     assert.equal(run(dir, 'run', '--goal', GOAL, '--operator', 'Test Operator', '--approve', 'policy,release').status, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }

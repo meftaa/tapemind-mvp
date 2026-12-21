@@ -11,6 +11,7 @@
 import { bootSandbox } from '../boot.js';
 import { policyHash, normalizePolicy } from '../circuit/policy.js';
 import { createVersionStore } from '../circuit/versions.js';
+import { guardianSubject } from '../roles/03-guardian/index.js';
 import { hashOf } from '../kernel/canon.js';
 
 export const WORKFLOW_FORMAT = 'tapemind-os-workflow/1';
@@ -39,7 +40,7 @@ export async function runWorkflow(o = {}) {
   const { runtime: rt, human, evidence, clock } = sb;
   const stages = [];
   const humanGates = [];
-  const out = { format: WORKFLOW_FORMAT, environment: 'sandbox', goal: String(o.goal ?? ''), limits: o.limits ?? {}, stages, humanGates, liveActions: 'DISABLED', statement: NOTHING_LIVE };
+  const out = { format: WORKFLOW_FORMAT, operatorMode: human.mode, environment: 'sandbox', goal: String(o.goal ?? ''), limits: o.limits ?? {}, stages, humanGates, liveActions: 'DISABLED', statement: NOTHING_LIVE };
   const finish = (status, extra = {}) => {
     Object.assign(out, extra, { status });
     out.evidence = { entries: evidence.length, head: evidence.head(), chain: evidence.verify() };
@@ -123,25 +124,26 @@ export async function runWorkflow(o = {}) {
   if (ver.verified) versions.markVerified(v.version, ver.reportHash);
 
   // 7. Human gate: release approval of the exact subject; then Guardian decides (fail closed).
-  const relSubject = { action: 'release', ...subject };
+  const expiresAt = new Date(clock.peekMs() + 7 * 24 * 3600_000).toISOString();
+  const scope = { action: 'release', expiresAt, permissions: [] };
+  const relSubject = guardianSubject(subject, ver, watch, scope);
   let releaseApproval = null;
   if (o.decisions?.release && ver.verified) {
     releaseApproval = human.approve({ by: o.operator, scope: 'release', subject: relSubject, note: 'workflow release approval (live release stays disabled)' });
     humanGates.push({ gate: 'release', subject: hashOf(relSubject), state: 'APPROVED', by: o.operator, approvalId: releaseApproval.id });
   } else humanGates.push({ gate: 'release', subject: hashOf(relSubject), state: ver.verified ? 'NOT_GIVEN' : 'NOT_REQUESTED_UNVERIFIED' });
-  const expiresAt = new Date(clock.peekMs() + 7 * 24 * 3600_000).toISOString();
   const gate = await rt.invoke('main', { tasks: [
-    { id: 'gate', role: 'guardian', input: { subject, verification: ver, watch, scope: { action: 'release', expiresAt, permissions: [] }, approval: releaseApproval } },
+    { id: 'gate', role: 'guardian', input: { subject, verification: ver, watch, scope, approval: releaseApproval } },
     { id: 'conflicts', role: 'super', deps: ['gate'], input: { outputs: [{ ...check.outputs.verify, kind: 'verification' }, { $from: 'gate' }] } },
   ] });
   stage('guardian-and-conflicts', { by: 'main', statusView: gate.statusView });
   const g = gate.outputs.gate;
-  out.guardian = { decision: g.decision, failed: g.failed, releaseAction: g.releaseAction, limitation: g.limitation };
+  out.guardian = { decision: g.decision, subject: g.subject, operatorMode: g.operatorMode, failed: g.failed, releaseAction: g.releaseAction, limitation: g.limitation };
   out.conflicts = gate.outputs.conflicts?.conflicts ?? null;
 
   // 8. Sandbox promotion (pointer only) needs Guardian eligibility AND a separate named human promotion approval.
   if (g.decision === 'ELIGIBLE_LIVE_ACTION_DISABLED' && o.decisions?.promotion) {
-    const promoSubject = { action: 'promotion', ...subject };
+    const promoSubject = guardianSubject(subject, ver, watch, { ...scope, action: 'promotion' });
     const pa = human.approve({ by: o.operator, scope: 'promotion', subject: promoSubject, note: 'sandbox pointer promotion' });
     humanGates.push({ gate: 'promotion', subject: hashOf(promoSubject), state: 'APPROVED', by: o.operator, approvalId: pa.id });
     out.promotion = versions.promote(v.version, { guardianDecision: g, approvalCheck: human.verify(pa, { scope: 'promotion', subject: promoSubject }) });

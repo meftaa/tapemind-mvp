@@ -1,5 +1,7 @@
 # TapeMind Verifier (MVP)
 
+> **Version note, 22 December 2026.** Older test counts and dates describe their original milestones. Statements that BEM was mock-tested only with transfers disabled refer to the historical BEM flow. Production remains disabled. The separate owner-reviewed TMTEST flow operates only on BSC Testnet 97. See [current testnet operations](TESTNET_OPS.md) and [mainnet blockers](../MAINNET_READINESS.md).
+
 A read-only tool that checks a TapeOut circuit against a spec you declare, exports a reproducible report, and watches the circuit for drift afterwards.
 
 > **This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.**
@@ -197,7 +199,6 @@ Requires Node.js; `package.json` declares Node.js `>=20`. For this package's own
 cd tapemind-mvp
 npm test                      # whole suite, no network access needed (count and versions in TEST_OUTPUT.txt; baseline 163-test package: 163/163 on Node 22.23.5 Linux here, on Node 20.20.2 Linux from an independent fresh extraction, and on Windows PowerShell 5.1 Node v26.13.0, both user-reported; the earlier 152-test package was owner-reported 152/152 on Windows PowerShell, Node.js version not captured, and 152/152 on Node 20.20.2 Linux from an independent review; the earlier 145-test package was owner-reported 145/145 on Windows PowerShell and Node 20.20.2 Linux; the earlier 138-test package was owner-reported on Node 20.20.2 Linux and Windows PowerShell)
 npm start                     # web UI on http://127.0.0.1:5173 (local only)
-HOST=0.0.0.0 ALLOWED_HOSTS=your.preview.host npm start   # opt-in: serve to a browser preview or another machine
 npm run sample-report         # regenerates examples/reports/sample-mock-*.{json,txt}
 node bin/tapemind.js help
 npm run os:roles              # TapeMind OS sandbox: list the 73 role units
@@ -237,7 +238,7 @@ What could still go wrong on a live run, and what you would see:
 
 ### Web UI hosting
 
-By default the UI server binds to `127.0.0.1`, so it is only reachable from the same machine. To use it from a browser preview (for example an Arena-style preview) or another machine, start it with `HOST=0.0.0.0` and list the preview's hostname in `ALLOWED_HOSTS` (comma-separated). Requests with any other `Host` header get HTTP 421, which blocks DNS-rebinding access. The server only serves the static UI files: there is no API, no secrets and no transaction method behind it. `PORT` changes the port (default 5173). The build environment for this MVP has no browser preview, so the UI has not been opened through one.
+Start the local UI with `npm start`. It listens only on `127.0.0.1`. Set `PORT` to change the default 5173. The old `HOST` and `ALLOWED_HOSTS` overrides no longer apply. Static files and the read-only OS API use the same listener, which requires a loopback Host on the actual port and a matching HTTP Origin if supplied. Local access does not authenticate a user. See [the control review](SECURITY_REVIEW.md).
 
 ### Watch
 

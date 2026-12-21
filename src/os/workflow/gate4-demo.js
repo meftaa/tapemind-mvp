@@ -2,7 +2,7 @@
 // Runs real Gate 4 role units (Oracle, Gas-Fee, Shadow, Restricted Executor in shadow/canary/live-disabled
 // modes, Phoenix, Healer) plus optional Role 08 Emergency Stop inside an ephemeral local sandbox.
 // Live execution is permanently DISABLED.
-import { bootSandbox } from '../boot.js';
+import { bootDemoSandbox } from '../boot.js';
 import { DEFAULT_CLOCK, NOTHING_LIVE } from './pipeline.js';
 import { createBudget } from '../kernel/budget.js';
 import { exampleCandidate, SPEND_CAP_POLICY } from '../roles/_shared.js';
@@ -36,7 +36,7 @@ export async function runGate4Demo(o = {}) {
   const operator = String(o.operator ?? 'Local Operator').trim();
   const triggerStop = Boolean(o.triggerStop);
 
-  const sb = await bootSandbox({ clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ clockStart: DEFAULT_CLOCK });
   const expiresAt = new Date(sb.clock.peekMs() + 24 * 3600_000).toISOString();
   const budget = { perTxCap, dailyCap };
   const allowList = ['sim:vendor'];
@@ -173,6 +173,7 @@ export async function runGate4Demo(o = {}) {
     gate: 'Gate 4',
     name: 'Shadow & Simulated Execution',
     environment: 'sandbox',
+    operatorMode: sb.human.mode,
     liveActions: 'DISABLED',
     statement: NOTHING_LIVE,
     overallStatus,

@@ -1,6 +1,8 @@
 # Wallet feature: TESTNET-ONLY validation
 
-**Status of this package.** Mock-tested only. Every canonical BEM value is unset in both configurations, transfers are off, and **mainnet (production) transfers are disabled in the code** (`PRODUCTION_TRANSFERS_PERMITTED_IN_CODE = false` in `src/wallet/config.js`; no config value, review record, page attribute or flag can change it). No browser, MetaMask, Bitget Wallet, testnet, Windows or Node 20 run has happened, and no real funds or BEM were used. The owner test token (section B) has **not** been deployed, no test network has been chosen, and no key has been generated or used by TapeMind. This document is what the owner fills in and runs. Nothing here is enabled until the owner supplies and approves the exact testnet values. Mainnet is not prepared: it waits for the owner's separate written approval after the testnet results and a security review.
+**Current status, 22 December 2026 in Dhaka.** The owner-reviewed TMTEST configuration supports only user-confirmed BSC Testnet transfers on chain 97. The active file is sequence 1. Sequence 2 is signed and pending. See [the owner runbook](TESTNET_OPS.md) and [the new receipt checks](TMTEST_EVIDENCE.md). Earlier MetaMask browser QA was owner-reported, not run here. No new transfer was made. Mainnet remains disabled in code, with canonical BEM inputs unset. No owner should repeat the deployment.
+
+**Historical context.** The initial checklist predates the deployment record below. The initial status text, old configuration table and uncompleted-step language in the previous document conflicted with the handover and the actual testnet settings. The table now describes the initial state only. Refer to [BEM research](BEM_CANONICAL_CHAIN.md) for new evidence.
 
 ## BEM inputs: what is known (updated 2026-12-20)
 
@@ -39,7 +41,7 @@ Mainnet values are never copied into the testnet configuration. Testnet mode ref
 | Supply | 1,000,000 TMTEST, fixed | **1,000,000 TMTEST, fixed** = `1_000_000 * 10**8` = `100000000000000` base units | Now a constant in the contract; the constructor takes **no arguments**, so deploying needs no input. |
 | Mint/burn/owner/pause/proxy/upgrade | none | **none** | Unchanged. |
 
-**What the testnet config now holds** (`src/wallet/testnet-config.js`):
+**Initial testnet config before deployment** (`src/wallet/testnet-config.js`):
 
 | Field | Value | Source |
 |---|---|---|
@@ -54,9 +56,9 @@ Mainnet values are never copied into the testnet configuration. Testnet mode ref
 
 **Strict chain checks.** Testnet mode now accepts **only chain 97** (`ACCEPTED_TEST_NETWORKS` in `src/wallet/config.js`), on top of the refused mainnets 1, 56 and 196. Any other chain, test network or not, is refused: in the config (`TEST_CHAIN_NOT_ACCEPTED` or `MAINNET_CHAIN_REFUSED`), in the recipient check (`CHAIN_MISMATCH`), in the preflight (`MAINNET_CHAIN_REFUSED` or `WRONG_NETWORK`, before any fee estimate or wallet prompt), at the send (`MAINNET_CHAIN_REFUSED` or `TEST_CHAIN_NOT_ACCEPTED` if the wallet switches after preparation), and by `allowlist-new`. Adding another network is a reviewed code change. TapeMind never switches the wallet's network.
 
-## Owner steps on BSC Testnet (chain 97)
+## Historical setup procedure on BSC Testnet (chain 97)
 
-Each step is yours. TapeMind deploys nothing, signs nothing, holds no key and makes no wallet or RPC call. Nothing below has been done yet.
+The initial deployment and signing steps are kept for reference. Use the current owner runbook for renewals.
 
 ### 1. Test wallet and tBNB
 
@@ -131,21 +133,21 @@ The owner's rule (2026-12-20) is to turn testnet transfers on only after deploym
 | Config fields filled after verification | `token.contract`, `token.source` (BscScan page), `verification.tokenContract` | done |
 | Allowlist public key (`publicKeyHex`) | `0xdffbcc428022a16317322fc339e7cbcd30a8d60d4294786401e3cd9fd210e31c` (Ed25519; key pair made by the owner with OpenSSL in `~/tapemind-keys` on their own computer; only the public PEM was shared) | **done 2026-12-20** |
 | Allowlist (sequence 1) | Recipient: wallet B `0x1452cB27FaE929923Fd8A2Ed3496D15Ab57B6b7E` only; chain 97; token TMTEST; issued 2026-12-20T10:07:00Z, expires 2026-12-27T09:07:00Z. `to-sign.bin` SHA-256 `9c350ccbaaab0050a02ba45ccaf27040ac6a9a06228179ce0db039ba1c335cc0` (checked by the owner before signing); signed by the owner on their own machine with `openssl pkeyutl -sign`; signature checked against the public key by `allowlist-assemble` | **signed** |
-| Allowlist hosting and `check-allowlist` | `https://raw.githubusercontent.com/meftaa/tapemind-mvp/main/allowlist/bsc-testnet-allowlist.json` (owner's repo, commit a1feeb6; also shipped at `allowlist/bsc-testnet-allowlist.json`). Hosted copy downloaded and byte-identical (SHA-256 `f704de2fd503ad7ccb61e980e23afc99fb45d02764ea4a0e665538f94f7a5001`); served with `Access-Control-Allow-Origin: *`; `check-allowlist` on the hosted copy prints **VALID** (document digest `0xd7769ef5c57cfd28ed4316fa67258207da866123991a0596cacc8bc5d7ee14fa`). **Renew before 2026-12-27 09:07 UTC** (new list with `sequence: 2`). | **hosted, VALID** |
+| Allowlist hosting and `check-allowlist` | `https://raw.githubusercontent.com/meftaa/tapemind-mvp/main/allowlist/bsc-testnet-allowlist.json` (owner's repo, historical reference a1feeb6, current history ff300fa; also shipped at `allowlist/bsc-testnet-allowlist.json`). Hosted copy downloaded and byte-identical (SHA-256 `f704de2fd503ad7ccb61e980e23afc99fb45d02764ea4a0e665538f94f7a5001`); served with `Access-Control-Allow-Origin: *`; `check-allowlist` on the hosted copy prints **VALID** (document digest `0xd7769ef5c57cfd28ed4316fa67258207da866123991a0596cacc8bc5d7ee14fa`). **Renew before 2026-12-27 09:07 UTC** (new list with `sequence: 2`). | **hosted, VALID** |
 | Phase 1 QA (MetaMask) | 2026-12-20, owner's Chrome, page served locally (`node scripts/serve.js`, 127.0.0.1:5173). Pass: Q1, Q2, Q2b (REJECTED_BY_USER), Q3 (ACCOUNT_CHANGED), Q4 (chain 312: wrong-network text, recipient CHAIN_MISMATCH, no switch prompt), Q6 (access removed → WALLET_LOCKED_OR_ACCESS_REMOVED), Q7, Q8 (wallet B VERIFIED from the hosted allowlist), Q9, Q14 (5 min idle + reload). Q5 (optional) not run. Found and fixed: testnet page labels said BEM; Disconnect showed "No wallet selected" instead of DISCONNECTED_BY_USER; config text claimed values were missing. | **pass (MetaMask)**; Bitget not run |
 | Phase 2 QA (MetaMask) | Q9 with transfers on: refused (NOT_VERIFIED). Q10: confirmation screen values all correct. Q13: `0x0beca8814909c63b5c832666221442158527fc44a53a69ef86514ec7f79cdf3f`, block 149563128, **Success**, exactly 0.00000001 TMTEST (1 base unit) from `0x9fd2…E8B4` to wallet B `0x1452…6b7E`, via the TMTEST contract, 0 BNB value; fee 0.000051332 tBNB (page estimate showed 0.0000051725, wallet used 1 gwei: estimate only). Q12: expired preview refused, no wallet prompt; a script (untrusted) click was also refused. Q11: rejected in MetaMask → "Nothing was sent", confirm disabled. BscScan lists only 2 TMTEST transactions (deploy + this transfer). | **pass (MetaMask)**; Bitget not run |
 | `transfers.enabled` | `true`, `ownerReview` digest `0xb31ba28df8b96967932c3c9c16bd80889cef8a134f63a596803ad494520e45a4` (owner approved in chat, 2026-12-20); `wallet:config:testnet` prints ENABLED_FOR_USER_CONFIRMED_TESTNET_TRANSFERS | **on, BSC Testnet only** (mainnet disabled in code) |
 
 ## Final owner checklist (BSC Testnet)
 
-Done by TapeMind in this build (offline only):
+Historical build milestones before deployment
 
 - [x] Testnet mode pinned to chain 97; mainnet disabled in code; other chains refused.
 - [x] Testnet config filled with the owner's network choice and safe defaults; deployment-dependent values `null`; `transfers.enabled: false`.
 - [x] TMTEST source ready: fixed supply 1,000,000, 8 decimals, no constructor input, no owner powers; compiled and exercised in a local in-memory EVM outside the project.
 - [x] Allowlist tooling and offline tests; `npm test` passes (see `TEST_OUTPUT.txt`).
 
-Owner-only steps, the only remaining blockers (none done yet):
+Owner checklist with the 20 December deployment record
 
 - [x] Test wallet on BSC Testnet with tBNB (MetaMask Account 16, 0.3 tBNB from the faucet).
 - [x] TMTEST deployed (owner approved in MetaMask, 2026-12-20).
@@ -183,7 +185,7 @@ Do not take any value below from TapeMind, from this document, from an AI, from 
 
 ### B. Owner-deployed test token (NOT BEM)
 
-TapeOut says there is no official public BEM testnet, so the testnet flow is validated with a token the **owner deploys themselves**. It is **not BEM**, has no value and must never be presented as BEM. TapeMind has not deployed it, chosen a test network, made an RPC call or signed anything.
+TapeOut says there is no official public BEM testnet, so the testnet flow is validated with a token the **owner deploys themselves**. It is **not BEM**, has no value and must never be presented as BEM. The recorded deployment is already in use on chain 97. Do not redeploy it for this check.
 
 **The reviewed source:** `contracts/TapeMindTestToken.sol` (SHA-256 `022d848e87d8fd6e387bd40799c21b7ac074a98064d1205877f6c1faf4f6c684`). Name `TapeMind Test Token - NOT BEM`, symbol `TMTEST`, 8 decimals (the same as TAP-11 BEM, so amounts behave alike). **Fixed supply of 1,000,000 TMTEST** (`100000000000000` base units), a constant, all credited to the deploying account once in the constructor, which takes no arguments. It has no owner, no minting after deployment, no burning, no pause, no blocklist, no upgrade, no proxy, no `delegatecall`, no `selfdestruct` and does not accept the native coin. It is not audited; it is for test networks only.
 
@@ -282,4 +284,4 @@ Run everything yourself. TapeMind never sends automatically, never retries, neve
 
 ## What remains before any mainnet decision
 
-TapeOut's answers on the bridge multisig, the BSC token's `owner()` and upgradeability, independent on-chain checks of the team's statements, testnet results for both wallets, Windows if that is the intended platform, a security review of `src/wallet/`, and the owner's separate written approval. None of these has happened. Mainnet stays disabled in code until then.
+See the [readiness matrix](../MAINNET_READINESS.md). Review the [public chain evidence](BEM_CANONICAL_CHAIN.md), resolve remaining source and governance questions, complete applicable owner checks and obtain independent review. Only the owner can decide in writing once all prerequisites pass. Production stays disabled.

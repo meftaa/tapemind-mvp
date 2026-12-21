@@ -1,0 +1,30 @@
+{
+  "version": "0.8.24+commit.e11b9ed9.Emscripten.clang",
+  "soljsonSha256": "fb59b825b7d57f9de89cd9de2415b12aab1fcc7eb2573fd2bf5c9b969eacf4d9",
+  "sourceSha256": "022d848e87d8fd6e387bd40799c21b7ac074a98064d1205877f6c1faf4f6c684",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "paris"
+  },
+  "results": [
+    {
+      "sourceUnit": "TapeMindTestToken.sol",
+      "bytes": 1402,
+      "runtimeSha256": "9e0badd192ef0fcdcf9108094fd403b3e414c6732c90466073daeabc7ad6edac",
+      "exactMatch": false,
+      "metadataAndLengthBytes": 53,
+      "prefixSha256": "fff9e0eb3a43d1063237eb50608dfff9c41e2ae8794ca1aa7d2c7feccc7f1c03"
+    },
+    {
+      "sourceUnit": "contract-e76a99cefe.sol",
+      "bytes": 1402,
+      "runtimeSha256": "4bfcb384734c3d4273403d874c8de3110d2ec8954537a6d8098c5a5975ffb793",
+      "exactMatch": true,
+      "metadataAndLengthBytes": 53,
+      "prefixSha256": "fff9e0eb3a43d1063237eb50608dfff9c41e2ae8794ca1aa7d2c7feccc7f1c03"
+    }
+  ]
+}

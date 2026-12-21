@@ -4,7 +4,7 @@
 TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Mainnet writes, signing and payments are disabled by design. A separate **BSC Testnet-only** wallet flow (test token TMTEST, **NOT BEM**) lets the owner send user-confirmed test transfers.
 
 [![Status](https://img.shields.io/badge/status-community%20prototype-1b49c9)](#1-project-overview)
-[![Tests](https://img.shields.io/badge/tests-994%2F994%20passing-15803d)](#9-testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-1037%2F1037%20passing-15803d)](#9-testing-instructions)
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-Netlify-00ad9f?logo=netlify&logoColor=white)](https://tapemind-demo.netlify.app)
 [![Live actions](https://img.shields.io/badge/live%20actions-DISABLED-b91c1c)](#10-safety-boundary--security)
@@ -34,11 +34,13 @@ Verify it yourself in under a minute:
 ```bash
 git clone https://github.com/meftaa/tapemind-mvp.git
 cd tapemind-mvp
-npm test        # 994 tests, no network needed
+npm test        # 1037 tests, no network needed
 npm start       # http://127.0.0.1:5173
 ```
 
-> **Scope:** local sandbox and read-only verification only. Nothing here deploys, tapes out, signs, transacts, connects to a wallet or moves funds. TapeMind is independent and **not affiliated with TapeOut**.
+> **Scope.** The verifier and OS use read-only or simulated paths. The separate TMTEST page can request an owner-confirmed BSC Testnet transfer on chain 97. Production transfers remain disabled in code. TapeMind is independent of TapeOut.
+>
+> **Netlify demo.** The [22 December deployment](https://6b2977b541ad978b68ce72f5--tapemind-demo.netlify.app) uses the runtime files in this revision, including the [function adapter](netlify/functions/os-api.mjs). The API runs in a simulated environment. See [mainnet blockers](MAINNET_READINESS.md), [testnet rollover and QA](docs/TESTNET_OPS.md), [Gate 3 review](docs/GATE3_REVIEW.md) and [control review](docs/SECURITY_REVIEW.md).
 
 ---
 
@@ -95,6 +97,8 @@ TapeMind treats trust as a receipt, not a feeling:
 
 ### Arena result (Gate 2, 4‑bit spend cap)
 
+**LOCAL ONLY — NOT TAPED OUT**
+
 | Candidate | NAND gates | Logic depth | Bytes | Exhaustive check | Result |
 |---|---|---|---|---|---|
 | `borrow-ripple` | 20 | 8 | 140 | 256/256 pass | **Pareto optimal** |
@@ -145,7 +149,7 @@ White, CSP-clean workbench with WAI-ARIA tabs and live switching between 中文,
 
 ## 4. Requirements & Prerequisites
 
-- Node.js **20 or newer** (verified on v22.23.5)
+- Node.js **20 or newer** (tested on v20.20.2, v22.24.0 and v24.24.0 on Linux)
 - Git
 - No API keys, no wallet, no accounts, no `npm install`
 
@@ -168,14 +172,8 @@ Open http://127.0.0.1:5173. There is nothing to install: the project has no depe
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `5173` | Port for the local web server |
-| `HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` only to reach it from another machine |
-| `ALLOWED_HOSTS` | *(empty)* | Extra Host names accepted when `HOST` is not loopback (blocks DNS-rebinding) |
 
-Example for a public Node host:
-
-```bash
-HOST=0.0.0.0 ALLOWED_HOSTS=your-app.example.com npm start
-```
+The local server listens on `127.0.0.1` only. `HOST` and `ALLOWED_HOSTS` cannot widen access. The server checks the request host, port and any supplied origin. Use [the local console instructions](docs/GATE3_REVIEW.md) to enroll under your own OS login. The browser runs isolated simulations.
 
 ---
 
@@ -230,19 +228,18 @@ npm run os:matrix:check
 
 | Environment | Result |
 |---|---|
-| Linux, Node v22.23.5 (2026‑12‑20, with the wallet feature) | **994 / 994 passed**, 0 failed, 0 skipped (recorded in [`TEST_OUTPUT.txt`](TEST_OUTPUT.txt)) |
-| Linux, Node v22.23.5 (re-run 2026‑12‑18, before the wallet feature) | **907 / 907 passed**, 0 failed, 0 skipped |
-| Linux, Ubuntu 24.04.5 LTS (recorded in [`TEST_OUTPUT.txt`](TEST_OUTPUT.txt)) | 887 / 887 baseline passed |
-| Windows PowerShell 5.1 (project record) | 907 / 907 passed |
-| `arena:check` · `os:manifests:check` · `os:matrix:check` | all passed |
+| Debian GNU/Linux 13.7 x86_64, kernel 6.18.64 | 1037 / 1037 passed on each of Node v20.20.2 (npm 10.8.2), v22.24.0 (npm 10.9.9) and v24.24.0 (npm 11.21.3) |
+| Windows PowerShell 5.1 | Pre-mainnet ZIP, 1037/1037 and follow-up checks passed (owner-reported, not run here). Exact Node/npm versions and the new adapter check remain open. |
+| `arena:check`, `os:manifests:check`, `os:matrix:check` | All passed |
+| `wallet:config:testnet` / `wallet:config` | 0 / 3 expected. Production stays disabled. |
 
-GitHub Actions runs `npm test` on every push ([workflow](.github/workflows/ci.yml)).
+The full `npm test` command also runs the offline Netlify adapter check. To run only that check, use `node scripts/netlify-check.mjs`. It stages a temporary copy of the function and its runtime files, then checks nine routes and GET/HEAD handling. No deployment or Netlify account is required.
 
----
+See [test output](TEST_OUTPUT.txt). The 997-test base is commit `d687a39`. The [CI workflow](.github/workflows/ci.yml) runs on pushes to main and pull requests. The checks above were run locally.
 
 ## 10. Safety Boundary & Security
 
-**Not available today.** These are switched off or not built in this prototype. Some may come later, but only through the gates in the [roadmap](docs/ROADMAP.md):
+These restrictions cover the OS runtime and production. The separate manual TMTEST wallet flow is described in [the testnet record](docs/WALLET_TESTNET.md).
 
 | Capability | Today | Future, per the roadmap |
 |---|---|---|
@@ -263,7 +260,7 @@ GitHub Actions runs `npm test` on every push ([workflow](.github/workflows/ci.ym
 
 Surfaced honestly rather than hidden:
 
-1. **Factory implementation mismatch:** the deployed factory implementation differs from the pinned TAP‑10 listing. See [`docs/FACTORY_IMPLEMENTATION_MISMATCH_REVIEW.md`](docs/FACTORY_IMPLEMENTATION_MISMATCH_REVIEW.md); needs external confirmation.
+1. **Factory implementation mismatch:** the deployed factory implementation differs from the pinned TAP‑10 listing. See the [upgrade evidence](docs/FACTORY_FOLLOWUP.md). Source and pin review remain open.
 2. **Live report #3151:** the implementation-mismatch warning and the factory-not-sealed (upgradeable) warning both remain active.
 3. **Date / clock discrepancy:** research snapshot date (2026‑12‑08) versus unverified container build clock (2026‑12‑16 to 2026‑12‑17).
 

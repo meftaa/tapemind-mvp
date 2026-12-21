@@ -1,5 +1,7 @@
 # Factory implementation mismatch on BNB Smart Chain (circuit #3151): research memo
 
+> **Historical memo.** The [December 22 follow-up](FACTORY_FOLLOWUP.md) confirms the October and November factory upgrade receipts, reads the current slot and beacon owner at block 140686712, and reruns circuit 3151 at block 140686717. Both warnings remain. Source review and complete event coverage are still open. The following text preserves the earlier evidence and its limits.
+
 Scope: read-only documentary research. No RPC call, no alternate endpoint, no transaction, no deployment, no tape-out, and no change to source code, tests or the live reports was made for this memo. Research date: 2026-12-16 by the build container's clock (the date/clock discrepancy is a separate, unresolved item; see the last section). Section 7 records evidence that the user provided afterwards; it was not obtained or re-checked in this environment.
 
 ## 1. Summary and status

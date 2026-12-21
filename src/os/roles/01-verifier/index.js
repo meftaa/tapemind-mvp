@@ -10,7 +10,7 @@ export async function run(input, ctx) {
   ctx.tick(2 ** spec.inputs.length);
   const v = await verifyLocal({ spec, netlist: input.netlistHex, nIn: input.nIn, nOut: input.nOut });
   ctx.log('verification', { outcome: v.outcome, specHash: v.specHash, netlistSha256: v.netlistSha256, reportHash: v.reportHash });
-  return report(ctx, 'verification', { verification: v, limits: 'Bounded to the stated spec and inputs (at most 12 input bits for exhaustive checks). Proves nothing about the spec being right, data being true, or any wallet or system being safe.' });
+  return report(ctx, 'verification', { verification: { ...v, spec }, limits: 'Bounded to the stated spec and inputs (at most 12 input bits for exhaustive checks). Proves nothing about the spec being right, data being true, or any wallet or system being safe.' });
 }
 
 export async function example() { const c = exampleCandidate(); return { policy: SPEND_CAP_POLICY, netlistHex: c.netlistHex }; }

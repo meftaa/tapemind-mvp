@@ -1,5 +1,29 @@
 # Defect ledger (TapeMind OS local build)
 
+## Current disposition · 22 December 2026, Dhaka
+
+| Reference | Change and evidence | Remaining limit |
+|---|---|---|
+| L1 | Replaced typed-name CLI approval with local OS-account enrollment. The console keeps its approval register and tag material in memory. [G3-01 to G3-10](../test/os/gate3.test.js) | Shared logins share trust. Windows permissions require owner review. Web demos are simulated. |
+| L2–L7 | Historical scope limits still apply to the local simulations. | No general compiler, live runtime or authentication claim beyond the enrolled OS account. |
+| N1 | The bundled Gate 3 demo returned HTTP 500 when the registry looked for role 1 beside the function. Runtime loading preserves the registry directory. [Regression check](../scripts/netlify-check.mjs) | Verify the actual bundled API after each deployment. |
+| L8 | Historical CLI-only description superseded. The workbench has a read-only sandbox API. [Web API tests](../test/os/web-api.test.js) | Ephemeral results only. |
+| L9 | Debian 13.7 runs now cover Node v20.20.2, v22.24.0 and v24.24.0. [Test record](../TEST_OUTPUT.txt) | Windows pre-mainnet checks passed (owner-reported, not run here). Exact versions and the new adapter check remain pending. |
+| W2 | [Main MetaMask identifier and Bitget legacy source](SECURITY_REVIEW.md) confirmed in primary references. | Labels are self-reported. Bitget rdns unconfirmed. |
+| W4, W10–W13 | Chain 97 only. Recheck chain, config, fee fields, lifetime and current recipient evidence. [Controls](../test/wallet/preconditions.test.js) | User wallet behavior and live hosting require separate checks. |
+| W14 | Reconciled historical gas limit and receipt in [TMTEST evidence](TMTEST_EVIDENCE.md). | Owner retest of corrected request remains open. |
+| W15 | Opt-in signed pairs switch at the 300-second skew boundary. Both signatures and every mirror must agree. [Tests](../test/wallet/renewal.test.js) | Single document still active. No durable highest-sequence store. Owner publishes the successor and reviews future settings. |
+| W16 | HTTP service binds to 127.0.0.1 and checks host, port and supplied origin. [Tests](../test/local-serving.test.js) | Does not govern a hosted deployment. |
+| Evidence | [Two factory upgrades](FACTORY_FOLLOWUP.md) and [BEM governance reads](BEM_CANONICAL_CHAIN.md) narrow earlier questions. | Both factory warnings remain. No new implementation pin, canonical-chain decision or security sign-off. |
+
+See the [decision record](../MAINNET_READINESS.md) for unresolved items. No existing test was deleted. The console fixtures now supply bound approvals and isolated operator enrollment.
+
+---
+
+## Historical record through 21 December 2026
+
+Earlier status and test counts below apply to their original builds. Current decisions and outstanding items are in the release section above.
+
 The directive asked for a ledger of non-safety-critical failures found while building, and for no safety-critical failure to be bypassed. No safety check was weakened or skipped to make a test pass. Every entry below was found by the agent on Node v22.23.5 / Linux.
 
 ## Fixed during the build

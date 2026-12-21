@@ -7,7 +7,7 @@
 //      extension; EIP-6963 itself warns that they can be imitated. This page cannot prove which
 //      extension sent an announcement.
 //   2. Bitget Wallet's documented legacy namespace, window.bitkeep.ethereum
-//      (https://web3.bitget.com/en/docs/provider-api/eth.html).
+//      (https://web3.bitget.com/en/docs/connect/mainnet/evm).
 //   3. The generic legacy window.ethereum object. It is shown as an unidentified browser wallet,
 //      never as MetaMask: other wallets also set flags such as isMetaMask on it.
 //
@@ -20,11 +20,11 @@
 export const RECOGNISED = Object.freeze([
   Object.freeze({
     key: 'metamask', label: 'MetaMask', rdns: 'io.metamask',
-    source: 'EIP-6963 rdns. MetaMask docs (Connect to a Snap) detect wallets by rdns and show io.metamask.flask for MetaMask Flask. The value io.metamask for the regular extension was not found quoted on a MetaMask page during this build: confirm it before relying on the label.',
+    source: 'MetaMask main extension EIP-6963 test (display hint only): https://github.com/MetaMask/metamask-extension/blob/a385d18621f036d3314333e44b4fa0962b261f43/test/e2e/provider/eip-6963.spec.js#L58-L62',
   }),
   Object.freeze({
     key: 'bitget', label: 'Bitget Wallet', legacyPath: 'bitkeep.ethereum',
-    source: 'Bitget Wallet docs: window.bitkeep.ethereum (https://web3.bitget.com/en/docs/provider-api/eth.html).',
+    source: 'Bitget Wallet docs: window.bitkeep.ethereum (https://web3.bitget.com/en/docs/connect/mainnet/evm).',
   }),
 ]);
 

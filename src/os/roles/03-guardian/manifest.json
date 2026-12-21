@@ -29,6 +29,7 @@
     "can": [
       "read.approvals",
       "read.evidence",
+      "compute.verify",
       "write.report"
     ],
     "cannot": [

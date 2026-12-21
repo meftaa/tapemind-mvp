@@ -3,7 +3,7 @@
 // permission change, no payout. Offline and deterministic.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootSandbox } from '../../src/os/boot.js';
+import { bootEnrolledSandbox as bootSandbox } from './enrolled.js';
 import { createDao } from '../../src/os/ecosystem/dao.js';
 import { createEconomy } from '../../src/os/ecosystem/economy.js';
 import { scoreRoles, proposeRestrictions } from '../../src/os/ecosystem/reputation.js';

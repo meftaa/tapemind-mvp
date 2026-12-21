@@ -3,10 +3,12 @@
 // proposal. Offline and deterministic; nothing live.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runWorkflow, NOTHING_LIVE } from '../../src/os/workflow/pipeline.js';
+import { bootEnrolledSandbox } from './enrolled.js';
+import { runWorkflow as executeWorkflow, DEFAULT_CLOCK, NOTHING_LIVE } from '../../src/os/workflow/pipeline.js';
 import { bootSandbox } from '../../src/os/boot.js';
 import { verifyExport } from '../../src/os/kernel/evidence.js';
 
+const runWorkflow = async (options) => executeWorkflow({ ...options, sandbox: options.sandbox ?? await bootEnrolledSandbox({ clockStart: DEFAULT_CLOCK }) });
 const GOAL = 'Allow a payment only when the amount is at most the cap';
 const OP = 'Test Operator';
 const ALL = { policy: true, release: true, promotion: true };

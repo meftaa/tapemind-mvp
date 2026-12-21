@@ -17,7 +17,8 @@
 //                      URLs); every reader must answer and all must agree. No retry, no endpoint rotation.
 //   signed-allowlist : a JSON document signed with the owner's Ed25519 key (WebCrypto), bound to
 //                      chain ID, token contract, issuer, sequence and an expiry window. Every listed
-//                      copy must be byte-identical after canonicalisation.
+//                      copy must be byte-identical after canonicalisation. In opt-in overlap-v1
+//                      mode every copy must contain the same two signed, overlapping lists.
 
 import { keccak256 } from '../core/keccak.js';
 import { canonicalJson, hexToBytes, utf8, redactUrl } from '../core/hex.js';
@@ -27,6 +28,7 @@ import { checkVerificationConfig, isRefusedMainnet, isAcceptedTestChain } from '
 
 export const RESULT_FORMAT = 'tapemind-recipient-verification/1';
 export const ALLOWLIST_FORMAT = 'tapemind-bem-recipient-allowlist/1';
+export const RENEWAL_FORMAT = 'tapemind-allowlist-overlap/1';
 export const MEANING = 'Verified means only that the configured source lists this exact address for this chain at the time shown. It is not identity/KYC, not a legal status and not a guarantee that the recipient is trustworthy.';
 /** What a VERIFIED result means for each kind of source, shown next to the general MEANING. */
 export const SOURCE_MEANING = Object.freeze({
@@ -45,7 +47,7 @@ function result({ status, chainId, recipient, tokenContract, source, nowMs, evid
   const core = {
     format: RESULT_FORMAT, status, eligible: status === 'VERIFIED',
     chainId: chainId ?? null, recipient: recipient ?? null, tokenContract: tokenContract ?? null,
-    source: source ?? null, checkedAt: new Date(nowMs).toISOString(), evidence, reasons,
+    source: source ?? null, checkedAt: nowMs === null ? null : new Date(nowMs).toISOString(), evidence, reasons,
   };
   const bindingDigest = keccak256(canonicalJson(core));
   return deepFreeze({ ...core, bindingDigest, meaning: MEANING, sourceMeaning: (source && SOURCE_MEANING[source.kind]) ?? null });
@@ -72,6 +74,9 @@ export async function verifyRecipient({ config, chainId, recipient, deps = {} } 
   const tokenContract = config?.token?.contract ?? null;
   const base = { chainId, tokenContract, nowMs };
 
+  if (!Number.isFinite(nowMs) || !Number.isFinite(new Date(nowMs).getTime())) {
+    return result({ ...base, nowMs: null, status: 'UNCERTAIN', recipient: null, reasons: ['A valid clock is required to check the source.'] });
+  }
   const parsed = parseAddress(recipient);
   if (!parsed.ok) return result({ ...base, status: 'MALFORMED_ADDRESS', recipient: null, reasons: [parsed.message] });
   const to = parsed.address;
@@ -91,7 +96,7 @@ export async function verifyRecipient({ config, chainId, recipient, deps = {} } 
     const out = v.kind === 'onchain-registry'
       ? await checkRegistry(v, to, nowMs, deps)
       : await checkAllowlist(v, to, nowMs, deps, tokenContract);
-    return result({ ...base, status: out.listed ? 'VERIFIED' : 'NOT_VERIFIED', recipient: to, source, evidence: out.evidence, reasons: out.listed ? [] : ['The configured source does not list this address for this chain.'] });
+    return result({ ...base, nowMs: out.checkedMs ?? nowMs, status: out.listed ? 'VERIFIED' : 'NOT_VERIFIED', recipient: to, source, evidence: out.evidence, reasons: out.listed ? [] : ['The configured source does not list this address for this chain.'] });
   } catch (e) {
     const status = e instanceof Fail ? e.status : 'UNAVAILABLE';
     return result({ ...base, status, recipient: to, source, evidence: e.evidence ?? null, reasons: [e instanceof Fail ? e.message : 'Verification failed unexpectedly.'] });
@@ -191,16 +196,26 @@ async function checkAllowlist(v, to, nowMs, deps, tokenContract) {
     try { raw = await fetchDocument(url); } catch (e) { throw new Fail('UNAVAILABLE', `allowlist copy at ${redactUrl(url)} unavailable: ${e?.message ?? e}`); }
     let doc;
     try { doc = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { throw new Fail('UNTRUSTED', `allowlist copy at ${redactUrl(url)} is not JSON`); }
-    docs.push(await checkDocument(doc, v, key, subtle, nowMs, tokenContract, redactUrl(url)));
+    docs.push(await authenticateCopy(doc, v, key, subtle, tokenContract, redactUrl(url)));
   }
-  const canon = new Set(docs.map((d) => d.canonical));
-  if (canon.size !== 1) throw new Fail('CONTRADICTORY', 'the listed copies of the signed allowlist differ');
-  const d = docs[0];
+  // Compare the complete pair, even when all mirrors agree on today's active payload.
+  if (new Set(docs.map((d) => d.copy)).size !== 1) throw new Fail('CONTRADICTORY', 'the listed copies of the signed allowlist differ');
+  // A fetch can cross a cutover or expiry. Select only after all signature checks complete.
+  const checkedMs = (deps.now ?? Date.now)();
+  if (!Number.isFinite(checkedMs) || checkedMs < nowMs) throw new Fail('UNCERTAIN', 'allowlist check clock is invalid or moved backwards');
+  const d = activeDocument(docs[0].entries, v, checkedMs);
   const listed = d.payload.recipients.includes(to);
-  return { listed, evidence: { kind: 'signed-allowlist', issuer: v.issuer, sequence: d.payload.sequence, issuedAt: d.payload.issuedAt, expiresAt: d.payload.expiresAt, documentDigest: keccak256(d.canonical), copies: docs.length } };
+  return { listed, checkedMs, evidence: { kind: 'signed-allowlist', issuer: v.issuer, sequence: d.payload.sequence, issuedAt: d.payload.issuedAt, expiresAt: d.payload.expiresAt, documentDigest: keccak256(d.canonical), copies: docs.length, ...d.renewal } };
 }
 
-async function checkDocument(doc, v, key, subtle, nowMs, tokenContract, where) {
+function utcTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(value)) return NaN;
+  const time = Date.parse(value);
+  // Date.parse also normalizes some impossible days and 24:00 into the following day.
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19) ? time : NaN;
+}
+
+async function authenticateDocument(doc, v, key, subtle, tokenContract, where) {
   if (!doc || typeof doc !== 'object' || doc.format !== ALLOWLIST_FORMAT) throw new Fail('UNTRUSTED', `${where}: not a ${ALLOWLIST_FORMAT} document`);
   const { payload, signature } = doc;
   if (!payload || typeof payload !== 'object' || !signature || typeof signature !== 'object') throw new Fail('UNTRUSTED', `${where}: payload or signature missing`);
@@ -213,12 +228,8 @@ async function checkDocument(doc, v, key, subtle, nowMs, tokenContract, where) {
   if (payload.tokenContract !== v.tokenContract || (tokenContract && payload.tokenContract !== tokenContract)) throw new Fail('UNTRUSTED', `${where}: signed for a different token contract`);
   if (payload.issuer !== v.issuer) throw new Fail('UNTRUSTED', `${where}: issuer is not the configured one`);
   if (!Number.isSafeInteger(payload.sequence) || payload.sequence < 0) throw new Fail('UNTRUSTED', `${where}: sequence is malformed`);
-  if (payload.sequence < v.minSequence) throw new Fail('STALE', `${where}: sequence ${payload.sequence} is older than the minimum ${v.minSequence}`);
-  const issued = Date.parse(payload.issuedAt); const expires = Date.parse(payload.expiresAt);
-  if (!/Z$/.test(String(payload.issuedAt)) || !/Z$/.test(String(payload.expiresAt)) || !Number.isFinite(issued) || !Number.isFinite(expires) || expires <= issued) throw new Fail('UNTRUSTED', `${where}: issuedAt/expiresAt are malformed`);
-  if (issued > nowMs + FUTURE_SKEW_S * 1000) throw new Fail('UNCERTAIN', `${where}: issued in the future by this computer's clock`);
-  if (expires <= nowMs) throw new Fail('STALE', `${where}: expired at ${payload.expiresAt}`);
-  if (nowMs - issued > v.maxDocumentAgeSeconds * 1000) throw new Fail('STALE', `${where}: older than ${v.maxDocumentAgeSeconds} s`);
+  const issued = utcTimestamp(payload.issuedAt); const expires = utcTimestamp(payload.expiresAt);
+  if (!Number.isFinite(issued) || !Number.isFinite(expires) || expires <= issued) throw new Fail('UNTRUSTED', `${where}: issuedAt/expiresAt are malformed`);
   if (!Array.isArray(payload.recipients)) throw new Fail('UNTRUSTED', `${where}: recipients is not a list`);
   let prev = '';
   for (const a of payload.recipients) {
@@ -227,7 +238,54 @@ async function checkDocument(doc, v, key, subtle, nowMs, tokenContract, where) {
     if (a <= prev) throw new Fail('UNTRUSTED', `${where}: recipients must be sorted and unique`);
     prev = a;
   }
-  return { payload, canonical };
+  return { payload, canonical, issued, expires };
+}
+
+function hasFields(value, fields) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === fields.length && fields.every((field) => Object.hasOwn(value, field));
+}
+
+async function authenticateCopy(doc, v, key, subtle, tokenContract, where) {
+  const pair = v.renewal === 'overlap-v1';
+  if (pair && (!hasFields(doc, ['format', 'documents']) || doc.format !== RENEWAL_FORMAT ||
+      !Array.isArray(doc.documents) || doc.documents.length !== 2)) {
+    throw new Fail('UNTRUSTED', `${where}: expected exactly two signed documents in a ${RENEWAL_FORMAT} bundle`);
+  }
+  const entries = [];
+  for (const item of pair ? doc.documents : [doc]) {
+    if (pair && (!hasFields(item, ['format', 'payload', 'signature']) ||
+        !hasFields(item.signature, ['alg', 'keyId', 'value']) ||
+        !hasFields(item.payload, ['chainId', 'tokenContract', 'issuer', 'sequence', 'issuedAt', 'expiresAt', 'recipients']))) {
+      throw new Fail('UNTRUSTED', `${where}: unexpected fields in an overlap member`);
+    }
+    entries.push(await authenticateDocument(item, v, key, subtle, tokenContract, where));
+  }
+  if (pair) {
+    // Ordering is derived only from signed fields. A future or expired member still has
+    // to authenticate, and a successor may never leave a gap or end before its predecessor.
+    const [first, next] = entries;
+    if (next.payload.sequence !== first.payload.sequence + 1 ||
+        next.issued <= first.issued || next.issued >= first.expires || next.expires <= first.expires ||
+        entries.some((d) => d.expires - d.issued > v.maxDocumentAgeSeconds * 1000)) {
+      throw new Fail('UNTRUSTED', `${where}: expected consecutive sequences with increasing, overlapping, age-bounded windows`);
+    }
+  }
+  return { entries, copy: canonicalJson(doc) };
+}
+
+function activeDocument(entries, v, nowMs) {
+  if (!Number.isFinite(nowMs)) throw new Fail('UNCERTAIN', 'allowlist check requires a valid clock');
+  const [first, next] = entries;
+  const activation = next && next.issued - FUTURE_SKEW_S * 1000;
+  const d = next && nowMs >= activation ? next : first;
+  // No fallback or recipient union. Only the selected payload can confer eligibility.
+  if (d.payload.sequence < v.minSequence) throw new Fail('STALE', `document: sequence ${d.payload.sequence} is older than the minimum ${v.minSequence}`);
+  if (d.issued > nowMs + FUTURE_SKEW_S * 1000) throw new Fail('UNCERTAIN', "document: issued in the future by this computer's clock");
+  if (d.expires <= nowMs) throw new Fail('STALE', `document: expired at ${d.payload.expiresAt}`);
+  if (nowMs - d.issued > v.maxDocumentAgeSeconds * 1000) throw new Fail('STALE', `document: older than ${v.maxDocumentAgeSeconds} s`);
+  const renewal = next && d === first ? { nextActivationAt: new Date(activation).toISOString() } : {};
+  return { ...d, renewal };
 }
 
 /**
@@ -245,8 +303,9 @@ export async function inspectAllowlistDocument({ docText, config, nowMs, subtle 
     catch { throw new Fail('UNAVAILABLE', 'this environment cannot check Ed25519 signatures'); }
     let doc;
     try { doc = JSON.parse(docText); } catch { throw new Fail('UNTRUSTED', 'document is not JSON'); }
-    const d = await checkDocument(doc, v, key, subtle, nowMs, config.token?.contract ?? null, 'document');
-    return { status: 'VALID', reasons: [], summary: { chainId: d.payload.chainId, tokenContract: d.payload.tokenContract, issuer: d.payload.issuer, sequence: d.payload.sequence, issuedAt: d.payload.issuedAt, expiresAt: d.payload.expiresAt, recipients: d.payload.recipients.length, documentDigest: keccak256(d.canonical) } };
+    const { entries } = await authenticateCopy(doc, v, key, subtle, config.token?.contract ?? null, 'document');
+    const d = activeDocument(entries, v, nowMs);
+    return { status: 'VALID', reasons: [], summary: { chainId: d.payload.chainId, tokenContract: d.payload.tokenContract, issuer: d.payload.issuer, sequence: d.payload.sequence, issuedAt: d.payload.issuedAt, expiresAt: d.payload.expiresAt, recipients: d.payload.recipients.length, documentDigest: keccak256(d.canonical), ...d.renewal } };
   } catch (e) {
     return { status: e instanceof Fail ? e.status : 'UNAVAILABLE', reasons: [e?.message ?? String(e)] };
   }

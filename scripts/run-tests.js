@@ -25,6 +25,9 @@ if (files.length === 0) {
   process.exit(1);
 }
 
+// The full suite also checks Netlify's module layout in an isolated directory.
+if (!only) await import('./netlify-check.mjs');
+
 const res = spawnSync(process.execPath, ['--test', ...files], { cwd: root, stdio: 'inherit' });
 if (res.error) {
   console.error(res.error.message);

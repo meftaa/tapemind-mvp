@@ -3,7 +3,7 @@
 // No disk writes, no network calls, no live chain writes, no wallet, no signing, no tape-out.
 import { createHash } from 'node:crypto';
 import { ROLES, manifestOf } from './catalog.js';
-import { bootSandbox } from './boot.js';
+import { bootDemoSandbox } from './boot.js';
 import { findRole } from './registry.js';
 import { runWorkflow, DEFAULT_CLOCK, NOTHING_LIVE } from './workflow/pipeline.js';
 import { runAllGatesDemo } from './workflow/gate-demo.js';
@@ -62,19 +62,18 @@ function buildOverview() {
       byMode,
       byGate,
       byPriority,
-      baselineTests: 887,
-      testsPassing: 996,
-      testsTotal: 996,
+      baselineTests: 997,
+      testsPassing: 1037,
+      testsTotal: 1037,
     },
     verificationRuns: [
-      { platform: 'Linux (Ubuntu 24.04.5 LTS, Node v22.23.5)', suite: 'npm test', result: '887 / 887 passed', checks: 'arena:check, os:manifests:check, os:matrix:check passed' },
-      { platform: 'Windows PowerShell 5.1', suite: 'node scripts/run-tests.js', result: '907 / 907 passed', checks: '887 baseline + 20 web API, i18n, Gate 3/4/5, bug-regression & all-gates demo tests; arena:check, os:manifests:check, os:matrix:check passed' },
-      { platform: 'Linux (Node v22, 2026-12-20)', suite: 'npm test', result: '996 / 996 passed', checks: '907 OS/web + 89 wallet tests (BSC Testnet TMTEST flow, allowlist, fee regression); arena:check, os:manifests:check, os:matrix:check passed' },
+      { platform: 'Debian 13.7 x86_64 (Node 20.20.2, 22.24.0, 24.24.0)', suite: 'npm test', result: '1037 / 1037 passed', checks: 'Arena, 73 manifests and role matrix checked. Production transfers disabled.' },
+      { platform: 'Windows PowerShell', suite: 'npm.cmd test', result: 'Pending owner run', checks: 'Earlier package results do not cover this build.' },
     ],
     gates: [
       { gate: 'Gate 0-1', name: 'Read-only Verifier & Watcher', status: 'PROTOTYPE', detail: 'Read-only eth_call verification, local TAP-02 evaluation, drift watcher, reproducible reports.' },
       { gate: 'Gate 2', name: 'Local Arena (4-bit amount <= cap)', status: 'COMPLETE_SCOPED', detail: 'Complete only for the owner-accepted 4-bit amount <= cap scope (256/256 exhaustive check, Pareto comparison on NAND count and logic depth).' },
-      { gate: 'Gate 3', name: 'Local Guardian & Human Console', status: 'NOT_COMPLETE', detail: 'Local fail-closed Guardian blocks everything by default; named human approvals with no authentication. Not marked complete.' },
+      { gate: 'Gate 3', name: 'Local Guardian & Human Console', status: 'NOT_COMPLETE', detail: 'The CLI requires an enrolled OS account for approval. Web approvals are isolated simulations. Owner acceptance pending.' },
       { gate: 'Gate 4', name: 'Shadow & Simulated Execution', status: 'SANDBOX_ONLY', detail: 'SIM ledger and budget caps in local simulation only. Live execution disabled.' },
       { gate: 'Gate 5', name: 'Learning & Improvement Proposals', status: 'PROPOSAL_ONLY', detail: 'Evolver and RSI emit versioned proposals only; protected components cannot be modified.' },
       { gate: 'Later', name: 'DAO, Economy & Ecosystem', status: 'LOCAL_SAFE_ONLY', detail: 'Advisory votes, human veto, SIM credits from evidence, reputation proposals only.' },
@@ -86,7 +85,7 @@ function buildOverview() {
       { item: 'External language model', status: 'NOT_BUILT', note: '27 LLM-assisted roles use a deterministic local template proposer (EN/BN/ZH).' },
     ],
     openItems: [
-      { id: 'factory-mismatch', severity: 'UNRESOLVED', title: 'Factory implementation mismatch', detail: 'Deployed factory implementation differs from pinned TAP-10 listing. Documented in docs/FACTORY_IMPLEMENTATION_MISMATCH_REVIEW.md; requires external confirmation.' },
+      { id: 'factory-mismatch', severity: 'UNRESOLVED', title: 'Factory implementation mismatch', detail: 'Deployed factory implementation differs from pinned TAP-10 listing. Upgrade events recorded in docs/FACTORY_FOLLOWUP.md. Source and pin review remain open.' },
       { id: 'live-warnings', severity: 'UNRESOLVED', title: 'Both warnings on live report #3151', detail: 'Implementation mismatch warning and factory-not-sealed (upgradeable) warning both remain active.' },
       { id: 'date-discrepancy', severity: 'UNRESOLVED', title: 'Date / clock discrepancy (8 vs 16 Dec 2026)', detail: 'Research snapshot date (2026-12-08) vs unverified container build clock (2026-12-16 to 2026-12-17) remains open.' },
     ],
@@ -98,7 +97,7 @@ async function handleRoleRun(params) {
   const role = findRole(ref);
   if (!role) return { status: 404, body: { ok: false, error: `Unknown role '${ref}'` } };
   const m = manifestOf(role);
-  const sb = await bootSandbox({ only: closureOf(role.key), clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ only: closureOf(role.key), clockStart: DEFAULT_CLOCK });
   const entry = sb.registry.get(role.key);
   const input = await entry.module.example();
   const humanName = (params.get('human') || '').trim();
@@ -109,6 +108,7 @@ async function handleRoleRun(params) {
     mode: m.mode,
     environment: 'sandbox',
     liveActions: 'DISABLED',
+    operatorMode: sb.human.mode,
     exampleInput: input,
   };
   try {
@@ -132,7 +132,7 @@ async function handleWorkflow(params) {
   const watchProcessor = (params.get('watchProcessor') || 'sim:processor-1').trim();
   const injectFault = params.get('injectFault') === '1' || params.get('injectFault') === 'true';
 
-  const sb = await bootSandbox({ clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ clockStart: DEFAULT_CLOCK });
   const res = await runWorkflow({
     sandbox: sb,
     goal,
@@ -177,7 +177,7 @@ async function handleQualify(params) {
 
 async function handleProducts() {
   const relayReport = assessRelays(fixture('relays'));
-  const sb = await bootSandbox({ clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ clockStart: DEFAULT_CLOCK });
   const wf = await runWorkflow({
     sandbox: sb,
     goal: 'Allow a payment only when the amount is at most the cap',

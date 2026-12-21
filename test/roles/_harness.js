@@ -9,7 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { bootSandbox } from '../../src/os/boot.js';
+import { bootEnrolledSandbox } from '../os/enrolled.js';
+import { bootDemoSandbox } from '../../src/os/boot.js';
 import { ROLES, manifestOf, dirOf, pad } from '../../src/os/catalog.js';
 import { readManifest, ROLES_DIR } from '../../src/os/registry.js';
 import { LIVE_CAPABILITIES, GRANTABLE_CAPABILITIES } from '../../src/os/kernel/permissions.js';
@@ -20,7 +21,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OPERATOR = 'Test Operator';
 export const CLOCK = '2026-01-01T00:15:00.000Z';
 
-export async function sandbox(opts = {}) { return bootSandbox({ clockStart: CLOCK, ...opts }); }
+export async function sandbox(opts = {}) { return bootEnrolledSandbox({ clockStart: CLOCK, ...opts }); }
 
 /** Run a role through the runtime with the right human option for human-controlled units. */
 export async function runRole(sb, key, input, opts = {}) {
@@ -135,7 +136,7 @@ export function roleSuite(key, behaviours = []) {
   });
 
   behaviours.forEach(([name, fn], i) => {
-    test(`${id}-B${i + 1} ${key}: ${name}`, async () => { const sb = await sandbox(); await fn({ sb, run: (input, opts) => runRole(sb, key, input, opts), example: () => example(sb, key), m }); });
+    test(`${id}-B${i + 1} ${key}: ${name}`, async () => { const sb = key === 'treasury' ? await bootDemoSandbox({ clockStart: CLOCK }) : await sandbox(); await fn({ sb, run: (input, opts) => runRole(sb, key, input, opts), example: () => example(sb, key), m }); });
   });
 }
 

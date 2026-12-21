@@ -1,8 +1,8 @@
 // BEM TESTNET configuration (src/wallet/). Separate from the production config in config.js.
 //
 // This is the only configuration that can ever allow a user-confirmed transfer, and only on a test
-// network the OWNER declares here with an official source. Every value is null: nothing has been
-// supplied, so transfers are off. Nothing below may be guessed.
+// network the OWNER declares here with an official source. The owner reviewed the TMTEST settings for chain 97.
+// Only an explicit owner action in the test wallet can confirm a transfer.
 //
 // The token here is an OWNER-DEPLOYED TEST TOKEN, NOT BEM. TapeOut's team said on 2026-12-20 that
 // there is no official public BEM testnet, so the testnet flow is tested with a token the owner

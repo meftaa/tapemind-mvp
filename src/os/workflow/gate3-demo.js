@@ -3,9 +3,10 @@
 // inside an ephemeral local sandbox. Guardian is strictly fail-closed by default (BLOCKED without full
 // verification, clean watch, and a genuine named human approval); best possible outcome is
 // ELIGIBLE_LIVE_ACTION_DISABLED because live actions remain permanently DISABLED.
-import { bootSandbox } from '../boot.js';
+import { bootDemoSandbox } from '../boot.js';
 import { DEFAULT_CLOCK, NOTHING_LIVE } from './pipeline.js';
 import { exampleCandidate, SPEND_CAP_POLICY } from '../roles/_shared.js';
+import { guardianSubject } from '../roles/03-guardian/index.js';
 import { hashOf } from '../kernel/canon.js';
 
 export const GATE3_DEMO_FORMAT = 'tapemind-gate3-demo/1';
@@ -38,7 +39,7 @@ export async function runGate3Demo(o = {}) {
   const triggerStop = Boolean(o.triggerStop);
   const resumeAfterStop = Boolean(o.resumeAfterStop);
 
-  const sb = await bootSandbox({ clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ clockStart: DEFAULT_CLOCK });
   const candidate = exampleCandidate(SPEND_CAP_POLICY);
 
   // 1. Verifier (Role 01) + Watcher (Role 02)
@@ -55,12 +56,13 @@ export async function runGate3Demo(o = {}) {
     specHash: verification.specHash,
     netlistSha256: verification.netlistSha256,
   };
-  const approvalSubject = { action, ...subject };
   const scope = {
     action,
     expiresAt: new Date(sb.clock.peekMs() + 7 * 24 * 3600_000).toISOString(),
     permissions: [],
   };
+
+  const approvalSubject = guardianSubject(subject, verification, watch, scope);
 
   // 2. Baseline fail-closed proof: Guardian with approval=null must ALWAYS return BLOCKED
   const baselineUnapproved = await sb.runtime.invoke('guardian', {
@@ -168,6 +170,7 @@ export async function runGate3Demo(o = {}) {
     gate: 'Gate 3',
     name: 'Local Guardian & Human Console',
     environment: 'sandbox',
+    operatorMode: sb.human.mode,
     liveActions: 'DISABLED',
     statement: NOTHING_LIVE,
     overallStatus,

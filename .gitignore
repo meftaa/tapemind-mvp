@@ -2,3 +2,9 @@ node_modules/
 .netlify/
 .tapemind-state/
 *.log
+
+# Keep local operator state and deployment overrides outside the project.
+.tapemind-os-state/
+.tapemind-console/
+.env
+.env.*

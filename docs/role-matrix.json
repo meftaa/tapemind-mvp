@@ -126,6 +126,7 @@
       "permissions": [
         "read.approvals",
         "read.evidence",
+        "compute.verify",
         "write.report"
       ],
       "invokes": [],

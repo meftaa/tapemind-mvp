@@ -1,0 +1,1086 @@
+{
+  "scope": "Public chain reads only. UTC in this file. Numeric block tags pin each call. Code fields are byte counts and SHA-256 of decoded bytecode, not raw code. Public explorer/index data is independent of the pinned reads.",
+  "snapshots": {
+    "B1": {
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "observedUTC": "2026-12-21T18:13:57+00:00",
+      "block": {
+        "number": "0x862b636",
+        "timestamp": "0x6b296c4b",
+        "hash": "0x139519a27850bc0ef1ac17a7aeb1b5e80f6095f16096c0d38407baae268f50ad",
+        "height": 140686902,
+        "utc": "2026-12-21T18:13:31+00:00"
+      },
+      "chainId": 56,
+      "reads": {
+        "BEM.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+            "0x862b636"
+          ],
+          "result": {
+            "bytes": 2205,
+            "sha256": "08fbd18a70eed39cfb9043e76fd4bb8067e05f894355369d53c1f9c6ba603723"
+          }
+        },
+        "BEM.implementation": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+            "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "BEM.admin": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+            "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "BEM.beacon": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+            "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "BEM.symbol()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x95d89b41"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000342454d0000000000000000000000000000000000000000000000000000000000"
+        },
+        "BEM.decimals()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x313ce567"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+        },
+        "BEM.totalSupply()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x18160ddd"
+            },
+            "0x862b636"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000004440e3930608"
+        },
+        "BEM.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x8da5cb5b"
+            },
+            "0x862b636"
+          ],
+          "error": {
+            "code": 3,
+            "message": "execution reverted: 0x",
+            "data": "0x"
+          }
+        },
+        "BEM.minter()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x07546172"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000007e2e0dc66a3bd9103e69b766afa62d9f7b697b46"
+        },
+        "BEM.MAX_SUPPLY()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x32cb6b0c"
+            },
+            "0x862b636"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000775f05a074000"
+        },
+        "BEM.balanceOf(address):0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x70a08231000000000000000000000000a84B8D3893De6e9922f2B29bE1e1b115845F5E72"
+            },
+            "0x862b636"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000001b60850aa7c"
+        },
+        "PodMining.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+            "0x862b636"
+          ],
+          "result": {
+            "bytes": 130,
+            "sha256": "2b4a92bfcca681453c1a4edc4ba1aebccc3fc8208cf6c61377f92e45108db1e9"
+          }
+        },
+        "PodMining.implementation": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+            "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "0x862b636"
+          ],
+          "result": "0x000000000000000000000000a3dbe873da37cd4e4a13c7cef23a7db6ca60f898"
+        },
+        "PodMining.admin": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+            "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "PodMining.beacon": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+            "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "PodMining.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+              "data": "0x8da5cb5b"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "PodMining.isSealed()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+              "data": "0x631f9852"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "adapter.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+            "0x862b636"
+          ],
+          "result": {
+            "bytes": 11851,
+            "sha256": "879df2ad5c5b3d7ac5e62ce07bfe2e326403a273b29db6f6eccfa841e646285c"
+          }
+        },
+        "adapter.implementation": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+            "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "adapter.admin": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+            "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "adapter.beacon": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+            "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "adapter.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0x8da5cb5b"
+            },
+            "0x862b636"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "adapter.token()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0xfc0c546a"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000005ce033b2bfca3af30b3e8c8457deaf776a8b695a"
+        },
+        "adapter.endpoint()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0x5e280f11"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000001a44076050125825900e736c501f859c50fe728c"
+        },
+        "adapter.sharedDecimals()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0x857749b0"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "adapter.approvalRequired()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0x9f68b964"
+            },
+            "0x862b636"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "adapter.peers(uint32):0x7642": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0xbb0b6a530000000000000000000000000000000000000000000000000000000000007642"
+            },
+            "0x862b636"
+          ],
+          "result": "0x00000000000000000000000060e62efa9405d6873c5deabd4e6cc91c25363952"
+        }
+      }
+    },
+    "X1": {
+      "rpc": "https://rpc.xlayer.tech",
+      "observedUTC": "2026-12-21T18:13:54+00:00",
+      "block": {
+        "number": "0x4b716b9",
+        "timestamp": "0x6b296c45",
+        "hash": "0xb3ed8bfb1880b65ade18cbce38724bd410954370f9563deeac6ece44edca686b",
+        "height": 79107769,
+        "utc": "2026-12-21T18:13:25+00:00"
+      },
+      "chainId": 196,
+      "reads": {
+        "xBEM.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+            "0x4b716b9"
+          ],
+          "result": {
+            "bytes": 13138,
+            "sha256": "5af1591cdda183cbe8b012f9562901a5e7d848dc1c408c358ad9cbe17d2c2f46"
+          }
+        },
+        "xBEM.implementation": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+            "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "xBEM.admin": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+            "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "xBEM.beacon": {
+          "method": "eth_getStorageAt",
+          "params": [
+            "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+            "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "xBEM.symbol()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x95d89b41"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000342454d0000000000000000000000000000000000000000000000000000000000"
+        },
+        "xBEM.decimals()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x313ce567"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+        },
+        "xBEM.totalSupply()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x18160ddd"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000001b60850aa7c"
+        },
+        "xBEM.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x8da5cb5b"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "xBEM.minter()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x07546172"
+            },
+            "0x4b716b9"
+          ],
+          "error": {
+            "code": 3,
+            "message": "execution reverted"
+          }
+        },
+        "xBEM.token()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0xfc0c546a"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x00000000000000000000000060e62efa9405d6873c5deabd4e6cc91c25363952"
+        },
+        "xBEM.endpoint()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x5e280f11"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000001a44076050125825900e736c501f859c50fe728c"
+        },
+        "xBEM.sharedDecimals()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x857749b0"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "xBEM.approvalRequired()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x9f68b964"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "xBEM.peers(uint32):0x7596": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0xbb0b6a530000000000000000000000000000000000000000000000000000000000007596"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x000000000000000000000000a84b8d3893de6e9922f2b29be1e1b115845f5e72"
+        },
+        "xOwner.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "0x4b716b9"
+          ],
+          "result": {
+            "bytes": 171,
+            "sha256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e"
+          }
+        },
+        "xOwner.getThreshold()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xe75235b8"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000003"
+        },
+        "xOwner.getOwners()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xa0e67e2b"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000571d447f4f24688ec35ccf07f1d6993655f6af150000000000000000000000001183a1a0f98dd2ef8f66895c6811bbf43032843e00000000000000000000000010234c956afb92e72981395bd2d7bfb93be83efa0000000000000000000000009e511687c9cb754c9879e94409c8c68e33968789000000000000000000000000847fd73f075130b5913b72d846fdb8b947091bc5"
+        },
+        "xOwner.VERSION()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xffa1ad74"
+            },
+            "0x4b716b9"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "B2": {
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "observedUTC": "2026-12-21T18:14:21+00:00",
+      "block": {
+        "number": "0x862b67d",
+        "timestamp": "0x6b296c6b",
+        "hash": "0x1f2a739ec85ca2f14e68e8a711e6b059d4f1be1bf8d9bdc1b79787b6dc250a60",
+        "height": 140686973,
+        "utc": "2026-12-21T18:14:03+00:00"
+      },
+      "chainId": 56,
+      "reads": {
+        "owner.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "0x862b67d"
+          ],
+          "result": {
+            "bytes": 171,
+            "sha256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e"
+          }
+        },
+        "owner.getThreshold()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xe75235b8"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000003"
+        },
+        "owner.getOwners()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xa0e67e2b"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000571d447f4f24688ec35ccf07f1d6993655f6af150000000000000000000000001183a1a0f98dd2ef8f66895c6811bbf43032843e00000000000000000000000010234c956afb92e72981395bd2d7bfb93be83efa0000000000000000000000009e511687c9cb754c9879e94409c8c68e33968789000000000000000000000000847fd73f075130b5913b72d846fdb8b947091bc5"
+        },
+        "owner.VERSION()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xffa1ad74"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000"
+        },
+        "endpoint.delegates(address):0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x1a44076050125825900e736c501f859c50fe728c",
+              "data": "0x587cde1e000000000000000000000000a84B8D3893De6e9922f2B29bE1e1b115845F5E72"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "pool.fee()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+              "data": "0xddca3f43"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000064"
+        },
+        "pool.token0()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+              "data": "0x0dfe1681"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x00000000000000000000000055d398326f99059ff775485246999027b3197955"
+        },
+        "pool.token1()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+              "data": "0xd21220a7"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x0000000000000000000000005ce033b2bfca3af30b3e8c8457deaf776a8b695a"
+        },
+        "pool.liquidity()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+              "data": "0x1a686502"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000011cba9caf016e89"
+        },
+        "pool.factory()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+              "data": "0xc45a0155"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x0000000000000000000000000bfbcf9fa4f9c56b0f40a671ad40e0805a091865"
+        },
+        "BEM.balanceOf(address):0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x70a082310000000000000000000000002f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000005f818f1ed5"
+        },
+        "BEM.balanceOf(address):0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+              "data": "0x70a08231000000000000000000000000a84B8D3893De6e9922f2B29bE1e1b115845F5E72"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000001b60850aa7c"
+        },
+        "impl.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0xa3dbe873da37cd4e4a13c7cef23a7db6ca60f898",
+            "0x862b67d"
+          ],
+          "result": {
+            "bytes": 24574,
+            "sha256": "521232f83f3bdd4c83a0f8b4a1141b43ad36fab36783308439f3d534fa38d340"
+          }
+        },
+        "adapter.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0x8da5cb5b"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "adapter.peers(uint32):0x7642": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72",
+              "data": "0xbb0b6a530000000000000000000000000000000000000000000000000000000000007642"
+            },
+            "0x862b67d"
+          ],
+          "result": "0x00000000000000000000000060e62efa9405d6873c5deabd4e6cc91c25363952"
+        }
+      }
+    },
+    "X2": {
+      "rpc": "https://rpc.xlayer.tech",
+      "observedUTC": "2026-12-21T18:14:24+00:00",
+      "block": {
+        "number": "0x4b716da",
+        "timestamp": "0x6b296c66",
+        "hash": "0x91718577c2b6126d4838c64c9ca7cbaec67bcfe00cbdbccf0721f1ad3aab9422",
+        "height": 79107802,
+        "utc": "2026-12-21T18:13:58+00:00"
+      },
+      "chainId": 196,
+      "reads": {
+        "owner.code": {
+          "method": "eth_getCode",
+          "params": [
+            "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "0x4b716da"
+          ],
+          "result": {
+            "bytes": 171,
+            "sha256": "a8a0fbd3cdf49e751346664e01b529a58322a814cf8df8d85deb20e63bd6415e"
+          }
+        },
+        "owner.getThreshold()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xe75235b8"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000000003"
+        },
+        "owner.getOwners()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xa0e67e2b"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000571d447f4f24688ec35ccf07f1d6993655f6af150000000000000000000000001183a1a0f98dd2ef8f66895c6811bbf43032843e00000000000000000000000010234c956afb92e72981395bd2d7bfb93be83efa0000000000000000000000009e511687c9cb754c9879e94409c8c68e33968789000000000000000000000000847fd73f075130b5913b72d846fdb8b947091bc5"
+        },
+        "owner.VERSION()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+              "data": "0xffa1ad74"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000"
+        },
+        "endpoint.delegates(address):0x60e62efa9405d6873c5deabd4e6cc91c25363952": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x1a44076050125825900e736c501f859c50fe728c",
+              "data": "0x587cde1e00000000000000000000000060e62efa9405d6873c5deabd4e6cc91c25363952"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "pool.fee()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+              "data": "0xddca3f43"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x0000000000000000000000000000000000000000000000000000000000002710"
+        },
+        "pool.token0()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+              "data": "0x0dfe1681"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x00000000000000000000000060e62efa9405d6873c5deabd4e6cc91c25363952"
+        },
+        "pool.token1()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+              "data": "0xd21220a7"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000e538905cf8410324e03a5a23c1c177a474d59b2b"
+        },
+        "pool.liquidity()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+              "data": "0x1a686502"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x00000000000000000000000000000000000000000000000000144a4b990a1cab"
+        },
+        "pool.factory()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+              "data": "0xc45a0155"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x0000000000000000000000004b2ab38dbf28d31d467aa8993f6c2585981d6804"
+        },
+        "BEM.balanceOf(address):0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x70a082310000000000000000000000002ccf8aa17f5df9fb5d51c9de12135a913ff29f7a"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000000348fec9c33"
+        },
+        "BEM.owner()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x8da5cb5b"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+        },
+        "BEM.peers(uint32):0x7596": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0xbb0b6a530000000000000000000000000000000000000000000000000000000000007596"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000a84b8d3893de6e9922f2b29be1e1b115845f5e72"
+        },
+        "BEM.totalSupply()": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+              "data": "0x18160ddd"
+            },
+            "0x4b716da"
+          ],
+          "result": "0x000000000000000000000000000000000000000000000000000001b60850aa7c"
+        }
+      }
+    }
+  },
+  "rechecks": [
+    {
+      "checkedUTC": "2026-12-21T18:15:34+00:00",
+      "chainId": 56,
+      "newHead": 140687172,
+      "rechecked": {
+        "0x862b636": "0x139519a27850bc0ef1ac17a7aeb1b5e80f6095f16096c0d38407baae268f50ad",
+        "0x862b67d": "0x1f2a739ec85ca2f14e68e8a711e6b059d4f1be1bf8d9bdc1b79787b6dc250a60"
+      },
+      "deploymentReceipt": {
+        "blockNumber": "0x6fcdaf8",
+        "blockHash": "0x094b9067ced51f942be37ab2f9d2c76f06ee7fcbd5138c1904cc5f6e3c7c6739",
+        "transactionHash": "0x56efdeb110507588bb69a50525cd8d69d62d199c9b1ad3649924200651a72275",
+        "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+        "contractAddress": "0x5ce033b2bfca3af30b3e8c8457deaf776a8b695a",
+        "status": "0x1"
+      }
+    },
+    {
+      "checkedUTC": "2026-12-21T18:15:34+00:00",
+      "chainId": 196,
+      "newHead": 79107897,
+      "rechecked": {
+        "0x4b716b9": "0xb3ed8bfb1880b65ade18cbce38724bd410954370f9563deeac6ece44edca686b",
+        "0x4b716da": "0x91718577c2b6126d4838c64c9ca7cbaec67bcfe00cbdbccf0721f1ad3aab9422"
+      }
+    }
+  ],
+  "sourcify": [
+    {
+      "url": "https://sourcify.dev/server/v2/contract/56/0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a?fields=all",
+      "retrievedUTC": "2026-12-21T18:12:48+00:00",
+      "address": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+      "deployment": {
+        "transactionHash": "0x56efdeb110507588bb69a50525cd8d69d62d199c9b1ad3649924200651a72275",
+        "blockNumber": "117234424",
+        "transactionIndex": "68",
+        "deployer": "0x571d447f4f24688eC35Ccf07f1D6993655F6aF15"
+      },
+      "matchId": "57674839",
+      "verifiedAt": "2026-10-30T12:11:39Z",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "proxyResolution": {
+        "isProxy": false,
+        "proxyType": null,
+        "implementations": []
+      },
+      "source": "src/PodToken.sol",
+      "sourceSHA256": "fa9997b8c3e87af036862b7f7aa1c4cd8b5da6a5f3616faf07c470933c446814",
+      "runtimeSHA256": "08fbd18a70eed39cfb9043e76fd4bb8067e05f894355369d53c1f9c6ba603723",
+      "runtimeEqualsSnapshot": "B1"
+    },
+    {
+      "url": "https://sourcify.dev/server/v2/contract/56/0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46?fields=all",
+      "retrievedUTC": "2026-12-21T18:13:28+00:00",
+      "address": "0x7E2E0DC66a3bD9103E69b766afA62d9f7b697b46",
+      "deployment": {
+        "transactionHash": "0x8b13f7e48960fb47678da764f78710772337a1d6ac5615f48c789665583ee402",
+        "blockNumber": "117234441",
+        "transactionIndex": "77",
+        "deployer": "0x571d447f4f24688eC35Ccf07f1D6993655F6aF15"
+      },
+      "matchId": "61352396",
+      "verifiedAt": "2026-12-09T11:26:09Z",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "proxyResolution": {
+        "isProxy": true,
+        "proxyType": "EIP1967Proxy",
+        "implementations": [
+          {
+            "address": "0xa3DBe873DA37cD4e4a13c7cEf23a7dB6Ca60f898",
+            "name": "PodMining"
+          }
+        ]
+      },
+      "source": "node_modules/@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol",
+      "sourceSHA256": "a06fe97082355529c1da9076ea6c4518875ca9fdb1a4fa1e194c35cff21b29a1",
+      "runtimeSHA256": "2b4a92bfcca681453c1a4edc4ba1aebccc3fc8208cf6c61377f92e45108db1e9",
+      "runtimeEqualsSnapshot": "B1"
+    },
+    {
+      "url": "https://sourcify.dev/server/v2/contract/56/0xa3DBe873DA37cD4e4a13c7cEf23a7dB6Ca60f898?fields=all",
+      "retrievedUTC": "2026-12-21T18:13:55+00:00",
+      "address": "0xa3DBe873DA37cD4e4a13c7cEf23a7dB6Ca60f898",
+      "deployment": {
+        "transactionHash": "0x54c924539c2c0223ec62077218849b62eb5a406662b058ca8772738bf7443821",
+        "blockNumber": "119176734",
+        "transactionIndex": "62",
+        "deployer": "0x571d447f4f24688eC35Ccf07f1D6993655F6aF15"
+      },
+      "matchId": "57673898",
+      "verifiedAt": "2026-10-30T12:02:03Z",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "proxyResolution": {
+        "isProxy": false,
+        "proxyType": null,
+        "implementations": []
+      },
+      "source": "src/PodMining.sol",
+      "sourceSHA256": "3aac5b625d65e4d16df9624e9b6bea1fad905c6b043538535f7315908c5c2fc5",
+      "runtimeSHA256": "521232f83f3bdd4c83a0f8b4a1141b43ad36fab36783308439f3d534fa38d340",
+      "runtimeEqualsSnapshot": "B2"
+    },
+    {
+      "url": "https://sourcify.dev/server/v2/contract/196/0x60e62efa9405d6873c5deabd4e6cc91c25363952?fields=all",
+      "retrievedUTC": "2026-12-21T18:12:48+00:00",
+      "httpStatus": 404,
+      "match": null,
+      "creationMatch": null,
+      "runtimeMatch": null,
+      "chainId": "196",
+      "address": "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952"
+    },
+    {
+      "url": "https://sourcify.dev/server/v2/contract/56/0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72?fields=all",
+      "retrievedUTC": "2026-12-21T18:12:48+00:00",
+      "httpStatus": 404,
+      "match": null,
+      "creationMatch": null,
+      "runtimeMatch": null,
+      "chainId": "56",
+      "address": "0xa84B8D3893De6e9922f2B29bE1e1b115845F5E72"
+    }
+  ],
+  "layerZero": {
+    "url": "https://metadata.layerzero-api.com/v1/metadata/deployments",
+    "retrievedUTC": "2026-12-21T18:12:46+00:00",
+    "deploymentSubset": [
+      {
+        "chain": "bsc-mainnet",
+        "eid": 30102,
+        "endpointV2": "0x1a44076050125825900e736c501f859c50fe728c"
+      },
+      {
+        "chain": "xlayer-mainnet",
+        "eid": 30274,
+        "endpointV2": "0x1a44076050125825900e736c501f859c50fe728c"
+      }
+    ]
+  },
+  "holderIndex": [
+    {
+      "retrievedUTC": "2026-12-21T18:13:23+00:00",
+      "url": "https://api.geckoterminal.com/api/v2/networks/bsc/tokens/0x5ce033b2bfca3af30b3e8c8457deaf776a8b695a/info",
+      "address": "0x5ce033b2bfca3af30b3e8c8457deaf776a8b695a",
+      "holders": {
+        "count": 17236,
+        "distribution_percentage": {
+          "top_10": "19.9155",
+          "11_30": "15.551",
+          "31_50": "8.7736",
+          "rest": "55.7599"
+        },
+        "last_updated": "2026-12-21T18:12:52Z"
+      }
+    },
+    {
+      "retrievedUTC": "2026-12-21T18:13:26+00:00",
+      "url": "https://api.geckoterminal.com/api/v2/networks/x-layer/tokens/0x60e62efa9405d6873c5deabd4e6cc91c25363952/info",
+      "address": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+      "holders": {
+        "count": 1229,
+        "distribution_percentage": {
+          "top_10": "69.3176",
+          "11_30": "14.9076",
+          "31_50": "6.6235",
+          "rest": "9.1513"
+        },
+        "last_updated": "2026-12-21T17:46:42Z"
+      }
+    }
+  ],
+  "samplePoolIndex": [
+    {
+      "url": "https://api.dexscreener.com/token-pairs/v1/bsc/0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+      "retrievedUTC": "2026-12-21T18:12:44+00:00",
+      "pairAddress": "0x2f5ec19ab0583D3FCd9bcbcD9AB416d2858EeA38",
+      "dexId": "pancakeswap",
+      "labels": [
+        "v3"
+      ],
+      "baseToken": {
+        "address": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+        "name": "BEM",
+        "symbol": "BEM"
+      },
+      "quoteToken": {
+        "address": "0x55d398326f99059fF775485246999027B3197955",
+        "name": "Tether USD",
+        "symbol": "USDT"
+      },
+      "liquidity": {
+        "base": 4101.9553,
+        "quote": 18336,
+        "usd": 35950.63
+      }
+    },
+    {
+      "url": "https://api.geckoterminal.com/api/v2/networks/x-layer/tokens/0x60e62efa9405d6873c5deabd4e6cc91c25363952/pools",
+      "retrievedUTC": "2026-12-21T18:13:23+00:00",
+      "pairAddress": "0x2ccf8aa17f5df9fb5d51c9de12135a913ff29f7a",
+      "name": "BEM / WOKB 1%",
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "x-layer_0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "x-layer_0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "uniswap-v3-x-layer",
+            "type": "dex"
+          }
+        }
+      },
+      "reserve_in_usd": "21484.8725"
+    }
+  ]
+}

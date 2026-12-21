@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { LIVE_CAPABILITIES, HUMAN_CAPABILITIES, GRANTABLE_CAPABILITIES, capabilityProblems, isLive } from '../../src/os/kernel/permissions.js';
 import { createEvidenceLog, verifyChain, verifyExport } from '../../src/os/kernel/evidence.js';
 import { createClock, SIM_EPOCH } from '../../src/os/kernel/clock.js';
+import { enrolledState } from './enrolled.js';
 import { createHumanConsole } from '../../src/os/kernel/human.js';
 import { createBudget, validateAmount } from '../../src/os/kernel/budget.js';
 import { createSimLedger, assertSimAccount } from '../../src/os/kernel/simledger.js';
@@ -15,7 +16,7 @@ import { canon, hashOf, prng } from '../../src/os/kernel/canon.js';
 import { bootSandbox } from '../../src/os/boot.js';
 
 const OP = 'Test Operator';
-const setup = () => { const clock = createClock(); const evidence = createEvidenceLog({ clock }); const human = createHumanConsole({ clock, evidence }); return { clock, evidence, human }; };
+const setup = () => { const clock = createClock(); const evidence = createEvidenceLog({ clock }); const human = createHumanConsole({ clock, evidence, stateDir: enrolledState() }); return { clock, evidence, human }; };
 
 test('OS-K1 live and human capabilities are never grantable to a role', () => {
   for (const c of LIVE_CAPABILITIES) { assert.ok(isLive(c)); assert.ok(!GRANTABLE_CAPABILITIES.includes(c)); }

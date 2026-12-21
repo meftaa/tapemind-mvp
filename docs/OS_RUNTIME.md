@@ -20,21 +20,15 @@ npm run os:matrix:check     # docs/ROLE_MATRIX.md and role-matrix.json are curre
 ```
 npm run os:roles                                   # list the 73 role units
 node bin/tapemind.js os run --goal "Allow a payment only when the amount is at most the cap"
-node bin/tapemind.js os run --goal "..." --operator "Test Operator" --approve policy,release,promotion
-node bin/tapemind.js os run --goal "..." --operator "Test Operator" --approve policy --inject-fault
 node bin/tapemind.js os qualify --decisions 1000   # Sandbox First qualification (simulation)
 node bin/tapemind.js os relays                     # RelayWatch on the offline fixture
-node bin/tapemind.js os stop --by "Test Operator" --reason "drill"
-node bin/tapemind.js os resume --by "Test Operator"
 node bin/tapemind.js os audit-verify evidence.json # re-check an exported evidence bundle
 node bin/tapemind-role.js guardian --example       # run ONE role unit in its own process
 ```
 
-Without `--operator`, the workflow stops at the first human gate and builds nothing trusted. With a named operator and approvals, the best possible outcome is `ELIGIBLE_LIVE_ACTION_DISABLED`: the Guardian found everything in order, and the release action itself stays disabled.
+Without `--operator`, the workflow waits at the first human gate. Before approving, follow [Gate 3 setup and the stop drill](GATE3_REVIEW.md). Use `os enroll` once and the same private external `--state DIR` for every command. The console requires the enrolled OS login and exact operator name at approval and use. Resume and restore also require enrollment. The best possible result is `ELIGIBLE_LIVE_ACTION_DISABLED`.
 
-The operator name is whatever is typed. **There is no authentication** in this local build; approvals carry a tag keyed by a random per-console key so that a role cannot forge one, but anyone at the console can approve. A real deployment would need separated keys, multisig or a timelock.
-
-State (stop flag, revocations, vetoes, the console key) is kept in `.tapemind-os-state/` unless `--state DIR` is given. Delete that folder to reset it. Do not ship it.
+Approval tags and their register last for one console only. Stop state, revocations, vetoes and enrollment persist locally. Preserve existing restrictions during migration. Keep the state folder out of the repository and all packages. Web and CLI demos use isolated simulated controls. See [Gate 3 review](GATE3_REVIEW.md) for the Windows ACL requirement, local trust assumptions and remaining live blockers.
 
 ## Layout
 

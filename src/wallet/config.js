@@ -115,6 +115,10 @@ export function checkVerificationConfig(v) {
   if (typeof v !== 'object') return { ok: false, missing, problems: ['verification must be an object'] };
   if (!isInt(v.chainId, 1, Number.MAX_SAFE_INTEGER)) missing.push('verification.chainId');
   if (!nonEmpty(v.source)) missing.push('verification.source (who publishes this list or registry, and where)');
+  // This is an explicit owner-reviewed change of file format, never a fallback for a bad copy.
+  if (v.renewal !== undefined && (v.kind !== 'signed-allowlist' || v.renewal !== 'overlap-v1' || !isAcceptedTestChain(v.chainId))) {
+    problems.push("verification.renewal requires 'overlap-v1' on a signed BSC Testnet allowlist");
+  }
   if (v.kind === 'onchain-registry') {
     if (!lowerAddr(v.registry)) missing.push('verification.registry (lowercase 0x address)');
     if (typeof v.registryCodeHash !== 'string' || !/^0x[0-9a-f]{64}$/.test(v.registryCodeHash)) missing.push('verification.registryCodeHash (keccak256 of the registry runtime code)');

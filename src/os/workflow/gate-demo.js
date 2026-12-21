@@ -2,7 +2,7 @@
 // Runs real deterministic role units, hash-chained evidence, fail-closed Guardian, Emergency Stop,
 // simulated Executor (shadow/canary/live-disabled), Evolver/RSI proposals, and DAO/Economy/Reputation
 // in a single ephemeral local sandbox. Every live action stays DISABLED.
-import { bootSandbox } from '../boot.js';
+import { bootDemoSandbox } from '../boot.js';
 import { runWorkflow, DEFAULT_CLOCK, NOTHING_LIVE } from './pipeline.js';
 import { createDao } from '../ecosystem/dao.js';
 import { createEconomy } from '../ecosystem/economy.js';
@@ -43,7 +43,7 @@ export async function runAllGatesDemo(o = {}) {
   const injectFault = Boolean(o.injectFault);
   const watchProcessor = o.watchProcessor === 'sim:processor-2' ? 'sim:processor-2' : 'sim:processor-1';
 
-  const sb = await bootSandbox({ clockStart: DEFAULT_CLOCK });
+  const sb = await bootDemoSandbox({ clockStart: DEFAULT_CLOCK });
 
   // Gate 0-1 + Gate 2 (OS Arena) + Gate 3 (Guardian) + Gate 5 (Evolver) via real workflow
   const wf = await runWorkflow({
@@ -339,6 +339,7 @@ export async function runAllGatesDemo(o = {}) {
   const out = {
     format: GATE_DEMO_FORMAT,
     environment: 'sandbox',
+    operatorMode: sb.human.mode,
     liveActions: 'DISABLED',
     statement: NOTHING_LIVE,
     honestScopeNote: 'Gate 2 is complete for the owner-accepted 4-bit amount <= cap scope. Gates 3, 4, 5 and Later are demonstrated here in an ephemeral local sandbox only; live chain writes, custody, signing and production readiness remain disabled.',

@@ -1,5 +1,33 @@
 # TapeMind MVP build notes
 
+## Netlify follow-up · 22 December 2026, Dhaka
+
+The pre-mainnet archive (SHA-256 `0c89f7d801ed22b5c5319efc14d71753734059221e76b36bca1cbafa4f37ac8f`) contained a static import in the function. Bundling that version with esbuild 0.25.12 reproduced the missing role manifest error. The corrected adapter loads the OS from its shipped module URL. Deployment `6b2977b541ad978b68ce72f5` passed 19 public checks, including Gate 3. Its 262 runtime files are a subset of this repository. Preserve the deployed file selection when updating the site. Do not publish the entire development checkout or the surrounding release archives.
+
+The corrected function SHA-256 is `5f67906d069be6aa9ecb0149fd72dd83428097d41e4c7d27b37602bc8a46ec17`. The offline adapter check now runs within the standard CI test command. It does not require esbuild. Windows pre-mainnet checks passed (owner-reported, not run here). The build and tool versions are outstanding. The original package notes below are historical.
+
+## Pre-mainnet integration · 22 December 2026, Dhaka
+
+Source `d687a394a35bf0961554b9829db779bbb59c0f6e` from the bundled repository. The source export matched all 409 tracked files. The original manifest verified 421 hashes. No npm packages were added. Merge review retained the Guardian and server changes in the same architecture document. Browser and CLI demos have separate simulated state. The dashboard, README and roadmap now agree.
+
+| Linux x86_64, Debian 13.7, kernel 6.18.64 | npm | npm test | Arena / manifests / matrix | Testnet / production |
+|---|---|---|---|---|
+| Node v20.20.2 | 10.8.2 | 1037 pass, 0 fail, 0 skipped | 0 / 0 / 0 | 0 / 3 |
+| Node v22.24.0 | 10.9.9 | 1037 pass, 0 fail, 0 skipped | 0 / 0 / 0 | 0 / 3 |
+| Node v24.24.0 | 11.21.3 | 1037 pass, 0 fail, 0 skipped | 0 / 0 / 0 | 0 / 3 |
+
+[TEST_OUTPUT.txt](TEST_OUTPUT.txt) contains integrated logs. Archive checks are reported in the release report. Exit 3 on production is required. The validated testnet config digest remains `0xb31ba28df8b96967932c3c9c16bd80889cef8a134f63a596803ad494520e45a4`. Sequence 1 returned VALID and sequence 2 returned UNCERTAIN with the build clock. A simulated time of 2026-12-26 09:00 UTC returned VALID for sequence 2. The owner helper was rehearsed in disposable worktrees with simulated time. The active repo document stayed on sequence 1.
+
+The local workbench and both wallet pages returned HTTP 200 in headless Chromium 158.0.8127.0 without wallet extensions. All three local pages were checked in Chinese, English and Bangla, including the English wallet mode badges. No external calls or page exceptions were observed. The overview returned 73 roles and three API evaluations were exercised. This check did not exercise MetaMask, Bitget or the hosted site. Owner Windows and wallet runs remain pending. The original MetaMask QA is owner-reported, not run here.
+
+The [release checklist](MAINNET_READINESS.md) distinguishes passed controls from failed and outstanding prerequisites. The package records no production authorization. Patches were prepared in an isolated local checkout. No remote changes were made.
+
+---
+
+## Historical record through 21 December 2026
+
+Earlier status and test counts below apply to their original builds. Current decisions and outstanding items are in the release section above.
+
 ## Starting state (2026-12-16)
 
 - The project folder held only the uploaded product deep-dive (`TapeMind_OS_Deep_Dive_EN.txt`). There was no existing TapeMind code, package manager setup, framework or tests to preserve.

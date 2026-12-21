@@ -1,0 +1,5 @@
+# Keep the same bytes for signed documents, report hashes and generated checks on Windows.
+* text=auto eol=lf
+*.gif -text
+*.jpg -text
+*.png -text

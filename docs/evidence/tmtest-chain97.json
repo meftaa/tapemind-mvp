@@ -1,0 +1,119 @@
+{
+  "startUTC": "2026-12-21T18:13:50Z",
+  "endUTC": "2026-12-21T18:13:57Z",
+  "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+  "chainId": "0x61",
+  "block": {
+    "number": "0x8edfcd4",
+    "hash": "0x34088f690f5f9c265c6dbeadace823d834dbfc3e6edbb2c6ff8efcd000195618",
+    "timestamp": "0x6b296c60"
+  },
+  "contract": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+  "runtimeBytes": 1402,
+  "runtimeSha256": "4bfcb384734c3d4273403d874c8de3110d2ec8954537a6d8098c5a5975ffb793",
+  "reads": [
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+          "data": "0x06fdde03"
+        },
+        "0x8edfcd4"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001d546170654d696e64205465737420546f6b656e202d204e4f542042454d000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+          "data": "0x95d89b41"
+        },
+        "0x8edfcd4"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000006544d544553540000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+          "data": "0x313ce567"
+        },
+        "0x8edfcd4"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+          "data": "0x18160ddd"
+        },
+        "0x8edfcd4"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000005af3107a4000"
+    }
+  ],
+  "deploymentReceipt": {
+    "blockNumber": "0x8e9f0e3",
+    "blockHash": "0x440b6c1705876d58e1ae2158fc8a7dd1eb75686d0f689f6798a67fae00b3229f",
+    "transactionHash": "0xceeb906437838e98609bb38be93391ea9c4b2462d10217854a179e040b4eae1e",
+    "status": "0x1",
+    "contractAddress": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+    "from": "0x9fd2044f102a433492b7a020de60d52bedbbe8b4",
+    "to": null,
+    "gasUsed": "0x5d165",
+    "effectiveGasPrice": "0x3b9aca00",
+    "logs": [
+      {
+        "address": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000009fd2044f102a433492b7a020de60d52bedbbe8b4"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000005af3107a4000",
+        "logIndex": "0x0"
+      }
+    ]
+  },
+  "testTransferReceipt": {
+    "blockNumber": "0x8ea26f8",
+    "blockHash": "0x20716528728c5db3b735fdaa6cdc0cd2aaa2feb89e9d094680b253f2b7c94975",
+    "transactionHash": "0x0beca8814909c63b5c832666221442158527fc44a53a69ef86514ec7f79cdf3f",
+    "status": "0x1",
+    "contractAddress": null,
+    "from": "0x9fd2044f102a433492b7a020de60d52bedbbe8b4",
+    "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+    "gasUsed": "0xc884",
+    "effectiveGasPrice": "0x3b9aca00",
+    "logs": [
+      {
+        "address": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000009fd2044f102a433492b7a020de60d52bedbbe8b4",
+          "0x0000000000000000000000001452cb27fae929923fd8a2ed3496d15ab57b6b7e"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "logIndex": "0x0"
+      }
+    ]
+  },
+  "testTransfer": {
+    "hash": "0x0beca8814909c63b5c832666221442158527fc44a53a69ef86514ec7f79cdf3f",
+    "blockNumber": "0x8ea26f8",
+    "blockHash": "0x20716528728c5db3b735fdaa6cdc0cd2aaa2feb89e9d094680b253f2b7c94975",
+    "chainId": "0x61",
+    "from": "0x9fd2044f102a433492b7a020de60d52bedbbe8b4",
+    "to": "0x6a39ebbd7f8fca3e8f47617437260a5a3ccdaeef",
+    "gas": "0xca0d",
+    "gasPrice": "0x3b9aca00",
+    "value": "0x0",
+    "input": "0xa9059cbb0000000000000000000000001452cb27fae929923fd8a2ed3496d15ab57b6b7e0000000000000000000000000000000000000000000000000000000000000001",
+    "type": "0x2"
+  }
+}

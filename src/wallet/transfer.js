@@ -17,7 +17,7 @@
 
 import { keccak256 } from '../core/keccak.js';
 import { canonicalJson } from '../core/hex.js';
-import { parseAddress } from './address.js';
+import { parseAddress, parseChainId } from './address.js';
 import { evaluateConfig, isRefusedMainnet, isAcceptedTestChain } from './config.js';
 import { verifyRecipient } from './verification.js';
 import { rawProviderOf } from './connection.js';
@@ -29,12 +29,44 @@ export const PREPARED_TTL_MS = 120_000;
 export const GAS_LIMIT_HEADROOM_PERCENT = 10n;
 const MAX_UINT256 = (1n << 256n) - 1n;
 
-const PREPARED = new WeakSet();          // objects created by preflightTransfer()
+const PREPARED = new WeakMap();          // prepared object -> exact connection used for the review
 const CONFIRMATIONS = new WeakMap();     // confirmation -> prepared
 const USED = new WeakSet();              // prepared transfers and confirmations already used
 
 const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
 const blocked = (code, reasons, extra = {}) => deepFreeze({ ok: false, code, reasons: Array.isArray(reasons) ? reasons : [reasons], ...extra });
+
+// Confirm the wallet's live network as well as its event-driven snapshot.
+async function onReviewedNetwork(connection, snapshot) {
+  try {
+    const current = parseChainId(await connection.read('eth_chainId'));
+    return current === snapshot.chainId && isAcceptedTestChain(current)
+      && connection.snapshot().generation === snapshot.generation;
+  } catch { return false; }
+}
+
+function stillReviewed(config, digest) {
+  const review = evaluateConfig(config);
+  return review.transfersEnabled && review.digest === digest;
+}
+
+// Evidence can age while a wallet read is in progress. Check it at the point of use.
+function evidenceCurrent(result, source, time) {
+  const e = result.evidence;
+  if (!Number.isFinite(time) || time < Date.parse(result.checkedAt)) return false;
+  if (e.kind === 'signed-allowlist') {
+    return time < Date.parse(e.expiresAt)
+      && time - Date.parse(e.issuedAt) <= source.maxDocumentAgeSeconds * 1000
+      && (e.nextActivationAt === undefined || time < Date.parse(e.nextActivationAt));
+  }
+  return e.kind === 'onchain-registry' && e.readers.length > 0 &&
+    e.readers.every((r) => Math.floor(time / 1000) - r.block.timestamp <= source.maxBlockAgeSeconds);
+}
+
+function parseFeeQuantity(value) {
+  if (typeof value !== 'string' || !/^0x[1-9a-fA-F][0-9a-fA-F]{0,63}$/.test(value)) throw new Error('Expected a positive RPC quantity.');
+  return BigInt(value);
+}
 
 /** Exact decimal amount -> integer token units. No rounding: extra digits are refused. */
 export function parseTokenAmount(text, decimals) {
@@ -90,22 +122,25 @@ export async function preflightTransfer({ config, connection, recipient, amount,
     return blocked('RECIPIENT_NOT_VERIFIED', [`Recipient status: ${verification.status}. A transfer can be prepared only for a recipient the configured source verifies.`, ...verification.reasons], { verification });
   }
 
+  if (!await onReviewedNetwork(connection, snap)) return blocked('STATE_CHANGED', 'Could not confirm the current wallet network. Start again.');
   const data = encodeErc20Transfer(rp.address, amt.units);
   const call = { from: snap.account, to: token.contract, data, value: '0x0' };
   let gas; let gasPrice;
   try {
-    gas = BigInt(await connection.read('eth_estimateGas', [call]));
-    gasPrice = BigInt(await connection.read('eth_gasPrice', []));
+    gas = parseFeeQuantity(await connection.read('eth_estimateGas', [call]));
+    gasPrice = parseFeeQuantity(await connection.read('eth_gasPrice', []));
   } catch {
     return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The fee could not be estimated (for example, the balance may be too low). Nothing was prepared.', { verification });
   }
-  if (gas <= 0n || gasPrice <= 0n) return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The wallet returned an unusable fee estimate.', { verification });
   // The gas limit and price shown here are also put in the transaction (QA 2026-12-20: without fee fields
   // MetaMask chose 1 gwei while eth_gasPrice said 0.1 gwei, so the shown fee was 10x too low).
   const gasLimit = (gas * (100n + GAS_LIMIT_HEADROOM_PERCENT) + 99n) / 100n;
-  if (connection.snapshot().generation !== generation) return blocked('STATE_CHANGED', 'The wallet account or network changed during the check. Start again.');
+  if (gasLimit * gasPrice > MAX_UINT256) return blocked('FEE_ESTIMATE_UNAVAILABLE', 'The maximum fee is out of range.', { verification });
+  if (!await onReviewedNetwork(connection, snap)) return blocked('STATE_CHANGED', 'The wallet account or network changed during the check. Start again.');
+  if (!stillReviewed(config, evaluation.digest)) return blocked('CONFIG_CHANGED', 'Configuration changed during the check. Start again.');
 
   const preparedAt = now();
+  if (!evidenceCurrent(verification, config.verification, preparedAt)) return blocked('RECIPIENT_NOT_VERIFIED', 'The verification window changed. Start again.');
   const body = {
     format: PREPARED_FORMAT, mode: config.mode, networkName: config.network?.name ?? null, chainId: token.chainId, tokenKind: token.kind ?? null, tokenSymbol: token.symbol, tokenContract: token.contract, decimals: token.decimals,
     from: snap.account, recipient: rp.address, amountUnits: amt.units.toString(), amount: formatUnits(amt.units, token.decimals),
@@ -116,7 +151,7 @@ export async function preflightTransfer({ config, connection, recipient, amount,
     preparedAt: new Date(preparedAt).toISOString(), expiresAt: new Date(preparedAt + PREPARED_TTL_MS).toISOString(),
   };
   const prepared = deepFreeze({ ...body, digest: keccak256(canonicalJson(body)) });
-  PREPARED.add(prepared);
+  PREPARED.set(prepared, connection);
   return deepFreeze({ ok: true, prepared, verification });
 }
 
@@ -153,8 +188,8 @@ export async function submitConfirmedTransfer({ prepared, confirmation, config, 
   if (USED.has(prepared) || USED.has(confirmation)) return refuse('ALREADY_USED', 'This transfer or confirmation was already used.');
   USED.add(prepared); USED.add(confirmation); // single use from here on, whatever happens next
 
-  const evaluation = evaluateConfig(config);
-  if (!evaluation.transfersEnabled || evaluation.digest !== prepared.configDigest) return refuse('CONFIG_CHANGED', 'Transfers are disabled or the configuration changed since preparation.');
+  if (PREPARED.get(prepared) !== connection) return refuse('STATE_CHANGED', 'The original connection is required. Start again.');
+  if (!stillReviewed(config, prepared.configDigest)) return refuse('CONFIG_CHANGED', 'Transfers are disabled or the configuration changed since preparation.');
   if (now() >= Date.parse(prepared.expiresAt)) return refuse('EXPIRED', 'The confirmation screen expired. Prepare the transfer again.');
   const snap = connection?.snapshot?.();
   const raw = rawProviderOf(connection);
@@ -165,7 +200,18 @@ export async function submitConfirmedTransfer({ prepared, confirmation, config, 
   }
   const again = await verifyRecipient({ config, chainId: snap.chainId, recipient: prepared.recipient, deps: { ...deps, now, walletReader: (m, p) => connection.read(m, p) } });
   if (!again.eligible || again.recipient !== prepared.recipient) return refuse('RECIPIENT_NOT_VERIFIED', `Recipient status changed to ${again.status}. Nothing was sent.`);
-  if (connection.snapshot().generation !== prepared.generation) return refuse('STATE_CHANGED', 'The wallet, account or network changed since preparation.');
+  const previous = prepared.verification.evidence;
+  if (previous.kind === 'signed-allowlist' && (previous.sequence !== again.evidence.sequence || previous.documentDigest !== again.evidence.documentDigest)) {
+    return refuse('ALLOWLIST_CHANGED', 'The signed list changed. Prepare a new review.');
+  }
+  if (!await onReviewedNetwork(connection, snap) || connection.snapshot().generation !== prepared.generation) {
+    return refuse('STATE_CHANGED', 'Could not confirm the original wallet and network. Nothing was sent.');
+  }
+  if (!stillReviewed(config, prepared.configDigest)) return refuse('CONFIG_CHANGED', 'Configuration changed during the check. Nothing was sent.');
+  const checkedAt = now();
+  if (checkedAt < Date.parse(prepared.preparedAt) || checkedAt >= Date.parse(prepared.expiresAt) || !evidenceCurrent(again, config.verification, checkedAt)) {
+    return refuse('EXPIRED', 'The confirmation or verification window changed. Prepare a new review.');
+  }
 
   // The gas limit and price the user confirmed are sent as the wallet's suggested fee. The wallet still shows
   // the final fee on its own screen and may let the user change it there.

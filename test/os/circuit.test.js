@@ -12,6 +12,7 @@ import { createVersionStore } from '../../src/os/circuit/versions.js';
 import { verifyLocal } from '../../src/os/circuit/local-verify.js';
 import { createClock } from '../../src/os/kernel/clock.js';
 import { createEvidenceLog } from '../../src/os/kernel/evidence.js';
+import { enrolledState } from './enrolled.js';
 import { createHumanConsole } from '../../src/os/kernel/human.js';
 
 const P = normalizePolicy(SPEND_CAP_POLICY);
@@ -70,7 +71,7 @@ test('OS-X5 mutation and crossover make new untrusted children and leave parents
 });
 
 test('OS-X6 version store: promote needs Guardian eligibility and a genuine approval; rollback forces re-verification', () => {
-  const clock = createClock(); const evidence = createEvidenceLog({ clock }); const human = createHumanConsole({ clock, evidence });
+  const clock = createClock(); const evidence = createEvidenceLog({ clock }); const human = createHumanConsole({ clock, evidence, stateDir: enrolledState() });
   const vs = createVersionStore();
   const v1 = vs.add({ netlistSha256: 'n1', specHash: 's' });
   const v2 = vs.add({ netlistSha256: 'n2', specHash: 's', parent: 1 });

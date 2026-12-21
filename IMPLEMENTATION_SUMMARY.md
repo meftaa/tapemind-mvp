@@ -1,5 +1,22 @@
 # Implementation summary
 
+## Pre-mainnet package · 22 December 2026, Dhaka
+
+**Production disabled.** [Readiness matrix](MAINNET_READINESS.md) and [handover](HANDOVER.md) describe the current version and remaining owner decisions. GitHub base `d687a39` had 997 tests. The new review build has 1037/1037 passing on Debian 13.7 for Node 20, 22 and 24. See [test output](TEST_OUTPUT.txt).
+
+- The testnet wallet remains restricted to TMTEST on BSC Testnet 97. It rechecks the chain, original connection, config, signed evidence and expiry before the wallet request. Only the owner can confirm. [Testnet operations](docs/TESTNET_OPS.md) covers the active single-file renewal and inactive two-file overlap mode.
+- The enrolled CLI console uses local OS identity. The Guardian replays the verifier, requires a subsequent fresh fixture watch and binds the approval to both reports, the exact scope and processor. [Gate 3](docs/GATE3_REVIEW.md) still needs independent live evidence and owner acceptance. LOCAL ONLY — NOT TAPED OUT.
+- The HTTP listener is fixed to loopback. The [internal review](docs/SECURITY_REVIEW.md) records local controls and limits. Independent security assessment remains open.
+- [Factory upgrades](docs/FACTORY_FOLLOWUP.md) explain the mismatch. Both warnings remain. [BEM research](docs/BEM_CANONICAL_CHAIN.md) provides a recommendation without changing production values. [TMTEST evidence](docs/TMTEST_EVIDENCE.md) checks the historical receipt and compiled runtime independently.
+- Netlify deployment `6b2977b541ad978b68ce72f5` includes the runtime-loading fix for the read-only OS function. The standalone adapter check runs before the full suite. See [deployment notes](BUILD_NOTES.md).
+- Windows pre-mainnet checks passed (owner-reported, not run here). The fee retest, optional Bitget QA and exact Windows environment details remain with the owner.
+
+---
+
+## Historical record through 21 December 2026
+
+Earlier status and test counts below apply to their original builds. Current decisions and outstanding items are in the release section above.
+
 Build timestamp: 2026-12-16 by the build container's system clock (UTC), unverified. Research snapshot date of the deep-dive: 2026-12-08. See "Dates" in the README. Location: `tapemind-mvp/` in the project files.
 
 ## TapeMind OS local sandbox build (container clock 2026-12-16 to 2026-12-17)

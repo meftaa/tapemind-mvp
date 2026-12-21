@@ -1,0 +1,673 @@
+{
+  "network": "BNB Smart Chain",
+  "note": "UTC collection timestamps from response file writes. Selected fields only. Code lengths and Keccak-256 over returned runtime bytes. Public read requests only. Historical state errors retained.",
+  "head": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:12:06.948Z",
+    "rows": [
+      {
+        "method": "eth_chainId",
+        "params": [],
+        "result": "0x38"
+      },
+      {
+        "method": "eth_blockNumber",
+        "params": [],
+        "result": "0x862b578"
+      }
+    ]
+  },
+  "factory": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:12:10.137Z",
+    "rows": [
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "0x862b578",
+          false
+        ],
+        "result": {
+          "number": "0x862b578",
+          "hash": "0xd628588b61ae9c3bee3c6809edb56757cc603aca452ef0492824019d35dd870a",
+          "timestamp": "0x6b296bf6",
+          "height": 140686712,
+          "utc": "2026-12-21T18:12:06.000Z"
+        }
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x862b578"
+        ],
+        "result": "0x00000000000000000000000051535d8e41fe8e9b26134ed6deeee71a66b33fc4"
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x631f9852"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x8da5cb5b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+            "data": "0x8da5cb5b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+            "data": "0x5c60da1b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000008e1d125def6d3826c278299273a0760d47626068"
+      }
+    ]
+  },
+  "crosscheck": {
+    "source": "https://bsc-rpc.blockreq.com/v1/rpc/public",
+    "observedAt": "2026-12-21T18:14:17.939Z",
+    "rows": [
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "0x862b578",
+          false
+        ],
+        "result": {
+          "number": "0x862b578",
+          "hash": "0xd628588b61ae9c3bee3c6809edb56757cc603aca452ef0492824019d35dd870a",
+          "timestamp": "0x6b296bf6",
+          "height": 140686712,
+          "utc": "2026-12-21T18:12:06.000Z"
+        }
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x862b578"
+        ],
+        "result": "0x00000000000000000000000051535d8e41fe8e9b26134ed6deeee71a66b33fc4"
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x631f9852"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x8da5cb5b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+            "data": "0x8da5cb5b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+            "data": "0x5c60da1b"
+          },
+          "0x862b578"
+        ],
+        "result": "0x0000000000000000000000008e1d125def6d3826c278299273a0760d47626068"
+      }
+    ]
+  },
+  "contracts": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:12:13.369Z",
+    "rows": [
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "0x862b578"
+        ],
+        "result": {
+          "byteLength": 9376,
+          "keccak256": "0xb8dac6bdce137797751f05ce06556002af43c04974d4ddd01af68a12ea501598"
+        }
+      },
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422",
+          "0x862b578"
+        ],
+        "result": {
+          "byteLength": 7671,
+          "keccak256": "0x2195fb3756356850d8c3cb01568d0180aa7aafa077ea474026af2de5038ef7f4"
+        }
+      },
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2",
+          "0x862b578"
+        ],
+        "result": {
+          "byteLength": 7734,
+          "keccak256": "0x03972bba16a69908cadd9f2d8762660707585efca60a08e1048e3675f7fd1d8b"
+        }
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "0x862b578",
+          false
+        ],
+        "result": {
+          "number": "0x862b578",
+          "hash": "0xd628588b61ae9c3bee3c6809edb56757cc603aca452ef0492824019d35dd870a",
+          "timestamp": "0x6b296bf6",
+          "height": 140686712,
+          "utc": "2026-12-21T18:12:06.000Z"
+        }
+      },
+      {
+        "method": "eth_getTransactionReceipt",
+        "params": [
+          "0xd1077e26c94f4e404b7500ded06a01ce9192d076fdfa9ab8ac2a91d7e3bc88ee"
+        ],
+        "result": {
+          "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+          "to": null,
+          "status": "0x1",
+          "transactionHash": "0xd1077e26c94f4e404b7500ded06a01ce9192d076fdfa9ab8ac2a91d7e3bc88ee",
+          "blockHash": "0xcd480e71ef1cc7e7ad60d9a0775b24f1544cd64be749c33ba649fdd7498cb6bc",
+          "blockNumber": "0x7e41312",
+          "contractAddress": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "selectedLogs": []
+        }
+      },
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "0x8537c6c",
+          false
+        ],
+        "result": {
+          "number": "0x8537c6c",
+          "hash": "0x7543253ad9b00e53be19464bc66d5771c7a882f8a51bd0b77c538fe16f41bcbd",
+          "timestamp": "0x6b229186",
+          "height": 139689068,
+          "utc": "2026-12-16T13:26:30.000Z"
+        }
+      }
+    ]
+  },
+  "controlsHead": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:15:47.354Z",
+    "rows": [
+      {
+        "method": "eth_chainId",
+        "params": [],
+        "result": "0x38"
+      },
+      {
+        "method": "eth_blockNumber",
+        "params": [],
+        "result": "0x862b762"
+      }
+    ]
+  },
+  "controls": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:15:50.221Z",
+    "rows": [
+      {
+        "method": "eth_getBlockByNumber",
+        "params": [
+          "0x862b762",
+          false
+        ],
+        "result": {
+          "number": "0x862b762",
+          "hash": "0x2d36f1bc88d59e89f33e28c31c7da0e1ad759e2c9a96dcc274971b8f940bee42",
+          "timestamp": "0x6b296cd2",
+          "height": 140687202,
+          "utc": "2026-12-21T18:15:46.000Z"
+        }
+      },
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+          "0x862b762"
+        ],
+        "result": {
+          "byteLength": 171,
+          "keccak256": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c"
+        }
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x8da5cb5b"
+          },
+          "0x862b762"
+        ],
+        "result": "0x000000000000000000000000b3d85b42a045c1a88d800cad0f55d2566a4d3138"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "data": "0xe75235b8"
+          },
+          "0x862b762"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000003"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "data": "0xa0e67e2b"
+          },
+          "0x862b762"
+        ],
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005000000000000000000000000571d447f4f24688ec35ccf07f1d6993655f6af150000000000000000000000001183a1a0f98dd2ef8f66895c6811bbf43032843e00000000000000000000000010234c956afb92e72981395bd2d7bfb93be83efa0000000000000000000000009e511687c9cb754c9879e94409c8c68e33968789000000000000000000000000847fd73f075130b5913b72d846fdb8b947091bc5"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "data": "0xffa1ad74"
+          },
+          "0x862b762"
+        ],
+        "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000005312e342e31000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "data": "0x631f9852"
+          },
+          "0x862b762"
+        ],
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "history": [
+    {
+      "source": "https://bsc-dataseed.bnbchain.org",
+      "observedAt": "2026-12-21T18:15:13.019Z",
+      "rows": [
+        {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0xaeda6139f69ef00c8d6e5968c7413b54ccf056cf1145acd9546c2f431add7a94"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": null,
+            "status": "0x1",
+            "transactionHash": "0xaeda6139f69ef00c8d6e5968c7413b54ccf056cf1145acd9546c2f431add7a94",
+            "blockHash": "0x683fb0b563467fe270d1cdde0df860d4d312dbd1268312c26355cbeccf43290a",
+            "blockNumber": "0x7b2d83f",
+            "contractAddress": "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2",
+            "selectedLogs": []
+          }
+        },
+        {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x7b2d83f",
+            false
+          ],
+          "result": {
+            "number": "0x7b2d83f",
+            "hash": "0x683fb0b563467fe270d1cdde0df860d4d312dbd1268312c26355cbeccf43290a",
+            "timestamp": "0x6ada3878",
+            "height": 129161279,
+            "utc": "2026-10-22T16:23:20.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "source": "https://bsc-dataseed.bnbchain.org",
+      "observedAt": "2026-12-21T18:15:08.529Z",
+      "rows": [
+        {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "status": "0x1",
+            "transactionHash": "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42",
+            "blockHash": "0xf943af6611d39189f709f733693d29eb6c2f401f72551c61a1bc680e87908b68",
+            "blockNumber": "0x7b2d9ce",
+            "contractAddress": null,
+            "selectedLogs": [
+              {
+                "address": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+                "topics": [
+                  "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+                  "0x00000000000000000000000077080dd83c16bdf6d71055c3a191fc890b5a8fe2"
+                ],
+                "data": "0x",
+                "blockNumber": "0x7b2d9ce",
+                "transactionHash": "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42",
+                "transactionIndex": "0x75",
+                "blockHash": "0xf943af6611d39189f709f733693d29eb6c2f401f72551c61a1bc680e87908b68",
+                "blockTimestamp": "0x6ada392c",
+                "logIndex": "0x1a6",
+                "removed": false
+              },
+              {
+                "address": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+                "topics": [
+                  "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+                  "0x00000000000000000000000068224f668083c29e9800be2a646d42d18cedf7e2",
+                  "0x0000000000000000000000000000000000000000000000000000000000000000"
+                ],
+                "data": "0x",
+                "blockNumber": "0x7b2d9ce",
+                "transactionHash": "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42",
+                "transactionIndex": "0x75",
+                "blockHash": "0xf943af6611d39189f709f733693d29eb6c2f401f72551c61a1bc680e87908b68",
+                "blockTimestamp": "0x6ada392c",
+                "logIndex": "0x1a9",
+                "removed": false
+              }
+            ]
+          }
+        },
+        {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x7b2d9ce",
+            false
+          ],
+          "result": {
+            "number": "0x7b2d9ce",
+            "hash": "0xf943af6611d39189f709f733693d29eb6c2f401f72551c61a1bc680e87908b68",
+            "timestamp": "0x6ada392c",
+            "height": 129161678,
+            "utc": "2026-10-22T16:26:20.000Z"
+          }
+        },
+        {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "hash": "0x220d63eef7993570ab2f40a973053bacd56171d8aead0d95dbea1a0d9589ec42",
+            "blockHash": "0xf943af6611d39189f709f733693d29eb6c2f401f72551c61a1bc680e87908b68",
+            "blockNumber": "0x7b2d9ce",
+            "selector": "0x6a761202",
+            "target": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "nestedSelector": "0x4f1ef286",
+            "implementation": "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2"
+          }
+        }
+      ]
+    },
+    {
+      "source": "https://bsc-dataseed.bnbchain.org",
+      "observedAt": "2026-12-21T18:16:44.367Z",
+      "rows": [
+        {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0xd1077e26c94f4e404b7500ded06a01ce9192d076fdfa9ab8ac2a91d7e3bc88ee"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": null,
+            "status": "0x1",
+            "transactionHash": "0xd1077e26c94f4e404b7500ded06a01ce9192d076fdfa9ab8ac2a91d7e3bc88ee",
+            "blockHash": "0xcd480e71ef1cc7e7ad60d9a0775b24f1544cd64be749c33ba649fdd7498cb6bc",
+            "blockNumber": "0x7e41312",
+            "contractAddress": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+            "selectedLogs": []
+          }
+        },
+        {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x7e41312",
+            false
+          ],
+          "result": {
+            "number": "0x7e41312",
+            "hash": "0xcd480e71ef1cc7e7ad60d9a0775b24f1544cd64be749c33ba649fdd7498cb6bc",
+            "timestamp": "0x6af06218",
+            "height": 132387602,
+            "utc": "2026-11-08T11:50:48.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "source": "https://bsc-dataseed.bnbchain.org",
+      "observedAt": "2026-12-21T18:14:32.031Z",
+      "rows": [
+        {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x8a6e692cc223d2582a7c70e89974f560dc3a943513118df1bcb45305ba53b58e"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "status": "0x1",
+            "transactionHash": "0x8a6e692cc223d2582a7c70e89974f560dc3a943513118df1bcb45305ba53b58e",
+            "blockHash": "0x3f80f362000bb6f1664917ee1fbb440e17dec0a180ae24943c811659d7c3080b",
+            "blockNumber": "0x7e41775",
+            "contractAddress": null,
+            "selectedLogs": [
+              {
+                "address": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+                "topics": [
+                  "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+                  "0x00000000000000000000000051535d8e41fe8e9b26134ed6deeee71a66b33fc4"
+                ],
+                "data": "0x",
+                "blockNumber": "0x7e41775",
+                "transactionHash": "0x8a6e692cc223d2582a7c70e89974f560dc3a943513118df1bcb45305ba53b58e",
+                "transactionIndex": "0xc0",
+                "blockHash": "0x3f80f362000bb6f1664917ee1fbb440e17dec0a180ae24943c811659d7c3080b",
+                "blockTimestamp": "0x6af06412",
+                "logIndex": "0xa9",
+                "removed": false
+              }
+            ]
+          }
+        },
+        {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x7e41775",
+            false
+          ],
+          "result": {
+            "number": "0x7e41775",
+            "hash": "0x3f80f362000bb6f1664917ee1fbb440e17dec0a180ae24943c811659d7c3080b",
+            "timestamp": "0x6af06412",
+            "height": 132388725,
+            "utc": "2026-11-08T11:59:14.000Z"
+          }
+        },
+        {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x8a6e692cc223d2582a7c70e89974f560dc3a943513118df1bcb45305ba53b58e"
+          ],
+          "result": {
+            "from": "0x571d447f4f24688ec35ccf07f1d6993655f6af15",
+            "to": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+            "hash": "0x8a6e692cc223d2582a7c70e89974f560dc3a943513118df1bcb45305ba53b58e",
+            "blockHash": "0x3f80f362000bb6f1664917ee1fbb440e17dec0a180ae24943c811659d7c3080b",
+            "blockNumber": "0x7e41775",
+            "selector": "0x6a761202",
+            "target": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+            "nestedSelector": "0x4f1ef286",
+            "implementation": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4"
+          }
+        }
+      ]
+    }
+  ],
+  "pruned": {
+    "source": "https://bsc-dataseed.bnbchain.org",
+    "observedAt": "2026-12-21T18:13:18.651Z",
+    "rows": [
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x76fce7a"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x7d4f846"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x7e41312"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      },
+      {
+        "method": "eth_getStorageAt",
+        "params": [
+          "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+          "0x8537c6c"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      },
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422",
+          "0x76fce7a"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      },
+      {
+        "method": "eth_getCode",
+        "params": [
+          "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2",
+          "0x7d4f846"
+        ],
+        "error": {
+          "code": -32000,
+          "message": "missing trie node"
+        }
+      }
+    ]
+  }
+}

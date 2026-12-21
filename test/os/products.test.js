@@ -13,7 +13,7 @@ import { exportAuditTrail, verifyExport, publishAuditTrail } from '../../src/os/
 import { detectAndPropose, applyProposal } from '../../src/os/products/selfheal.js';
 import { createVersionStore } from '../../src/os/circuit/versions.js';
 import { fixture } from '../../src/os/fixtures/data.js';
-import { bootSandbox } from '../../src/os/boot.js';
+import { bootEnrolledSandbox as bootSandbox } from './enrolled.js';
 import { exampleCandidate, SPEND_CAP_POLICY } from '../../src/os/roles/_shared.js';
 
 const OP = 'Test Operator';

@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROLES, manifestOf } from './catalog.js';
+import { enrollOperator } from './kernel/human.js';
 import { bootSandbox } from './boot.js';
 import { runWorkflow, NOTHING_LIVE, DEFAULT_CLOCK } from './workflow/pipeline.js';
 import { runAllGatesDemo } from './workflow/gate-demo.js';
@@ -20,6 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OS_HELP = `TapeMind OS (local sandbox only)
 
 Usage:
+  tapemind os enroll --by "Name" --state DIR  Bind a named operator to this OS account outside the project.
   tapemind os roles [--json]                 List the 73 role units (id, key, priority, mode, gate).
   tapemind os role <role> [--example | --input file.json] [--human "Name"]
                                             Run ONE role unit in its own Node.js process.
@@ -41,13 +43,19 @@ Usage:
                                              Full-lifecycle sandbox demo across Gate 0-1 through Later.
 
 ${NOTHING_LIVE}
-The human operator name is whatever is typed here: there is no authentication in this local build.`;
+Approval, resume and restore require an enrolled OS account and matching name. Web demos simulate identity.`;
 
 const out = (o) => console.log(JSON.stringify(o, null, 2));
 const stateDir = (a) => (typeof a.state === 'string' ? a.state : '.tapemind-os-state');
 
 export async function cmdOs(a) {
   const sub = a._[1] ?? 'help';
+  if (sub === 'enroll') {
+    if (typeof a.state !== 'string' || !a.state) throw new Error('--state DIR outside the checkout is required');
+    enrollOperator({ by: a.by, stateDir: a.state });
+    out({ status: 'LOCAL_OPERATOR_ENROLLED', liveActions: 'DISABLED' });
+    return 0;
+  }
   if (sub === 'roles') {
     const rows = ROLES.map((r) => { const m = manifestOf(r); return { id: m.id, key: m.key, unitId: m.unitId, priority: m.priority, mode: m.mode, gate: m.gate.home, sourceStatus: m.sourceStatus }; });
     if (a.json) out(rows); else for (const r of rows) console.log(`${String(r.id).padStart(2)}  ${r.priority}  ${r.mode.padEnd(16)} gate ${String(r.gate).padEnd(18)} ${r.key}`);
@@ -71,7 +79,7 @@ export async function cmdOs(a) {
     const r = await runWorkflow({ sandbox: sb, goal: a.goal, operator: typeof a.operator === 'string' ? a.operator : null, decisions: { policy: approve.includes('policy'), release: approve.includes('release'), promotion: approve.includes('promotion') }, limits: { maxVariants: a['max-variants'] ? Number(a['max-variants']) : 24 }, watchProcessor: typeof a['watch-processor'] === 'string' ? a['watch-processor'] : undefined, injectFault: Boolean(a['inject-fault']) });
     if (typeof a.out === 'string') writeFileSync(a.out, JSON.stringify(r, null, 2) + '\n');
     if (typeof a['evidence-out'] === 'string') writeFileSync(a['evidence-out'], JSON.stringify(sb.evidence.export({ by: r.humanGates.find((g) => g.by)?.by ?? null, note: 'tapemind os run' }), null, 2) + '\n');
-    out({ status: r.status, policyHash: r.policyHash ?? null, humanGates: r.humanGates, questions: r.questions, arena: r.arena && { passed: r.arena.passed, failed: r.arena.failed, advisoryPick: r.arena.advisoryPick }, verification: r.verification?.outcome, watch: r.watch?.overall, guardian: r.guardian?.decision, guardianFailed: r.guardian?.failed, promotion: r.promotion, auditExport: r.auditExport, liveActions: r.liveActions, statement: r.statement });
+    out({ status: r.status, operatorMode: r.operatorMode, policyHash: r.policyHash ?? null, humanGates: r.humanGates, questions: r.questions, arena: r.arena && { passed: r.arena.passed, failed: r.arena.failed, advisoryPick: r.arena.advisoryPick }, verification: r.verification?.outcome, watch: r.watch?.overall, guardian: r.guardian?.decision, guardianFailed: r.guardian?.failed, promotion: r.promotion, auditExport: r.auditExport, liveActions: r.liveActions, statement: r.statement });
     return r.status === 'ELIGIBLE_LIVE_ACTION_DISABLED' ? 0 : /^WAITING_FOR_HUMAN|NEEDS_CLARIFICATION/.test(r.status) ? 4 : 2;
   }
   if (sub === 'qualify') {
