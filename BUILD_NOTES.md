@@ -236,3 +236,7 @@ Outcome:
 - Reproduce: `npm test`, `npm run arena:check`, `npm run os:manifests:check`, `npm run os:matrix:check` (see `docs/OS_RUNTIME.md`). All offline and deterministic.
 - Result: 887/887 on Node v22.23.5, npm 10.9.9, Ubuntu 24.04.5 LTS (Linux x86_64), agent-run from a clean extraction. Not run on Windows by the agent.
 - Kept as they were: the factory implementation mismatch and both warnings (unresolved), the date/clock discrepancy (unresolved), `LOCAL ONLY — NOT TAPED OUT`, Gate 2 scope. No network, RPC, wallet, signing, transaction, tape-out, deployment or publication.
+
+## Circuit Studio · 23 December 2026
+
+[Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.

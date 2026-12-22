@@ -13275,3 +13275,5 @@ $ npm run wallet:tools -- check-allowlist allowlist/pending/bsc-testnet-allowlis
   }
 }
 exit 0 (expected 0)
+
+Studio checks, 23 December 2026. Node v24.24.0, npm 11.21.3, Debian 13.7 x86_64. 1118 passed, 0 failed. Arena, manifests, matrix and Netlify adapter passed. Production configuration exit 3. Local Chromium viewport checks at 360 and 1366 px covered map, exports, offline simulation, history, language switch and role navigation. Physical devices untested.

@@ -370,3 +370,11 @@ function renderReadiness() {
     ),
   );
 })();
+
+// Direct links from the studio only select existing tabs.
+function openStudioLink() {
+  const tab = tabs.find(item => item.id === location.hash.slice(1));
+  if (tab) selectTab(tab);
+}
+window.addEventListener('hashchange', openStudioLink);
+openStudioLink();

@@ -232,3 +232,7 @@ See the layout in `README.md`. Core logic is in `src/core/` (about 2,000 lines),
 3. Sequential specs through `step()`, then symbolic checks for wider circuits (see `docs/ROADMAP.md`).
 4. Local Arena / Gate 2: **COMPLETE for the current owner-accepted 4-bit `amount <= cap` local scope only** (see `docs/ROADMAP.md`). Other policies and larger circuits, adversarial/historical inputs for non-exhaustive cases, optional metric-correlation study and web UI remain future/product scope. The Guardian remains Gate 3. The Windows run of this test set is user-reported: PowerShell 5.1, Node v26.13.0, 163/163; `npm.cmd run arena:check` passed; npm version not captured.
 5. Local candidate generator: open the "Local candidate" tab in a real browser; decide whether to support other comparator widths or general `compare`/`expr` specs. Taping out the candidate, and any live verification of it, are the owner's separate, human-approved steps.
+
+## Circuit Studio · 23 December 2026
+
+[Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.

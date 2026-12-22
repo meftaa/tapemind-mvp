@@ -8,10 +8,10 @@
   node_bundler = "esbuild"
   included_files = ["src/**", "examples/**", "fixtures/**", "docs/role-matrix.json"]
 
-# The page lives at /src/web/index.html, same as the local server's "/".
+# The original workbench remains accessible at /src/web/index.html.
 [[redirects]]
   from = "/"
-  to = "/src/web/index.html"
+  to = "/src/web/studio.html"
   status = 200
 
 [[headers]]

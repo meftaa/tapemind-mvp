@@ -149,3 +149,7 @@ Circuit market, reputation, DAO, treasury, trading, cross-chain, cloning and adv
 The [TMTEST deployment](WALLET_TESTNET.md) is on chain 97. The sandbox executor cannot use it. The testnet page can request a transfer only after recipient checks and user review. The owner controls wallet confirmation. The original MetaMask QA is owner-reported, not run here. The pre-fix receipt was checked independently. [Sequence 2 publication, fee retest and optional Bitget steps](TESTNET_OPS.md) remain owner actions. The overlapping renewal mode has code and tests but is inactive in the shipped settings.
 
 TMTEST is separate from BEM. The owner's BNB Smart Chain preference remains intent only. See [BEM research](BEM_CANONICAL_CHAIN.md) and the [internal review](SECURITY_REVIEW.md). Production remains disabled by `PRODUCTION_TRANSFERS_PERMITTED_IN_CODE = false`. No gate advances automatically.
+
+## Circuit Studio · 23 December 2026
+
+[Studio guide](STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.

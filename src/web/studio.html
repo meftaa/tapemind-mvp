@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TapeMind • Circuit Studio</title><link rel="stylesheet" href="/src/web/studio.css">
+<script type="module" src="/src/web/studio.js"></script></head>
+<body><header><nav><a class="logo" href="#studio"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#123d36"/><path d="M7 10H29M12 15H24M18 15V27" stroke="#9ef0bf" stroke-width="3.5"/></svg>TapeMind</a>
+<div id="tabs"><a href="#studio">Studio</a><a href="#explore">Explore</a><a href="#activity">Activity</a><a href="#wallet">Wallet</a></div>
+<button id="lang">简体中文</button></nav></header>
+<main>
+<section id="studio">
+<small>01 / CIRCUIT LAB</small><h1>Payment rule studio</h1>
+<p>Set a limit, test the circuit and export a working simulator.</p>
+<div class="layout"><article><small>INPUTS / 4 BIT</small>
+<h2>Allow up to the limit</h2>
+<form id="rule"><label for="prompt">Quick rule</label><div class="row"><input id="prompt" placeholder="Allow up to 10" maxlength="40"><button>Apply</button></div>
+<p id="hint" role="status">Use “Allow up to N” with N from 0 to 15.</p></form>
+<label for="amount">Amount <output id="av"></output></label><input type="range" min="0" max="15" value="8" id="amount">
+<label for="cap">Limit <output id="cv"></output></label><input type="range" min="0" max="15" value="10" id="cap">
+<div id="verdict" role="status">Checking…</div>
+<button class="primary" id="build" disabled>Run full verification</button>
+</article>
+<article class="matrix"><div class="row"><h2>Decision map</h2><code>16 × 16</code></div>
+<p>Tap a cell to test an amount and limit.</p>
+<div class="plot"><span>Limit ↑</span><div id="map" aria-label="Decision map"></div></div>
+<center>Amount →</center><div class="legend"><span>● Allow</span><span>○ Reject</span><span>□ Current</span></div></article></div>
+<article id="results"><small>02 / ARENA</small><h2>Compare circuit designs</h2><p id="summary" role="status">Checking…</p><div id="designs"></div>
+<details><summary>Inspect NAND signals</summary><pre id="signals"></pre></details>
+<p>Gate count and depth are structural metrics. They do not predict fees or speed.</p></article>
+<article><small>03 / EXPORT</small><h2>Build a local app</h2><p>Save the selected design and your inputs. The app runs offline and cannot move funds.</p>
+<div class="actions"><button disabled id="app" class="primary">Download simulator</button><button disabled id="report">Export evidence</button><button disabled id="save">Save locally</button></div><p id="notice" role="status"></p></article>
+</section>
+<section id="explore" hidden><small>TAPEMIND OS</small><h1>Explore tools</h1><p>Open a tool in the full workbench. Live reads require an RPC endpoint.</p><div id="tools"></div></section>
+<section id="activity" hidden><small>LOCAL HISTORY</small><h1>Saved simulations</h1><p>Last 20 saved cases in this browser. These are simulations, not on-chain usage.</p><div id="history"></div><button id="clear">Clear saved cases</button></section>
+<section id="wallet" hidden><small>BSC TESTNET / 97</small><h1>Wallet</h1><article><h2>Read a public balance</h2><p>Wallet connections and transfers are paused during review of a site warning. Do not connect or sign.</p>
+<form id="balance"><label for="address">Public address</label><input id="address" placeholder="0x…" maxlength="42" autocomplete="off" spellcheck="false" required pattern="0x[a-fA-F0-9]{40}"><p>Check balance shares this public address with BSC Testnet PublicNode. Never enter a secret.</p><button class="primary">Check balance</button></form><pre id="funds" role="status"></pre>
+<a href="/src/web/wallet.html">View wallet release status ↗</a></article></section>
+<footer>LOCAL ONLY — NOT TAPED OUT <a href="/src/web/index.html">Full workbench ↗</a></footer></main></body></html>

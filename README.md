@@ -310,3 +310,7 @@ Released under the [MIT License](LICENSE). Copyright © 2026 MEFTA (meftaa).
 ---
 
 <p align="center"><b>TapeMind. Proof before trust.</b><br><sub>Independent community prototype · not affiliated with TapeOut</sub></p>
+
+## Circuit Studio · 23 December 2026
+
+[Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
