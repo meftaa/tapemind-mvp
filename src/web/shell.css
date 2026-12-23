@@ -748,8 +748,11 @@ html {
   background:var(--sheet);border:1px solid var(--edge);border-radius:8px;
   box-shadow:0 8px 24px #08182233;overflow:hidden;
 }
+.tm-ui .tm-bar .tm-picker .tm-languages strong {
+  display:block;padding:10px 16px;color:var(--muted);font:600 13px/1.4 system-ui;
+}
 .tm-ui .tm-bar .tm-picker .tm-languages button {
-  display:flex;justify-content:flex-start;width:100%;padding:7px 16px;min-height:36px;
+  display:flex;justify-content:flex-start;width:100%;padding:7px 16px;min-height:44px;
   border:0;border-radius:0;color:var(--ink);background:var(--sheet);font:600 16px/1.35 system-ui;
 }
 .tm-ui .tm-bar .tm-picker .tm-languages button:is([aria-current],:hover,:focus-visible) {

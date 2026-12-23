@@ -1,12 +1,16 @@
 (() => {
   const root = document.documentElement;
   const screen = document.getElementById('welcome');
-  let lang = new URLSearchParams(location.search).get('lang');
-  try { lang ||= localStorage.getItem('tapemind_lang'); } catch {}
-  if (!['en','zh','bn'].includes(lang)) {
-    const browser = navigator.language.split('-')[0];
-    lang = ['en','zh','bn'].includes(browser) ? browser : 'en';
-  }
+  const supported = ['zh', 'en', 'bn'];
+  const requested = new URLSearchParams(location.search).get('lang')?.toLowerCase();
+  let saved, prompted;
+  try {
+    saved = localStorage.getItem('tapemind_lang');
+    prompted = localStorage.getItem('tm.languagePrompted');
+  } catch {}
+  const lang = supported.includes(requested) ? requested : supported.includes(saved) ? saved : 'zh';
+  const offerLanguage = !supported.includes(saved) && !prompted && !supported.includes(requested);
+  root.lang = lang === 'zh' ? 'zh-CN' : lang;
   root.dataset.locale = lang;
   const labels = {
     zh: ['欢迎来到 TapeMind', '构建。验证。改进。', '加载时间较长。', '重新加载'],
@@ -30,7 +34,7 @@
     setTimeout(() => {
       root.removeAttribute('data-boot');
       screen.remove();
-      window.dispatchEvent(new Event('tm-welcome-done'));
+      window.dispatchEvent(new CustomEvent('tm-welcome-done', {detail: {offerLanguage}}));
     }, Math.max(0, remaining));
   }
   const start = performance.now();

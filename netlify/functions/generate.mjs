@@ -42,11 +42,12 @@ export default async function generate(req,context){
     if(req.method!=='POST'||req.headers.get('origin')!==origin||
        req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'origin'},403);
     const raw=await req.text();
-    if(raw.length>1024)return reply({error:'size'},413);
+    if(raw.length>4096)return reply({error:'size'},413);
     let body;
     try{body=JSON.parse(raw)}catch{return reply({error:'request'},400)}
-    const {prompt,provider}=body||{};
-    if(!['groq','openrouter'].includes(provider)||typeof prompt!=='string'||!prompt.trim()||prompt.length>160||
+    const {prompt,provider,mode='build',language='en'}=body||{};
+    if(!['groq','openrouter'].includes(provider)||typeof prompt!=='string'||!prompt.trim()||!['build','answer','auto'].includes(mode)||
+       !['en','zh','bn'].includes(language)||prompt.length>(mode==='answer'?500:160)||
        /https?:|[a-z0-9_-]{30,}|password|private key|seed phrase|api[_ -]?key|密码|私钥|助记词|পাসওয়ার্ড/i.test(prompt))
       return reply({error:'request'},400);
     const key=await credential(store);
@@ -57,9 +58,11 @@ export default async function generate(req,context){
       return reply({error:'limit'},429);
     const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(24500),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({prompt,provider})});
+      body:JSON.stringify({prompt,provider,mode,language})});
     const data=await res.json();
-    if(!res.ok||data.provider!==provider||typeof data.spec!=='string'||!/^[A-Z]{2,5} [0-9]{1,2}$/.test(data.spec)){
+    if(res.ok&&data.provider===provider&&mode!=='build'&&typeof data.answer==='string'&&data.answer.trim()&&data.answer.length<=3000)
+      return reply({provider,answer:data.answer.trim()});
+    if(!res.ok||data.provider!==provider||mode==='answer'||typeof data.spec!=='string'||!/^[A-Z]{2,5} [0-9]{1,2}$/.test(data.spec)){
       const error=['unsupported','capacity','unconfigured','invalid','authorization'].includes(data.error)?data.error:'unavailable';
       return reply({error},error==='unsupported'?422:503);
     }

@@ -5,26 +5,36 @@ import {createHash,createHmac,randomBytes} from 'node:crypto';
 import vm from 'node:vm';
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('Railway rejects untrusted calls and returns bounded circuit proposals only',async()=>{
-  let handler,answer='XOR 2',calls=0;
+test('Railway rejects untrusted calls and separates replies from bounded proposals',async()=>{
+  let handler,body,answer='XOR 2',calls=0;
   const token='a'.repeat(64);
   const digest=createHash('sha256').update(token).digest('hex');
   const env={AI_FREE_ONLY:'true',GROQ_FREE_ONLY:'true',GROQ_API_KEY:'test',OPENROUTER_API_KEY:'test',PROXY_SHA256:digest};
   const Bun={serve:o=>handler=o.fetch,CryptoHasher:class{constructor(){return createHash('sha256')}}};
   vm.runInNewContext(source('railway/generate.mjs'),{Bun,process:{env},URL,Response,AbortSignal,fetch:async(url,opts)=>{
     calls++;
-    const {model}=JSON.parse(opts.body);
+    body=JSON.parse(opts.body);
+    const {model}=body;
     assert.equal(model,url.includes('groq.com')?'openai/gpt-oss-20b':'openrouter/free');
     return Response.json({choices:[{message:{content:answer}}]});
   }});
-  const send=(provider,auth=token)=>handler(new Request('https://test.invalid/generate',{method:'POST',
-    headers:{Authorization:'Bearer '+auth},body:JSON.stringify({prompt:'Build XOR',provider})}));
+  const send=(provider,auth=token,extra={})=>handler(new Request('https://test.invalid/generate',{method:'POST',
+    headers:{Authorization:'Bearer '+auth},body:JSON.stringify({prompt:'Build XOR',provider,...extra})}));
   assert.equal((await send('groq','')).status,403);
   assert.equal((await send('other')).status,400);
   assert.equal(calls,0);
   for(const p of ['groq','openrouter'])assert.equal((await (await send(p)).json()).spec,'XOR 2');
   for(answer of ['XOR 9','NOT 2','LIMIT 20','NONE','<script>','XOR 2\nOR 3'])
     assert.ok(!(await send('groq')).ok);
+  const question={mode:'answer',language:'zh',prompt:'为什么与非门会出现毛刺？'};
+  answer='传播延迟不同可能导致毛刺。';
+  assert.equal((await (await send('groq',token,question)).json()).answer,answer);
+  assert.match(body.messages[0].content,/Simplified Chinese/);
+  assert.deepEqual(body.messages[1],{role:'user',content:question.prompt});
+  for(answer of ['','x'.repeat(3001),'AND 2',null])assert.equal((await send('groq',token,question)).status,503);
+  answer='AND 2';
+  assert.equal((await send('groq',token,{...question,mode:'auto'})).status,200);
+  assert.equal((await send('groq',token,{...question,language:'invalid'})).status,400);
   env.AI_FREE_ONLY='false';
   assert.equal((await send('openrouter')).status,503);
 });
@@ -38,12 +48,21 @@ test('production proxy checks origin, rate, secret handling and fixed destinatio
   const generate=vm.runInNewContext(code+'\ngenerate',{createHmac,createHash,randomBytes,URL,Response,AbortSignal,getStore:()=>store,fetch:async (url,opts)=>{
     assert.equal(url,'https://tapemind-generate-production.up.railway.app/generate');
     assert.equal(opts.headers.Authorization,'Bearer '+records.get('auth-v1'));
+    const {mode,language}=JSON.parse(opts.body);
+    if(mode==='answer'&&language==='bn')return Response.json({provider:'groq',answer:'উত্তর',extra:true});
     return Response.json({provider:'groq',spec:'AND 2',unexpected:'ignore'});
   }});
   const site='https://tapemind-demo.netlify.app';
-  const send=(prompt,origin=site)=>generate(new Request(site+'/api/generate',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({prompt,provider:'groq'})}),{ip:'test'});
+  const send=(prompt,origin=site,extra={})=>generate(new Request(site+'/api/generate',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({prompt,provider:'groq',...extra})}),{ip:'test'});
   assert.equal((await send('AND','https://other.invalid')).status,403);
   assert.equal((await send('api key')).status,400);
   for(let i=0;i<4;i++)assert.deepEqual(await (await send('AND')).json(),{provider:'groq',spec:'AND 2'});
   assert.equal((await send('AND')).status,429);
+  const qa={mode:'answer',language:'bn'};
+  assert.equal((await send('প্রশ্ন',site,qa)).status,429);
+  records.clear();
+  assert.equal((await send('api key',site,qa)).status,400);
+  assert.equal((await send('x '.repeat(251),site,qa)).status,400);
+  assert.equal((await send('why?',site,{mode:'answer'})).status,503);
+  assert.deepEqual(await (await send('প্রশ্ন',site,qa)).json(),{provider:'groq',answer:'উত্তর'});
 });

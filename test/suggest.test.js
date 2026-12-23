@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkedRoute,generateCircuit} from '../src/web/suggest.js';
+import {checkedRoute,generateCircuit,studioMode} from '../src/web/suggest.js';
+import {studioHelp} from '../src/web/studio-help.js';
 import {readApp} from '../src/web/apps.js';
 test('accepted AI operations round trip and match every reference row',()=>{
   for(const op of ['AND','OR','XOR','NAND','NOR','XNOR']){
@@ -20,9 +21,23 @@ test('invalid or conflicting proposals cannot open an app',()=>{
   assert.throws(()=>checkedRoute('LIMIT 11','上限 10'));
 });
 
-test('all example chips resolve locally in all three languages',async()=>{
+test('Studio distinguishes help from example chips in all three languages',async()=>{
+  for(const q of ['Why does my NAND circuit glitch?','如何在构建器中设计计数器？','ফ্লিপ ফ্লপ কী','How do I save a copy in TapeMind?'])
+    assert.equal(studioMode(q),'answer');
+  assert.equal(studioMode('RC filter cutoff'),'auto');
+  assert.equal(studioMode('both switches on'),'auto');
+  assert.equal(studioMode('生成异或门'),'build');
+  assert.match(studioHelp('Describe a circuit'),/both switches/);
+  assert.match(studioHelp('What is TapeMind?'),/digital circuits/);
+  assert.match(studioHelp('How do I save my project?'),/draft/);
+  assert.match(studioHelp('What is an XOR gate?'),/01 → 1.*11 → 0/);
+  assert.match(studioHelp('什么是电路？','zh'),/电信号/);
+  assert.match(studioHelp('সার্কিট কী','bn'),/সংকেত/);
+  assert.equal(studioHelp('How does a shift register work?'),'');
+  assert.equal(studioHelp('Build NAND'),null);
   for(const [spec,...examples] of [['XOR 2','XOR gate','异或门','XOR গেট'],['AND 4','4-input AND','4 输入与门','৪ ইনপুট AND'],['LIMIT 10','Limit 10','上限 10','সীমা ১০']]){
     for(const prompt of examples){
+      assert.equal(studioHelp(prompt),null);
       const r=await generateCircuit(prompt,undefined,new AbortController().signal,false,()=>assert.fail());
       assert.equal(r.route,checkedRoute(spec,prompt));
     }
@@ -45,4 +60,20 @@ test('automatic selection preserves rejections and falls back only on availabili
   controller.abort();
   await assert.rejects(run('XOR gate'));
   assert.equal(calls.filter(x=>x==='openrouter').length,1);
+  const original=globalThis.LanguageModel;
+  let destroyed=false;
+  try{
+    globalThis.LanguageModel={availability:async()=>'available',create:async()=>({
+      prompt:async q=>'Local '+q,destroy(){destroyed=true}
+    })};
+    const q='Explain propagation delay in a ripple counter';
+    const signal=new AbortController().signal;
+    const result=await generateCircuit(q,undefined,signal,true,async()=>{throw Error('limit')});
+    assert.equal(result.answer,'Local '+q);
+    assert.ok(destroyed);
+    await assert.rejects(generateCircuit(q,undefined,signal,true,async()=>{throw Error('request')}),{message:'request'});
+  }finally{
+    if(original)globalThis.LanguageModel=original;
+    else delete globalThis.LanguageModel;
+  }
 });

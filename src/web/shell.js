@@ -1,3 +1,4 @@
+import {studioHelp} from './studio-help.js';
 import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
 // Shared navigation. Keep the two runtimes isolated and preserve their public URLs.
@@ -17,8 +18,6 @@ const save = (k, v) => {
 };
 const lang = document.documentElement.dataset.locale || 'zh';
 if (!os) document.documentElement.lang = lang==='zh'?'zh-CN':lang;
-const hadLanguage = !!read('tapemind_lang');
-save('tapemind_lang', lang);
 const t = (en, zh, bn) => (lang === 'zh' ? zh : lang === 'bn' ? bn : en);
 const groups = [
   t('Workspace', '工作区', 'কর্মস্থান'),
@@ -120,17 +119,20 @@ const popup = node(picker,'div','tm-languages');
 popup.hidden = true;
 popup.setAttribute('role','group');
 popup.setAttribute('aria-label',t('Choose language','选择语言','ভাষা বাছুন'));
+node(popup,'strong','',t('Choose language','选择语言','ভাষা বাছুন'));
 function choose(value) {
   popup.hidden = true;
   save('tapemind_lang',value);
   if(value===lang) return;
   const url = new URL(location.href);
-  url.searchParams.set('lang',value);
-  location.assign(url.href);
+  if(read('tapemind_lang')===value) url.searchParams.delete('lang');
+  else url.searchParams.set('lang',value);
+  if(url.href===location.href) location.reload();
+  else location.assign(url.href);
 }
 for(const [value,label] of [['en','EN'],['zh','中文'],['bn','বাংলা']]){
   locale.add(new Option(label,value));
-  const item=button(popup,label,()=>choose(value));
+  const item=button(popup,{zh:'简体中文',en:'English',bn:'বাংলা'}[value],()=>choose(value));
   item.lang=value;
   if(value===lang) item.setAttribute('aria-current','true');
 }
@@ -152,8 +154,10 @@ document.addEventListener('keydown',event=>{
   }
 });
 window.addEventListener('hashchange',closePopup);
-window.addEventListener('tm-welcome-done',()=>{
-  if(!hadLanguage && !os && !location.hash && !new URLSearchParams(location.search).has('lang')) popup.hidden=false;
+window.addEventListener('tm-welcome-done',event=>{
+  if(!event.detail?.offerLanguage) return;
+  popup.hidden=false;
+  save('tm.languagePrompted','1');
 },{once:true});
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const theme = button(bar, '', () =>
@@ -340,6 +344,7 @@ if (os) {
     $('#roleSearch').dispatchEvent(new Event('input'));
   }
 } else {
+  $('#lang').onclick=()=>choose(lang==='zh'?'en':'zh');
   for (const [id, key] of Object.entries({
     build: 'verify',
     report: 'download',
@@ -360,7 +365,7 @@ if (os) {
   const field=node(form,'textarea');
   field.setAttribute('aria-labelledby',heading.id);
   field.rows=1;
-  field.maxLength=160;
+  field.maxLength=500;
   field.required=true;
   field.placeholder=t('Describe a circuit or logic rule…','描述你想要的电路或逻辑规则…','আপনার সার্কিট বা লজিকের বর্ণনা দিন…');
   const cloud=location.hostname==='tapemind-demo.netlify.app';
@@ -382,7 +387,7 @@ if (os) {
   const generate=node(actions,'button','tm-create',t('Generate','生成','তৈরি করুন'));
   generate.append(' →');
   generate.type='submit';
-  field.oninput=()=>{tip.textContent=initial;field.setCustomValidity('')};
+  field.oninput=()=>{tip.classList.remove('tm-reply');tip.textContent=initial;field.setCustomValidity('')};
   const receipt=node($('#apps'),'p','tm-receipt');
   $('#apps').prepend(receipt);
   receipt.hidden=true;
@@ -404,17 +409,25 @@ if (os) {
     if(pending)return;
     const prompt=field.value.trim();
     if(!prompt){field.setCustomValidity(field.placeholder);field.reportValidity();return}
+    tip.classList.remove('tm-reply');
     const controller=new AbortController();
     pending=controller;
     hero.setAttribute('aria-busy','true');
     const timeout=setTimeout(()=>controller.abort(),29000);
     generate.disabled=ideas.inert=field.readOnly=true;
-    tip.textContent=t('Checking circuit…','正在检查电路…','সার্কিট যাচাই চলছে…');
+    let mode;
+    tip.textContent=t('Thinking…','思考中…','ভাবছি…');
     try{
-      const {generateCircuit}=await import('./suggest.js');
-      const {route,spec}=await generateCircuit(prompt,t,controller.signal,cloud);
+      const {generateCircuit,studioMode}=await import('./suggest.js');
+      mode=studioMode(prompt,t);
+      const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,lang,mode);
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
+      if(answer){
+        tip.classList.add('tm-reply');
+        tip.textContent=t('AI reply · Check important details.','AI 回答 · 请核实重要信息。','AI উত্তর · গুরুত্বপূর্ণ তথ্য যাচাই করুন।')+'\n'+answer;
+        return;
+      }
       if(route){
         receipt.textContent=(local?t('Built locally','本地生成','স্থানীয়ভাবে তৈরি'):t('Circuit Studio','电路工作室','সার্কিট স্টুডিও'))+(spec?' · '+spec+' · '+t('AI suggestion. Check the rule below.','AI 建议，请核对以下规则。','AI-এর প্রস্তাব। নিচের নিয়মটি মিলিয়ে নিন।'):'');
         receipt.hidden=false;
@@ -422,6 +435,22 @@ if (os) {
         location.hash=route;
       }else throw Error('unsupported');
     }catch(err){
+      if(mode!=='build'){
+        if(controller.signal.aborted&&location.hash&&!location.hash.startsWith('#home')){tip.textContent=initial;return}
+        const hint=studioHelp(prompt,lang);
+        tip.classList.add('tm-reply');
+        tip.textContent=err.message==='request'
+          ?t('Remove links and sensitive information, then try again.','请删除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।')
+          :err.message==='limit'?t('AI request limit reached. Try again later.','已达到 AI 请求上限，请稍后再试。','AI অনুরোধের সীমা শেষ। পরে চেষ্টা করুন।')
+          :t('Open-ended AI answers are unavailable right now.','当前无法使用 AI 自由问答。','এখন AI উত্তর পাওয়া যাচ্ছে না।');
+        if(hint)tip.textContent+='\n'+t('Related guide · ','相关指南 · ','সহায়িকা · ')+hint;
+        const ask=link(tip,'copilot',t('Ask on-device Copilot','询问本地助手','স্থানীয় কোপাইলটকে জিজ্ঞাসা করুন'));
+        ask.onclick=()=>{
+          const followup=$('#followup');
+          if(followup){followup.value=prompt;setTimeout(()=>followup.focus(),0)}
+        };
+        return;
+      }
       tip.textContent=['unsupported','request'].includes(err.message)
         ?t('Try XOR, 4-input AND, NOT or Limit 10 (0–15).','请输入异或门、4输入与门、非门或上限 10（0–15）。','XOR, ৪ ইনপুট AND, NOT বা সীমা ১০ (০–১৫) লিখুন।')
         :err.message==='conflict'?t('Rule mismatch. Please rephrase your circuit.','规则不一致，请重新描述。','নিয়ম মেলেনি। অন্যভাবে লিখুন।')

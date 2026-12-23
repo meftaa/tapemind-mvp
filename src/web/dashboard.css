@@ -151,3 +151,9 @@ body button:disabled{cursor:not-allowed;opacity:.74}
 #templates .tg-actions{border-top:1px solid var(--edge);padding-top:14px;gap:17px}
 #templates .tg-actions :is(button,a){font-size:14px;font-weight:600}
 #templates .tg-actions a{color:var(--green);padding:9px 0}
+#home #compose-tip.tm-reply{
+  color:var(--ink);background:var(--sheet);border:1px solid var(--edge);
+  border-left:3px solid var(--green);border-radius:10px;padding:12px 15px;
+  font:450 15px/1.55 system-ui;white-space:pre-line;overflow-wrap:anywhere
+}
+#home #compose-tip.tm-reply a{display:flex;width:fit-content;margin:4px 0 0;padding:4px 0}
