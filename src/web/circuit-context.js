@@ -20,8 +20,8 @@ const concepts=[
     '二极管主要沿正向导电。LED 需要限流，串联电阻近似为电源电压减去正向压降再除以目标电流。',
     'Diodes conduct mainly forward. Limit LED current. For a series resistor use R=(supply voltage − forward drop)/desired current.'],
   [/寄存器|触发器|锁存器|register|flip.flop|latch/i,
-    'D 触发器在有效时钟沿采样并保存一位。锁存器在有效电平期间透明。移位寄存器把各位依次传到下一级。',
-    'A D flip-flop samples one bit on a clock edge and holds it. A latch is level-sensitive. A shift register moves bits from stage to stage.'],
+    'D 触发器在有效时钟沿采样并保存一位。锁存器在有效电平期间透明。移位寄存器由多级触发器组成，每个有效时钟沿将数据移到下一级，常用于串并转换或数据延时。',
+    'A D flip-flop samples one bit on a clock edge and holds it. A latch is level-sensitive. A shift register chains flip-flops and shifts bits one stage per active edge for serial/parallel conversion or delay.'],
   [/逻辑门|异或|与非|或非|\b(?:x?nor|xor|nand|logic gates?)\b/i,
     '两输入 XOR 在输入不同时为 1。NAND 仅在两输入均为 1 时为 0。NOR 仅在两输入均为 0 时为 1。',
     'Two-input XOR detects different bits. NAND is zero only for 11. NOR is one only for 00.'],
@@ -36,11 +36,15 @@ const concepts=[
     'TapeMind Builder supports 2D and 3D NAND wiring, truth-table checks and local draft autosave. It does not simulate analog components.']
 ];
 
+export function circuitNotes(question,lang){
+  return concepts.filter(([pattern])=>pattern.test(question)).slice(0,3).map(row=>row[lang==='zh'?1:2]);
+}
+
 export function circuitMessages(question,lang){
   const zh=lang==='zh';
-  const context=concepts.filter(([pattern])=>pattern.test(question)).slice(0,3).map(row=>row[zh?1:2]);
+  const context=circuitNotes(question,lang);
   const system=zh?'你是一位电子电路老师。用简体中文简洁准确地回答电路问题。只使用相关原理，信息不足时请提问。':
     'You teach electronics. Give a concise and accurate answer in '+(lang==='bn'?'Bengali':'English')+'. Use relevant principles only. Ask for missing information if needed.';
-  const content=context.length?[(zh?'参考原理':'Reference'),...context,(zh?'问题':'Question'),question].join('\n'):question;
+  const content=context.length?[question,zh?'请根据下列资料用一两句话直接回答，不要扩展或猜测。':'Answer directly in one or two sentences based on these facts. Do not speculate.',...context].join('\n'):question;
   return [{role:'system',content:system},{role:'user',content}];
 }

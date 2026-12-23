@@ -47,7 +47,8 @@ def question(prompt, local=False):
     page.locator('#studio-local-ai' if local else '.tm-create').tap()
     reply = page.locator('#compose-tip.tm-reply')
     reply.wait_for(timeout=280000)
-    text = reply.inner_text()
+    model = reply.locator('.tm-model-answer')
+    text = model.inner_text() if model.count() else reply.inner_text()
     if local or '本地 AI' in text: print('::notice::Studio result ' + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
     return text
 
@@ -67,9 +68,12 @@ def multilingual():
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
     assert chinese and not cloud_calls
     answer = question('请用中文简述移位寄存器的用途。')
-    assert '移位' in answer and ('数据' in answer or '位' in answer)
+    assert '移位' in answer and re.search('数据|时钟|转换|传输|延时|存储|触发器', answer)
+    expect(page.locator('#compose-tip')).to_contain_text('串并转换')
     answer = question('Why can propagation delays cause glitches in logic circuits?')
-    assert re.search('delay|timing|signal',answer,re.I) and not cloud_calls
+    assert re.search('delay|timing|signal',answer,re.I)
+    answer = question('What is an electrical transformer used for?')
+    assert re.search('voltage|power|energy|current',answer,re.I) and not cloud_calls
 
 
 cloud_calls = []

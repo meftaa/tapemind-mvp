@@ -1,3 +1,4 @@
+import {circuitNotes} from './circuit-context.js';
 import {studioHelp} from './studio-help.js';
 import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
@@ -439,12 +440,14 @@ if (os) {
     const timeout=setTimeout(()=>controller.abort(),useDevice?300000:29000);
     generate.disabled=ideas.inert=field.readOnly=true;
     let mode;
+    const replyLang=/[一-鿿]/u.test(prompt)?'zh':/[অ-৿]/u.test(prompt)?'bn':/[a-z]{3}/i.test(prompt)?'en':lang;
+    const notes=replyLang==='bn'?'':circuitNotes(prompt,replyLang).join('\n');
+    const basics=replyLang==='zh'?'电路原理':'Circuit principles';
     tip.textContent=t('Thinking…','思考中…','ভাবছি…');
     try{
       const {generateCircuit,studioMode}=await import('./suggest.js');
       mode=studioMode(prompt,t);
       const {solveCircuit}=await import('./circuit-solver.js');
-      const replyLang=/[一-鿿]/u.test(prompt)?'zh':/[অ-৿]/u.test(prompt)?'bn':/[a-z]{3}/i.test(prompt)?'en':lang;
       const solved=mode!=='build'&&solveCircuit(prompt,replyLang);
       if(solved){
         tip.classList.add('tm-reply');
@@ -463,7 +466,8 @@ if (os) {
         const text=await deviceModel.answer(prompt,replyLang);
         controller.signal.throwIfAborted();
         tip.classList.add('tm-reply');
-        tip.textContent=t('On-device AI · Verify details','本地 AI · 请核实内容','স্থানীয় AI · যাচাই করুন')+'\n'+text;
+        tip.textContent=notes?basics+'\n'+notes+'\n\n':'';
+        node(tip,'span','tm-model-answer',t('On-device AI · Verify details','本地 AI · 请核实内容','স্থানীয় AI · যাচাই করুন')+'\n'+text);
         return;
       }
       const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud&&mode!=='build',undefined,lang,mode);
@@ -488,7 +492,7 @@ if (os) {
           deviceModel=null;
           device.textContent=loadLabel;
         }
-        const hint=studioHelp(prompt,lang);
+        const hint=notes||studioHelp(prompt,replyLang);
         tip.classList.add('tm-reply');
         tip.textContent=useDevice?t('Local AI could not run. Check your connection and available memory.','本地 AI 无法运行，请检查网络和可用内存。','স্থানীয় AI চলছে না। সংযোগ ও মেমরি পরীক্ষা করুন।')
           :err.message==='request'
@@ -496,6 +500,9 @@ if (os) {
           :err.message==='limit'?t('AI request limit reached. Try again later.','已达到 AI 请求上限，请稍后再试。','AI অনুরোধের সীমা শেষ। পরে চেষ্টা করুন।')
           :t('Open-ended AI answers are unavailable right now.','当前无法使用 AI 自由问答。','এখন AI উত্তর পাওয়া যাচ্ছে না।');
         if(hint)tip.textContent+='\n'+t('Related guide · ','相关指南 · ','সহায়িকা · ')+hint;
+        if(!useDevice&&err.message!=='request'){
+          tip.append('\n'+t('For a free answer on this device, choose On-device AI above.','可点击上方“本地 AI”在本机免费问答。','উপরে স্থানীয় AI বেছে নিন।'));
+        }
         const ask=link(tip,'copilot',t('Ask on-device Copilot','询问本地助手','স্থানীয় কোপাইলটকে জিজ্ঞাসা করুন'));
         ask.onclick=()=>{
           const followup=$('#followup');
