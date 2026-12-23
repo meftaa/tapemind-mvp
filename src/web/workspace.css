@@ -1,60 +1,3 @@
-#home .tm-hero{
-  background:radial-gradient(ellipse at 27% 55%,#24796e47,transparent 48%),
-    linear-gradient(90deg,#0f2026 21%,#102027d9 37%,transparent 70%),
-    #101f25 url('/src/web/workspace.webp') right center / 69% auto no-repeat;
-  padding:clamp(28px,4vw,56px);border:1px solid #8ce8dc1a;border-radius:22px;
-  font-family:system-ui,sans-serif;
-}
-#home .tm-hero:after{display:none}
-#home .tm-hero .tm-studio-label{
-  display:flex;align-items:center;gap:10px;font:650 12px/1.4 system-ui,sans-serif;
-  color:#95e6d8;text-transform:uppercase;letter-spacing:.15em
-}
-.tm-studio-label:before{content:'';width:7px;height:7px;border-radius:50%;background:#71e5cf;box-shadow:0 0 12px #5cffe1}
-#home .tm-hero h1{
-  max-width:58%;font:650 clamp(30px,3.15vw,52px)/1.16 system-ui,sans-serif;
-  margin:14px 0 24px;letter-spacing:-.047em;text-wrap:balance
-}
-#home .tm-hero h1 span{color:#88dfce}
-:lang(bn) #home .tm-hero :is(h1,.tm-studio-label){letter-spacing:normal;line-height:1.35}
-#home .tm-hero .tm-compose{
-  width:min(55%,540px);margin:0;padding:clamp(16px,1.6vw,22px);
-  background:linear-gradient(125deg,#cbfff515,transparent 62%),#142c32b8;
-  border:1px solid #b4eee74d;border-top-color:#cbfff775;border-radius:21px;
-  backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);
-  box-shadow:inset 0 1px 0 #ffffff0d,0 16px 38px #020f1538;
-  transition:border-color .18s,box-shadow .18s
-}
-#home .tm-hero .tm-compose:focus-within{border-color:#79d6c8;box-shadow:0 0 0 3px #63b9ae24,0 14px 40px #04151a55}
-#home .tm-hero .tm-compose textarea{
-  display:block;width:100%;min-height:66px;margin:0;padding:1px 0;resize:none;
-  border:0;outline:none;background:transparent;color:white;font:450 17px/1.5 system-ui,sans-serif;
-  box-shadow:none;caret-color:#8ef3de;field-sizing:content;max-height:180px
-}
-#home .tm-compose textarea::placeholder{color:#c1d6d8;opacity:1}
-.tm-ideas,.tm-compose-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#home .tm-hero .tm-compose button{
-  display:inline-flex;align-items:center;justify-content:center;width:auto;margin:0;
-  border:1px solid #a0d7d43b;border-radius:99px;background:#abfff309;color:#d8efec;
-  padding:7px 12px;min-height:34px;font:500 13px/1.35 system-ui,sans-serif;
-  transition:background .16s,border-color .16s,box-shadow .16s
-}
-#home .tm-hero .tm-ideas button:hover{border-color:#87deca;background:#70e6ce21}
-.tm-compose-actions{justify-content:space-between;margin-top:17px;padding-top:15px;border-top:1px solid #beeee624;gap:12px}
-#compose-tip{flex:1 1 115px;color:#bed3d4;font:400 12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
-#home .tm-hero .tm-compose button.tm-create{
-  margin-left:auto;min-height:44px;padding:11px 20px;border-radius:13px;
-  background:linear-gradient(115deg,#96ecda,#62bfb4);color:#0c282d;font-weight:700;
-  font-size:15px;border-color:#a2f2e293;box-shadow:0 4px 18px #55e4ce25
-}
-#home .tm-hero .tm-create .tm-icon{width:20px;height:20px}
-#home .tm-hero .tm-compose button.tm-create:hover{background:#a1efdf;box-shadow:0 4px 20px #55e4ce4a}
-#home .tm-hero :is(a,button):focus-visible{outline:2px solid #a4f9eb;outline-offset:3px}
-#home .tm-hero a{
-  color:#d0e7e6;background:none;border:0;padding:8px 0;margin:14px 22px 0 0;
-  font:550 14px/1.4 system-ui,sans-serif
-}
-#home .tm-hero a:hover{color:#91ebdc;text-decoration:underline;text-underline-offset:4px}
 .tm-quick,.tm-project-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
 #home .tm-quick a,.tm-guide{display:block;border:1px solid var(--edge);background:var(--sheet);color:var(--ink);padding:20px;border-radius:15px;font-size:18px}
 #home .tm-quick a:hover{border-color:var(--green)}
@@ -67,19 +10,6 @@
 .tm-project-tools input{flex:1 1 230px;min-width:0}
 .tm-shortcuts a{color:var(--green);padding:8px 12px;background:var(--tint);border-radius:9px;font-size:14px}
 @media(max-width:1100px){.tm-quick{grid-template-columns:1fr 1fr}}
-@media(max-width:920px){
-#home .tm-hero{background:linear-gradient(0deg,#101f25 41%,transparent 85%),#101f25 url('/src/web/workspace.webp') center 0/100% auto no-repeat;padding:clamp(166px,47vw,310px) 18px 20px}
-#home .tm-hero h1{max-width:100%;font-size:clamp(26px,6vw,38px);margin:10px 0 18px}
-#home .tm-hero .tm-compose{width:100%}
-}
-@media(max-width:540px){
-#home .tm-hero{padding-inline:13px}
-#home .tm-hero .tm-compose{padding:14px}
-#home .tm-hero .tm-ideas{gap:6px}
-#home .tm-hero .tm-ideas button{padding:7px 9px;font-size:12px}
-#home .tm-hero .tm-compose button.tm-create{padding:10px 14px}
-#home .tm-hero a{font-size:13px;margin-right:12px}
-}
 @media(max-width:740px){
 .tm-quick{gap:10px;margin:12px 0}#home .tm-quick a,.tm-guide{padding:14px}
 }

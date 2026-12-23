@@ -26,7 +26,7 @@ write('404.html','<!doctype html><title>Not found</title><h1>404</h1><a href="/"
 for(const [,file] of (studio+bench).matchAll(/href="\/assets\/([\w-]+\.css)"/g)){
   write('assets/'+file,(await transform(rewrite(read('src/web/'+file)),{loader:'css',minify:true})).code);
 }
-for(const file of ['mark.svg','trace.svg','workspace.webp'])cpSync('src/web/'+file,'public/assets/'+file);
+for(const file of ['mark.svg','trace.svg','forge.webp','forge.webm'])cpSync('src/web/'+file,'public/assets/'+file);
 for(const file of ['examples/specs/spend-cap.json','LICENSE'])cpSync(file,'public/'+file);
 cpSync('security.txt','public/.well-known/security.txt');
 const {body:{roles}}=await handleOsApi('/api/os/roles');

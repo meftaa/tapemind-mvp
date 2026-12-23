@@ -25,7 +25,7 @@ const groups = [
   t('Account', '账户', 'অ্যাকাউন্ট'),
 ];
 const routes = [
-  ['home', 'Home', '总览', 'সারাংশ'],
+  ['home', 'Dashboard', '总览', 'ড্যাশবোর্ড'],
   ['studio', 'Payment rule', '电路工作室', 'সার্কিট স্টুডিও'],
   ['copilot', 'Copilot', '智能助手', 'কোপাইলট'],
   ['builder', '3D Builder', '构建器', 'বিল্ডার'],
@@ -325,14 +325,12 @@ if (os) {
   const home = $('#home'),
     settings = $('#settings');
   const hero = node(home, 'div', 'tm-hero');
-  node(hero,'small','tm-studio-label',t('Circuit Studio','电路工作室','সার্কিট স্টুডিও'));
-  const heading=node(hero,'h1','',t('What will you ','今天想构建','আজ কী '));
-  node(heading,'span','',t('build?','什么电路？','তৈরি করবেন?'));
+  const heading=node(hero,'h1','',t('Circuit Studio','电路工作室','সার্কিট স্টুডিও'));
   heading.id='compose-title';
   const form=node(hero,'form','tm-compose');
   const field=node(form,'textarea');
   field.setAttribute('aria-labelledby',heading.id);
-  field.rows=2;
+  field.rows=1;
   field.maxLength=160;
   field.required=true;
   field.placeholder=t('Describe a circuit or logic rule…','描述你想要的电路或逻辑规则…','আপনার সার্কিট বা লজিকের বর্ণনা দিন…');
@@ -353,7 +351,7 @@ if (os) {
   tip.setAttribute('role','status');
   field.setAttribute('aria-describedby',tip.id);
   const generate=node(actions,'button','tm-create',t('Generate','生成','তৈরি করুন'));
-  generate.prepend(icon('copilot'));
+  generate.append(' →');
   generate.type='submit';
   field.oninput=()=>{tip.textContent=initial;field.setCustomValidity('')};
   const receipt=node($('#apps'),'p','tm-receipt');
@@ -379,6 +377,7 @@ if (os) {
     if(!prompt){field.setCustomValidity(field.placeholder);field.reportValidity();return}
     const controller=new AbortController();
     pending=controller;
+    hero.setAttribute('aria-busy','true');
     const timeout=setTimeout(()=>controller.abort(),29000);
     generate.disabled=ideas.inert=field.readOnly=true;
     tip.textContent=t('Checking circuit…','正在检查电路…','সার্কিট যাচাই চলছে…');
@@ -401,11 +400,17 @@ if (os) {
     }finally{
       clearTimeout(timeout);
       pending=null;
+      hero.removeAttribute('aria-busy');
       generate.disabled=ideas.inert=field.readOnly=false;
     }
   };
   link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
   link(hero,'apps',t('Use a template','使用模板','টেমপ্লেট'));
+  const overview=node(home,'div','tm-overview');
+  import('./dashboard.js').then(({scene,dashboard})=>{
+    scene(hero,t);
+    return dashboard(overview,t,node,link,read);
+  }).catch(()=>{overview.hidden=true});
   const quick=node(home,'div','tm-quick');
   for(const [id,label,copy] of [
     ['apps',t('Create','创建','তৈরি'),t('Turn a rule into an app','生成应用','নিয়ম থেকে অ্যাপ')],
@@ -562,3 +567,11 @@ if (os) {
 if (os) mountInspector(t);
 
 window.dispatchEvent(new Event('tm-shell-ready'));
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('click',e=>{
+  if(reduced.matches||!e.isTrusted)return;
+  const el=e.target.closest('button,a,summary,[role="button"],select');
+  if(!el||el.disabled||!el.animate)return;
+  el.animate([{scale:'0.964',filter:'brightness(1.14)'},{scale:'1.009',offset:.62},{scale:'1',filter:'none'}],{duration:245,easing:'ease-out'});
+},true);
