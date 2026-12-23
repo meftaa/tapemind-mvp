@@ -1,4 +1,4 @@
-name: Check public browser model assets
+name: Check server model release
 on:
   workflow_dispatch:
   push:
@@ -10,21 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Verify Qwen download sizes and checksums
+      - name: Verify public Qwen GGUF asset metadata
         shell: python
         run: |
-          import urllib.request as http, hashlib, json, re
-          repo = 'onnx-community/Qwen2.5-0.5B-Instruct'
+          import urllib.request as http, json, re
+          repo = 'Qwen/Qwen2.5-0.5B-Instruct-GGUF'
           info = json.load(http.urlopen('https://huggingface.co/api/models/'+repo+'?blobs=true',timeout=30))
           rev = info['sha']
           assert re.fullmatch('[0-9a-f]{40}',rev)
           print('::notice::Model revision', rev)
           for item in info['siblings']:
               path = item['rfilename']
-              if path not in ('config.json','generation_config.json','tokenizer.json','tokenizer_config.json','onnx/model_q4.onnx','onnx/model_quantized.onnx','onnx/model_q4f16.onnx'): continue
-              digest = item.get('lfs',{}).get('sha256')
-              if not digest:
-                  with http.urlopen('https://huggingface.co/'+repo+'/resolve/'+rev+'/'+path,timeout=45) as f:
-                      digest = hashlib.file_digest(f,'sha256').hexdigest()
+              if not re.fullmatch('qwen2.5-0.5b-instruct-q[345].*gguf',path): continue
+              digest = item['lfs']['sha256']
               assert re.fullmatch('[0-9a-f]{64}',digest)
               print('::notice::',path,int(item['size']),digest,flush=True)
