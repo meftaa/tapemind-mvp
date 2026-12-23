@@ -378,6 +378,22 @@ if (os) {
       field.focus();
     });
   }
+  let deviceModel;
+  const loadLabel=t('On-device AI · 520 MB','本地 AI · 520 MB','স্থানীয় AI · 520 MB');
+  const device=node(ideas,'button','',loadLabel);
+  device.id='studio-local-ai';
+  device.type='submit';
+  device.onclick=e=>{
+    e.preventDefault();
+    if(pending)return;
+    if(deviceModel){
+      deviceModel.close();
+      deviceModel=null;
+      device.textContent=loadLabel;
+      field.dispatchEvent(new Event('input'));
+    }else form.requestSubmit(device);
+  };
+  device.hidden=true;
   const actions=node(form,'div','tm-compose-actions');
   const initial=cloud?t('Sent to AI. Omit secrets.','将发送给 AI，请勿输入敏感信息。','AI-তে পাঠানো হবে। গোপন তথ্য দেবেন না।'):t('Runs in your browser.','仅在浏览器中运行。','ব্রাউজারেই চলবে।');
   const tip=node(actions,'span','',initial);
@@ -387,7 +403,13 @@ if (os) {
   const generate=node(actions,'button','tm-create',t('Generate','生成','তৈরি করুন'));
   generate.append(' →');
   generate.type='submit';
-  field.oninput=()=>{tip.classList.remove('tm-reply');tip.textContent=initial;field.setCustomValidity('')};
+  const localHint=t('Runs on this device. Questions stay in this tab.','在本机运行，问题仅保留在当前标签页。','প্রশ্ন এই ট্যাবেই থাকে।');
+  field.oninput=()=>{
+    device.hidden=!deviceModel&&!field.value.trim();
+    tip.classList.remove('tm-reply');
+    tip.textContent=deviceModel?localHint:initial;
+    field.setCustomValidity('');
+  };
   const receipt=node($('#apps'),'p','tm-receipt');
   $('#apps').prepend(receipt);
   receipt.hidden=true;
@@ -413,14 +435,38 @@ if (os) {
     const controller=new AbortController();
     pending=controller;
     hero.setAttribute('aria-busy','true');
-    const timeout=setTimeout(()=>controller.abort(),29000);
+    const useDevice=e.submitter===device||!!deviceModel;
+    const timeout=setTimeout(()=>controller.abort(),useDevice?300000:29000);
     generate.disabled=ideas.inert=field.readOnly=true;
     let mode;
     tip.textContent=t('Thinking…','思考中…','ভাবছি…');
     try{
       const {generateCircuit,studioMode}=await import('./suggest.js');
       mode=studioMode(prompt,t);
-      const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,lang,mode);
+      const {solveCircuit}=await import('./circuit-solver.js');
+      const replyLang=/[一-鿿]/u.test(prompt)?'zh':/[অ-৿]/u.test(prompt)?'bn':/[a-z]{3}/i.test(prompt)?'en':lang;
+      const solved=mode!=='build'&&solveCircuit(prompt,replyLang);
+      if(solved){
+        tip.classList.add('tm-reply');
+        tip.textContent=solved;
+        return;
+      }
+      if(useDevice&&mode!=='build'){
+        if(!deviceModel){
+          tip.textContent=t('Loading Qwen from Hugging Face (about 520 MB). Keep this tab open.','正在从 Hugging Face 加载 Qwen（约 520 MB）。请保持页面打开。','Qwen লোড হচ্ছে (প্রায় 520 MB)।');
+          const {loadLocalModel}=await import('./local-model.js');
+          deviceModel=await loadLocalModel(true);
+          device.textContent=t('Turn off local AI','关闭本地 AI','স্থানীয় AI বন্ধ করুন');
+        }
+        controller.signal.throwIfAborted();
+        tip.textContent=t('Thinking on this device…','正在本机思考…','এই ডিভাইসে ভাবছি…');
+        const text=await deviceModel.answer(prompt,replyLang);
+        controller.signal.throwIfAborted();
+        tip.classList.add('tm-reply');
+        tip.textContent=t('On-device AI · Verify details','本地 AI · 请核实内容','স্থানীয় AI · যাচাই করুন')+'\n'+text;
+        return;
+      }
+      const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud&&mode!=='build',undefined,lang,mode);
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(answer){
@@ -437,9 +483,15 @@ if (os) {
     }catch(err){
       if(mode!=='build'){
         if(controller.signal.aborted&&location.hash&&!location.hash.startsWith('#home')){tip.textContent=initial;return}
+        if(useDevice){
+          deviceModel?.close();
+          deviceModel=null;
+          device.textContent=loadLabel;
+        }
         const hint=studioHelp(prompt,lang);
         tip.classList.add('tm-reply');
-        tip.textContent=err.message==='request'
+        tip.textContent=useDevice?t('Local AI could not run. Check your connection and available memory.','本地 AI 无法运行，请检查网络和可用内存。','স্থানীয় AI চলছে না। সংযোগ ও মেমরি পরীক্ষা করুন।')
+          :err.message==='request'
           ?t('Remove links and sensitive information, then try again.','请删除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।')
           :err.message==='limit'?t('AI request limit reached. Try again later.','已达到 AI 请求上限，请稍后再试。','AI অনুরোধের সীমা শেষ। পরে চেষ্টা করুন।')
           :t('Open-ended AI answers are unavailable right now.','当前无法使用 AI 自由问答。','এখন AI উত্তর পাওয়া যাচ্ছে না।');
