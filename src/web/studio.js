@@ -210,7 +210,12 @@ if(location.hash==='#activity'&&selected!==null)restore(Number(selected));
 window.addEventListener('tm-load',()=>{location.hash='builder'});
 async function start(id){
   try{
-    const {mount}=await import('./'+id+'.js');
+    const {mount}=await ({
+      copilot:()=>import('./copilot.js'),
+      community:()=>import('./community.js'),
+      radar:()=>import('./radar.js'),
+      builder:()=>import('./builder.js')
+    })[id]();
     await mount($(id),zh);
   }catch(error){
     $(id).textContent=tr('Tool unavailable. Refresh to reload.','工具暂不可用，请刷新。');

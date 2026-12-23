@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
-export const config = { path: '/api/community' };
+export const config = { path: '/api/community', rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
 const headers = { 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff' };
 const reply = (data, status=200) => Response.json(data,{status,headers});
 const specs = {

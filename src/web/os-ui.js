@@ -57,6 +57,9 @@ function downloadJson(name, obj) {
 }
 
 async function fetchJson(url) {
+  if (import.meta.env?.PUBLIC_DEMO && url.startsWith('/api/os/')) {
+    throw Error('Private sandbox. Run the local workbench to use this feature.');
+  }
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
@@ -245,6 +248,12 @@ export function initOsUi({ selectTabById }) {
 // ---------- Overview ----------
 function renderOverview(data) {
   if ($('statRoles')) $('statRoles').textContent = String(data.counts.roles);
+  if (data.publicDemo) {
+    for (const id of ['overviewGates','overviewRuns','overviewOpen','overviewNotBuilt']) {
+      $(id).textContent = 'Private sandbox · Local workbench only';
+    }
+    return;
+  }
   if ($('statTests')) $('statTests').textContent = `${data.counts.testsPassing} / ${data.counts.testsTotal}`;
 
   $('overviewGates').replaceChildren(
@@ -489,6 +498,10 @@ function selectRole(role) {
   const box = $('roleInspector');
   box.hidden = false;
 
+  if (role.publicDemo) {
+    box.replaceChildren(el('h3',{text:role.name}),el('p',{text:role.purpose}));
+    return;
+  }
   const isHuman = role.mode === 'human-controlled';
   const humanInput = isHuman
     ? el('input', { id: 'roleHumanInput', value: 'Local Operator', autocomplete: 'off', placeholder: t('roleHumanPlaceholder') })

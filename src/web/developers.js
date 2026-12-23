@@ -1,3 +1,4 @@
+import {compileConstruction,evalIr} from '../candidate/compiler.js';
 import {batch,reference,shareFragment} from './passport-core.js';
 
 export function mountDevelopers(root,t) {
@@ -12,11 +13,11 @@ export function mountDevelopers(root,t) {
     <button id="dev-examples">${t('Load 51 examples','载入 51 个示例','৫১টি উদাহরণ নিন')}</button>
     <button id="dev-save" disabled>${t('Export results','导出结果','ফলাফল ডাউনলোড')}</button></div>
     <p id="dev-note" role="status"></p><div id="dev-results"></div></article>
-    <article><h2>${t('Read-only API playground','只读 API 试验台','শুধু পড়ার API পরীক্ষা')}</h2>
+    <article><h2>${t('Local spend cap','本地支出上限','স্থানীয় ব্যয়সীমা')}</h2>
     <p>${t('Run a sandbox request on this site. Only the two numbers are sent.','本站的沙箱请求仅发送两个数值。','এই সাইটে স্যান্ডবক্স অনুরোধে শুধু দুটি সংখ্যা পাঠানো হয়।')}</p>
     <div class="dev-row"><label>${t('Amount','金额','পরিমাণ')} <input id="dev-amount" type="number" min="0" max="15" value="8"></label>
     <label>${t('Cap','上限','সীমা')} <input id="dev-cap" type="number" min="0" max="15" value="10"></label>
-    <button id="dev-get">GET /api/os/eval-spend-cap</button></div><pre id="dev-response" aria-live="polite"></pre></article>
+    <button id="dev-get">${t('Run locally','本地运行','স্থানীয়ভাবে চালান')}</button></div><pre id="dev-response" aria-live="polite"></pre></article>
     <article><h2>GitHub Actions</h2>
     <p>${t('Example job for a checkout containing the SDK. The CLI exits nonzero for mismatches or errors.','适用于包含 SDK 的仓库。发现不匹配或错误将返回非零退出码。','SDK সহ প্রকল্পের উদাহরণ। অমিল বা ত্রুটিতে CLI শূন্যের বেশি কোড দেয়।')}</p>
     <pre>name: Circuit checks
@@ -83,12 +84,8 @@ jobs:
     if(![amount,cap].every(n=>Number.isInteger(n)&&n>=0&&n<=15)){
       out.textContent=t('Use integers from 0 to 15.','请使用 0 到 15 的整数。','০ থেকে ১৫ পূর্ণসংখ্যা দিন।');return;
     }
-    const path='/api/os/eval-spend-cap?amount='+amount+'&cap='+cap;
-    button.disabled=true;out.textContent=path+' …';
-    try{
-      const res=await fetch(path,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
-      out.textContent=path+'\nHTTP '+res.status+'\n'+JSON.stringify(await res.json(),null,2);
-    }catch{out.textContent=path+'\n'+t('API unavailable.','接口不可用。','API উপলভ্য নয়।')}
-    finally{button.disabled=false}
+    const pins=Array.from({length:8},(_,i)=>((amount|(cap<<4))>>i)&1);
+    const [result]=evalIr(compileConstruction('borrow-ripple'),pins);
+    out.textContent=JSON.stringify({amount,cap,result,expected:Number(amount<=cap)},null,2);
   };
 }

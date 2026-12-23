@@ -1,7 +1,7 @@
 import { createHash, randomBytes, createHmac } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
-export const config = { path:'/api/generate' };
+export const config = { path:'/api/generate', rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
 const origin='https://tapemind-demo.netlify.app';
 const endpoint='https://tapemind-generate-production.up.railway.app/generate';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});

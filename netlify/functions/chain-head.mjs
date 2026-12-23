@@ -68,4 +68,4 @@ export default async function head(req) {
     );
   }
 }
-export const config = { path: '/api/chain-head' };
+export const config = { path: '/api/chain-head', rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

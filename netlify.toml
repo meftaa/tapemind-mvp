@@ -1,22 +1,28 @@
 # Netlify deploy for the TapeMind web workbench (read-only local-sandbox demo).
 [build]
   publish = "public"
-  command = "node scripts/publish.mjs"
+  command = "npm install --prefix .build-tools --ignore-scripts --no-save --no-audit --no-fund esbuild@0.25.12 && node scripts/publish.mjs"
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = ["src/**", "examples/**", "fixtures/**", "docs/role-matrix.json"]
+  included_files = [".build-output/language-worker.js", "src/**", "examples/**", "fixtures/**", "docs/role-matrix.json"]
 
-# The original workbench remains accessible at /src/web/index.html.
 [[redirects]]
-  from = "/"
-  to = "/src/web/studio.html"
-  status = 200
+  from = "/src/*"
+  to = "/404.html"
+  status = 404
+  force = true
 
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'; object-src 'none'; upgrade-insecure-requests"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Resource-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"

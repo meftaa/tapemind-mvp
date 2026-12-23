@@ -12,3 +12,9 @@ node_modules/
 # Local records for the receipt CLI
 /tools/receipt/observed.json
 /public/
+
+/.build-tools/
+/.build-output/
+/docs/private/
+/docs/review/private/
+*.private.md
