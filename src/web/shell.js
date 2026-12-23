@@ -380,7 +380,7 @@ if (os) {
     const label=engine.selectedOptions[0].textContent;
     const controller=new AbortController();
     pending=controller;
-    const timeout=setTimeout(()=>controller.abort(),20000);
+    const timeout=setTimeout(()=>controller.abort(),29000);
     generate.disabled=engine.disabled=field.readOnly=true;
     tip.textContent=t('Checking circuit…','正在检查电路…','সার্কিট যাচাই চলছে…');
     try{

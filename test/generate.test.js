@@ -14,7 +14,7 @@ test('Railway rejects untrusted calls and returns bounded circuit proposals only
   vm.runInNewContext(source('railway/generate.mjs'),{Bun,process:{env},URL,Response,AbortSignal,fetch:async(url,opts)=>{
     calls++;
     const {model}=JSON.parse(opts.body);
-    assert.equal(model,url.includes('groq.com')?'llama-3.1-8b-instant':'openrouter/free');
+    assert.equal(model,url.includes('groq.com')?'openai/gpt-oss-20b':'openrouter/free');
     return Response.json({choices:[{message:{content:answer}}]});
   }});
   const send=(provider,auth=token)=>handler(new Request('https://test.invalid/generate',{method:'POST',

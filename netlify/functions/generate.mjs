@@ -55,7 +55,7 @@ export default async function generate(req,context){
     if(!await reserve(store,'bucket-'+slot,minute,4)||
        !await reserve(store,'daily-'+provider,Math.floor(minute/1440),20))
       return reply({error:'limit'},429);
-    const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+    const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(24500),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({prompt,provider})});
     const data=await res.json();

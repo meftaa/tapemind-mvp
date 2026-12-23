@@ -5,7 +5,7 @@ const format=/^(?:(?:AND|NAND|OR|NOR|XOR|XNOR) [2-8]|NOT 1|MAJ 3|LIMIT (?:[0-9]|
 const enabled=x=>/^(true|1|yes)$/i.test(x||'');
 function providers(){
   return {
-    groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.1-8b-instant',enabled(env.GROQ_FREE_ONLY)&&env.GROQ_API_KEY],
+    groq:['https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-20b',enabled(env.GROQ_FREE_ONLY)&&env.GROQ_API_KEY],
     openrouter:['https://openrouter.ai/api/v1/chat/completions','openrouter/free',env.OPENROUTER_API_KEY]
   };
 }
@@ -13,10 +13,11 @@ async function classify(provider,prompt){
   const [url,model,key]=providers()[provider];
   if(!enabled(env.AI_FREE_ONLY)||!key||key.startsWith('$'))return {error:'unconfigured'};
   try{
-    const res=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12500),
+    const res=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(22000),
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
       body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:prompt}],
-        temperature:0,max_tokens:provider==='groq'?36:256,stream:false})});
+        temperature:0,max_tokens:384,stream:false,
+        ...(provider==='groq'?{reasoning_effort:'low'}:{reasoning:{enabled:false}})})});
     if(!res.ok)return {error:res.status===429?'capacity':[401,403].includes(res.status)?'authorization':'upstream',status:res.status};
     const data=await res.json();
     const spec=data.choices?.[0]?.message?.content?.trim().toUpperCase();
