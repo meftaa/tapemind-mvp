@@ -64,6 +64,23 @@ function generic(design,target,sample,t) {
   return {design:clean,target,sample,id:'custom',title:target+' · '+clean.inputs+t(' inputs',' 个输入',' ইনপুট'),labels,yes:'Y = 1',no:'Y = 0'};
 }
 
+// Reuse the same validated NAND designs and share links as App builder.
+export function describeCircuit(input, t=english) {
+  const text = input.normalize('NFKC').trim().toUpperCase()
+    .replace(/[০-৯]/g, d=>String(d.charCodeAt(0)-0x9e6))
+    .replace(/同或|异或|与非|或非|与门|或门|非门/g,
+      word=>({同或:'XNOR',异或:'XOR',与非:'NAND',或非:'NOR',与门:'AND',或门:'OR',非门:'NOT'})[word]);
+  const limit = text.match(/^(?:ALLOW UP TO|PAYMENT LIMIT|LIMIT|付款上限|上限|সীমা)\s*[:=]?\s*(\d{1,2})$/);
+  if (limit && +limit[1]<=15) return '#apps?example=limit&sample='+(16*Number(limit[1])+8);
+  if (/^(MAJORITY|MAJORITY VOTE|多数表决|সংখ্যাগরিষ্ঠতা)$/.test(text)) return '#apps?example=quorum';
+  const rule = text.match(/^(?:(?:BUILD|CREATE|GENERATE|生成|创建|构建)\s*)?(?:([2-8])[\s-]*(?:INPUTS?|个?输入|ইনপুট)?\s*)?(AND|OR|NAND|NOR|XOR|XNOR|NOT)\s*(?:(?:LOGIC )?(?:GATE|CIRCUIT)|门|电路|গেট|সার্কিট)?(?:\s*তৈরি করুন)?[.!。]?$/);
+  if (!rule) return null;
+  const target=rule[2];
+  if (target==='NOT' && rule[1]) return null;
+  const count=target==='NOT'?1:Number(rule[1]||2);
+  return appHash(generic(makeDesign(count,target),target,1,t));
+}
+
 export function appHash(app) {
   const query=new URLSearchParams({example:app.id,sample:String(app.sample)});
   if (app.id==='custom') query.set('design',JSON.stringify([app.target,app.design.inputs,app.design.gates]));

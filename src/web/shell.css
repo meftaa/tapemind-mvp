@@ -747,3 +747,43 @@ html {
 .tm-inspection button:disabled,.human-panel button:disabled{cursor:not-allowed}
 .tm-ui .tm-mode {width:100%;margin:8px 0 14px;background:var(--tint);color:var(--ink)}
 .tm-ui .tm-rail [hidden],.tm-slim .tm-rail .tm-mode,.tm-simple #home .tm-engineering,.tm-simple #home .tm-counts {display:none!important}
+
+.tm-picker { position:relative }
+.tm-picker:has(.tm-languages:not([hidden])) select { outline:2px solid #159981;outline-offset:2px }
+.tm-languages {
+  position:absolute;top:calc(100% + 4px);right:0;min-width:100%;width:max-content;
+  background:var(--sheet);border:1px solid var(--edge);border-radius:8px;
+  box-shadow:0 8px 24px #08182233;overflow:hidden;
+}
+.tm-ui .tm-bar .tm-picker .tm-languages button {
+  display:flex;justify-content:flex-start;width:100%;padding:7px 16px;min-height:36px;
+  border:0;border-radius:0;color:var(--ink);background:var(--sheet);font:600 16px/1.35 system-ui;
+}
+.tm-ui .tm-bar .tm-picker .tm-languages button:is([aria-current],:hover,:focus-visible) {
+  background:#1864cc;color:white;outline-offset:-3px;
+}
+#home .tm-compose {
+  width:min(55%,540px);margin:16px 0 6px;padding:clamp(14px,2vw,23px);
+  border:1px solid #a5bcb9;border-radius:12px;background:#242729f7;
+  color:white;font:15px/1.5 ui-monospace,Consolas,monospace;
+}
+#home .tm-compose:focus-within {border-color:#78dacc;box-shadow:0 0 0 2px #63b9ae55}
+#home .tm-hero .tm-compose h1 {
+  margin:0 0 20px;max-width:none;font:600 clamp(18px,1.6vw,23px)/1.35 ui-monospace,Consolas,monospace;
+  letter-spacing:-.025em;color:white;
+}
+#home .tm-compose textarea {
+  display:block;margin:0;padding:0;width:100%;min-height:60px;resize:vertical;
+  border:none;outline:none;background:transparent;color:white;font:inherit;font-size:16px;
+}
+#home .tm-compose textarea::placeholder {color:#d6dfdf;opacity:1}
+.tm-compose-actions {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.tm-compose-actions span {color:#c2d7d6;font-size:13px;flex:1 1 120px}
+#home .tm-compose button {
+  margin-left:auto;padding:8px 12px;min-height:42px;gap:0;border:0;border-radius:6px;
+  font:600 15px/1.4 ui-monospace,Consolas,monospace;background:transparent;color:white;
+}
+#home .tm-compose button:before {content:'['}
+#home .tm-compose button:after {content:']'}
+#home .tm-compose button:is(:hover,:focus-visible) {background:#63b9ae;color:#101f25}
+@media(max-width:740px){#home .tm-compose{width:100%}}

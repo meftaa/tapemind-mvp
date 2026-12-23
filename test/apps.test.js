@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assess} from '../src/web/builder.js';
-import {appHash,examples,readApp,offlineApp,embedApp} from '../src/web/apps.js';
+import {describeCircuit,appHash,examples,readApp,offlineApp,embedApp} from '../src/web/apps.js';
 
 test('App builder: all 25 distinct designs match their independent reference tables',()=>{
   const rows=examples();
@@ -33,4 +33,17 @@ test('App builder: self-contained exports, escaped labels and sandboxed embeds',
   assert.match(html,/LOCAL ONLY — NOT TAPED OUT/);
   assert.doesNotMatch(html,/https?:|fetch\(/);
   assert.match(embedApp(example),/sandbox="allow-scripts" srcdoc="&lt;/);
+});
+
+test('home descriptions open validated apps in all three languages',()=>{
+  for(const [text,op,n] of [['生成异或门','XOR',2],['Build 4-input AND','AND',4],['৮ ইনপুট NAND গেট','NAND',8],['非门','NOT',1],['同或门','XNOR',2],['多数表决','MAJ',3]]){
+    const item=readApp(describeCircuit(text));
+    assert.equal(item.target,op);
+    assert.equal(item.design.inputs,n);
+    assert.deepEqual(assess(item.design,op).mismatches,[]);
+  }
+  for(const text of ['上限 10','সীমা ১০','Allow up to 10'])
+    assert.equal(readApp(describeCircuit(text)).sample,168);
+  for(const text of ['','9-input OR','XOR AND','2-input NOT','Limit 16','unknown'])
+    assert.equal(describeCircuit(text),null);
 });

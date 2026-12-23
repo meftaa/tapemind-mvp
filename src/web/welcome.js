@@ -3,6 +3,8 @@
   const screen = document.getElementById('welcome');
   let lang = new URLSearchParams(location.search).get('lang');
   try { lang ||= localStorage.getItem('tapemind_lang'); } catch {}
+  if (!['en','zh','bn'].includes(lang)) lang = 'zh';
+  root.dataset.locale = lang;
   const labels = {
     zh: ['欢迎来到 TapeMind', '构建。验证。改进。', '加载时间较长。', '重新加载'],
     bn: ['TapeMind-এ স্বাগতম', 'তৈরি করুন। যাচাই করুন। উন্নত করুন।', 'লোড হতে সময় লাগছে।', 'আবার লোড করুন']
@@ -25,6 +27,7 @@
     setTimeout(() => {
       root.removeAttribute('data-boot');
       screen.remove();
+      window.dispatchEvent(new Event('tm-welcome-done'));
     }, Math.max(0, remaining));
   }
   const start = performance.now();

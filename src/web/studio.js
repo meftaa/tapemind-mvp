@@ -3,8 +3,8 @@ import {normalizeSpec,specHash} from '../core/spec.js';
 import {builtinArenaCandidates,runArena} from '../arena/arena.js';
 import {translations} from './studio-zh.js';
 const $=id=>document.getElementById(id);
-let pref;try{pref=localStorage.getItem('tapemind_lang')}catch{}
-const zh=(new URLSearchParams(location.search).get('lang')||pref)==='zh';
+const locale=document.documentElement.dataset.locale || 'zh';
+const zh=locale==='zh';
 const tr=(en,cn)=>zh?cn:en;
 if(zh){
   document.documentElement.lang='zh-CN';
@@ -16,7 +16,7 @@ if(zh){
   $('prompt').placeholder='上限 10';
   $('lang').textContent='English';
 }
-$('lang').onclick=()=>{location.search=zh?'':'?lang=zh'};
+$('lang').onclick=()=>{location.search=zh?'?lang=en':'?lang=zh'};
 const pages=['projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
 function route(){
   const id=pages.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'home';
@@ -33,7 +33,7 @@ for(const [key,en,cn] of [
   ['verify','Verify a circuit','验证电路'],['watch','Watch for changes','监测变化'],['candidate','Compile a candidate','编译候选电路'],['arena','Optimization arena','优化擂台'],['roles','73 specialist roles','73 个专业角色'],['workflow','Run a local workflow','运行本地流程'],['gate3','Guardian review','守护审核'],['gate4','Simulated execution','模拟执行'],['gate5','Learning proposals','学习提案'],['ready','Release readiness','发布准备情况']
 ]){
   const a=document.createElement('a');
-  a.href='/src/web/index.html?lang='+(zh?'zh':pref==='bn'?'bn':'en')+'#tab-'+key;
+  a.href='/src/web/index.html?lang='+(zh?'zh':locale==='bn'?'bn':'en')+'#tab-'+key;
   a.textContent=tr(en,cn)+' ↗';
   $('tools').append(a);
 }
@@ -217,7 +217,7 @@ async function start(id){
     console.error(id,error.message);
   }
 }
-const locale=new URLSearchParams(location.search).get('lang')||pref;
+
 const localize=(en,cn,bn)=>zh?cn:locale==='bn'?(bn||en):en;
 async function feature(id,load){
   try{await load($(id),localize)}

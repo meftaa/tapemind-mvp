@@ -15,9 +15,8 @@ const save = (k, v) => {
     localStorage.setItem(k, v);
   } catch {}
 };
-const language =
-  new URLSearchParams(location.search).get('lang') || read('tapemind_lang');
-const lang = ['zh', 'bn'].includes(language) ? language : 'en';
+const lang = document.documentElement.dataset.locale || 'zh';
+if (!os) document.documentElement.lang = lang==='zh'?'zh-CN':lang;
 save('tapemind_lang', lang);
 const t = (en, zh, bn) => (lang === 'zh' ? zh : lang === 'bn' ? bn : en);
 const groups = [
@@ -111,19 +110,49 @@ const search = button(bar, t('Search', '搜索', 'খুঁজুন') + '  ⌘ 
 );
 search.setAttribute('aria-label', t('Search', '搜索', 'খুঁজুন'));
 search.prepend(icon('search'));
-const locale = node(bar, 'select');
-locale.setAttribute('aria-label', 'Language');
-for (const [v, s] of [
-  ['en', 'EN'],
-  ['zh', '中文'],
-  ['bn', 'বাংলা'],
-])
-  locale.add(new Option(s, v));
-locale.value = lang;
-locale.onchange = () => {
-  save('tapemind_lang', locale.value);
-  location.search = '?lang=' + locale.value;
-};
+const picker = node(bar, 'div', 'tm-picker');
+const locale = node(picker, 'select');
+locale.setAttribute('aria-label','Language');
+const popup = node(picker,'div','tm-languages');
+popup.hidden = true;
+popup.setAttribute('role','group');
+popup.setAttribute('aria-label',t('Choose language','选择语言','ভাষা বাছুন'));
+function choose(value) {
+  popup.hidden = true;
+  save('tapemind_lang',value);
+  if(value===lang) return;
+  const url = new URL(location.href);
+  url.searchParams.set('lang',value);
+  location.assign(url.href);
+}
+for(const [value,label] of [['en','EN'],['zh','中文'],['bn','বাংলা']]){
+  locale.add(new Option(label,value));
+  const item=button(popup,label,()=>choose(value));
+  item.lang=value;
+  if(value===lang) item.setAttribute('aria-current','true');
+}
+locale.value=lang;
+locale.onchange=()=>choose(locale.value);
+function closePopup(){ popup.hidden=true; }
+locale.addEventListener('pointerdown',closePopup);
+locale.addEventListener('focus',closePopup);
+document.addEventListener('pointerdown',event=>{
+  if(!picker.contains(event.target)) closePopup();
+});
+document.addEventListener('focusin',event=>{
+  if(!picker.contains(event.target)) closePopup();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !popup.hidden){
+    if(popup.contains(document.activeElement)) locale.focus();
+    closePopup();
+  }
+});
+window.addEventListener('hashchange',closePopup);
+window.addEventListener('tm-welcome-done',()=>{
+  if(!os && (!location.hash || location.hash==='#home') &&
+     !new URLSearchParams(location.search).has('lang')) popup.hidden=false;
+},{once:true});
 const theme = button(bar, '', () =>
   paint(document.documentElement.dataset.theme !== 'dark'),
 );
@@ -297,8 +326,43 @@ if (os) {
     settings = $('#settings');
   const hero = node(home, 'div', 'tm-hero');
   node(hero,'small','',t('TAPEMIND  /  CIRCUIT STUDIO','TAPEMIND  /  电路工作室','TAPEMIND  /  সার্কিট স্টুডিও'));
-  node(hero,'h1','',t('Build your first circuit','构建你的第一个电路','প্রথম সার্কিট তৈরি করুন'));
-  node(hero,'p','',t('Connect gates, trace signals in 3D and test every input in your browser.','连接逻辑门、查看三维信号并测试每个输入。','গেট যুক্ত করুন, 3D সিগন্যাল দেখুন ও সব ইনপুট পরীক্ষা করুন।'));
+  const form=node(hero,'form','tm-compose');
+  const heading=node(form,'h1','',t('What would you like to build today?','今天想构建什么电路？','আজ কী তৈরি করতে চান?'));
+  heading.id='compose-title';
+  const field=node(form,'textarea');
+  field.setAttribute('aria-labelledby',heading.id);
+  field.rows=2;
+  field.maxLength=160;
+  field.required=true;
+  field.placeholder=t('Describe your circuit...','描述你的电路…','আপনার সার্কিটের বর্ণনা দিন…');
+  const actions=node(form,'div','tm-compose-actions');
+  const tip=node(actions,'span','',t('Try “Build XOR”','试试“生成异或门”','লিখুন “XOR গেট”'));
+  tip.id='compose-tip';
+  tip.setAttribute('role','status');
+  field.setAttribute('aria-describedby',tip.id);
+  const generate=node(actions,'button','',t('Generate','生成','তৈরি করুন'));
+  generate.type='submit';
+  field.onkeydown=e=>{
+    if(e.key==='Enter' && !e.shiftKey && !e.isComposing){
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    generate.disabled=true;
+    try{
+      const {describeCircuit}=await import('./apps.js');
+      const route=describeCircuit(field.value,t);
+      if(route) location.hash=route;
+      else {
+        tip.textContent=t('Try XOR, 4-input AND, NOT or Limit 10 (0–15).','请输入异或门、4输入与门、非门或上限 10（0–15）。','XOR, ৪ ইনপুট AND, NOT বা সীমা ১০ (০–১৫) লিখুন।');
+        field.focus();
+      }
+    }catch{
+      tip.textContent=t('Could not build. Try again.','无法生成，请重试。','তৈরি করা যায়নি। আবার চেষ্টা করুন।');
+    }finally{generate.disabled=false}
+  };
   link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
   link(hero,'apps',t('Use a template','使用模板','টেমপ্লেট'));
   const quick=node(home,'div','tm-quick');
