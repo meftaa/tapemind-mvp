@@ -21,3 +21,17 @@ export async function suggest(prompt,provider,t,signal){
   if(!response.ok||data.provider!==provider)throw Error(data.error||'unavailable');
   return {route:checkedRoute(data.spec,prompt,t),spec:data.spec};
 }
+
+// Retry only service failures. A refused request or conflicting proposal must stay refused.
+export async function generateCircuit(prompt,t,signal,cloud,ask=suggest){
+  if(!cloud)return {route:describeCircuit(prompt,t)};
+  try{
+    return await ask(prompt,'groq',t,signal);
+  }catch(error){
+    if(signal.aborted||!['capacity','unavailable','unconfigured','limit'].includes(error.message))throw error;
+    const route=describeCircuit(prompt,t);
+    if(route)return {route};
+    if(error.message==='limit')throw error;
+    return ask(prompt,'openrouter',t,signal);
+  }
+}

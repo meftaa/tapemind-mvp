@@ -325,38 +325,37 @@ if (os) {
   const home = $('#home'),
     settings = $('#settings');
   const hero = node(home, 'div', 'tm-hero');
-  node(hero,'small','',t('TAPEMIND  /  CIRCUIT STUDIO','TAPEMIND  /  电路工作室','TAPEMIND  /  সার্কিট স্টুডিও'));
-  const form=node(hero,'form','tm-compose');
-  const heading=node(form,'h1','',t('What would you like to build today?','今天想构建什么电路？','আজ কী তৈরি করতে চান?'));
+  node(hero,'small','tm-studio-label',t('Circuit Studio','电路工作室','সার্কিট স্টুডিও'));
+  const heading=node(hero,'h1','',t('What will you ','今天想构建','আজ কী '));
+  node(heading,'span','',t('build?','什么电路？','তৈরি করবেন?'));
   heading.id='compose-title';
+  const form=node(hero,'form','tm-compose');
   const field=node(form,'textarea');
   field.setAttribute('aria-labelledby',heading.id);
   field.rows=2;
   field.maxLength=160;
   field.required=true;
-  field.placeholder=t('Describe your circuit...','描述你的电路…','আপনার সার্কিটের বর্ণনা দিন…');
-  const options=node(form,'div','tm-engine');
-  const engine=node(options,'select');
-  engine.setAttribute('aria-label',t('Circuit generator','电路生成方式','সার্কিট তৈরির মাধ্যম'));
-  for(const [id,label] of [['groq','Groq AI'],['openrouter','OpenRouter AI'],['local',t('Local','本地','লোকাল')]])
-    engine.add(new Option(label,id));
-  if(location.hostname!=='tapemind-demo.netlify.app')engine.value='local';
-  const notice=node(options,'span');
+  field.placeholder=t('Describe a circuit or logic rule…','描述你想要的电路或逻辑规则…','আপনার সার্কিট বা লজিকের বর্ণনা দিন…');
+  const cloud=location.hostname==='tapemind-demo.netlify.app';
+  const ideas=node(form,'div','tm-ideas');
+  for(const example of [t('XOR gate','异或门','XOR গেট'),t('4-input AND','4 输入与门','৪ ইনপুট AND'),t('Limit 10','上限 10','সীমা ১০')]){
+    button(ideas,example,()=>{
+      if(pending)return;
+      field.value=example;
+      field.dispatchEvent(new Event('input'));
+      field.focus();
+    });
+  }
   const actions=node(form,'div','tm-compose-actions');
-  const tip=node(actions,'span','',t('Try “Build XOR”','试试“生成异或门”','লিখুন “XOR গেট”'));
+  const initial=cloud?t('Sent to AI. Omit secrets.','将发送给 AI，请勿输入敏感信息。','AI-তে পাঠানো হবে। গোপন তথ্য দেবেন না।'):t('Runs in your browser.','仅在浏览器中运行。','ব্রাউজারেই চলবে।');
+  const tip=node(actions,'span','',initial);
   tip.id='compose-tip';
   tip.setAttribute('role','status');
   field.setAttribute('aria-describedby',tip.id);
-  const generate=node(actions,'button','',t('Generate','生成','তৈরি করুন'));
+  const generate=node(actions,'button','tm-create',t('Generate','生成','তৈরি করুন'));
+  generate.prepend(icon('copilot'));
   generate.type='submit';
-  const initial=tip.textContent;
-  engine.onchange=()=>{
-    tip.textContent=initial;
-    notice.textContent=engine.value==='local'
-      ?t('Only in this browser.','仅在此浏览器中运行。','শুধু এই ব্রাউজারে চলবে।')
-      :t('Sends text via Railway to the selected AI. No secrets.','描述将通过 Railway 发送给所选 AI，请勿输入敏感信息。','লেখা Railway হয়ে নির্বাচিত AI-তে যাবে। গোপন তথ্য দেবেন না।');
-  };
-  engine.onchange();
+  field.oninput=()=>{tip.textContent=initial;field.setCustomValidity('')};
   const receipt=node($('#apps'),'p','tm-receipt');
   $('#apps').prepend(receipt);
   receipt.hidden=true;
@@ -375,25 +374,21 @@ if (os) {
   };
   form.onsubmit=async e=>{
     e.preventDefault();
-    if(pending||!field.value.trim())return;
-    const prompt=field.value.trim(),provider=engine.value;
-    const label=engine.selectedOptions[0].textContent;
+    if(pending)return;
+    const prompt=field.value.trim();
+    if(!prompt){field.setCustomValidity(field.placeholder);field.reportValidity();return}
     const controller=new AbortController();
     pending=controller;
     const timeout=setTimeout(()=>controller.abort(),29000);
-    generate.disabled=engine.disabled=field.readOnly=true;
+    generate.disabled=ideas.inert=field.readOnly=true;
     tip.textContent=t('Checking circuit…','正在检查电路…','সার্কিট যাচাই চলছে…');
     try{
-      const {describeCircuit}=await import('./apps.js');
-      let route,spec;
-      if(provider==='local')route=describeCircuit(prompt,t);
-      else {
-        const {suggest}=await import('./suggest.js');
-        ({route,spec}=await suggest(prompt,provider,t,controller.signal));
-      }
+      const {generateCircuit}=await import('./suggest.js');
+      const {route,spec}=await generateCircuit(prompt,t,controller.signal,cloud);
+      const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(route){
-        receipt.textContent=label+(spec?' · '+spec+' · '+t('AI suggestion. Check the rule below.','AI 建议，请核对以下规则。','AI-এর প্রস্তাব। নিচের নিয়মটি মিলিয়ে নিন।'):'');
+        receipt.textContent=(local?t('Built locally','本地生成','স্থানীয়ভাবে তৈরি'):t('Circuit Studio','电路工作室','সার্কিট স্টুডিও'))+(spec?' · '+spec+' · '+t('AI suggestion. Check the rule below.','AI 建议，请核对以下规则。','AI-এর প্রস্তাব। নিচের নিয়মটি মিলিয়ে নিন।'):'');
         receipt.hidden=false;
         tip.textContent=initial;
         location.hash=route;
@@ -401,12 +396,12 @@ if (os) {
     }catch(err){
       tip.textContent=['unsupported','request'].includes(err.message)
         ?t('Try XOR, 4-input AND, NOT or Limit 10 (0–15).','请输入异或门、4输入与门、非门或上限 10（0–15）。','XOR, ৪ ইনপুট AND, NOT বা সীমা ১০ (০–১৫) লিখুন।')
-        :err.message==='conflict'?t('AI disagreed with your rule. Select Local.','AI 与规则不符，请选择本地。','AI-এর উত্তর মেলেনি। লোকাল বাছুন।')
-        :label+' · '+t('Unavailable. Choose another mode or Local.','暂不可用，请切换模型或选择本地。','সাড়া মেলেনি। অন্য মাধ্যম বা লোকাল বাছুন।');
+        :err.message==='conflict'?t('Rule mismatch. Please rephrase your circuit.','规则不一致，请重新描述。','নিয়ম মেলেনি। অন্যভাবে লিখুন।')
+        :t('Try again shortly or open the builder.','请稍后重试或打开构建器。','কিছুক্ষণ পর চেষ্টা করুন বা বিল্ডার খুলুন।');
     }finally{
       clearTimeout(timeout);
       pending=null;
-      generate.disabled=engine.disabled=field.readOnly=false;
+      generate.disabled=ideas.inert=field.readOnly=false;
     }
   };
   link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
