@@ -4,13 +4,14 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sampleBoard } from './sample-board.js';
 import { handleOsApi } from '../src/os/web-api.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ALLOWED = [join(ROOT, 'src') + sep, join(ROOT, 'examples') + sep];
 const PORT = Number(process.env.PORT ?? 5173);
-const TYPES = { '.md': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const TYPES = { '.webp': 'image/webp', '.webm': 'video/webm', '.md': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; worker-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function resolvePath(urlPath) {
   let p;
@@ -38,6 +39,13 @@ export function createAppServer() {
     // Browsers may omit Origin on normal navigation and same-origin reads.
     if (req.headers.origin !== undefined && req.headers.origin !== new URL('http://' + req.headers.host).origin) {
       res.writeHead(403, headers); return res.end('Same origin required.');
+    }
+    if (req.url.split('?')[0] === '/api/community') {
+      const id = new URL(req.url, 'http://localhost').searchParams.get('id');
+      const data = sampleBoard(id);
+      res.writeHead(data ? 200 : 404, { ...headers, 'Content-Type': TYPES['.json'] });
+      res.end(req.method === 'HEAD' ? undefined : JSON.stringify(data ?? { error: 'Not found' }));
+      return;
     }
     if ((req.url ?? '').split('?')[0] === '/api/chain-head') {
       const {default:head}=await import('../netlify/functions/chain-head.mjs');

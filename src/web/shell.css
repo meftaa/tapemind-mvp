@@ -757,3 +757,61 @@ html {
 }
 #apps .tm-receipt:not([hidden]) {background:var(--tint);color:var(--ink);padding:12px 16px;border-radius:10px}
 #home .tm-compose button:disabled {opacity:.65;cursor:wait}
+
+#settings .tm-preferences {
+  max-width: 740px;
+  padding: clamp(16px, 3vw, 32px);
+  margin-top: 24px;
+}
+#settings .tm-preferences h2 { margin: 0 0 16px }
+#settings .tm-preferences label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 18px 0;
+  color: var(--ink);
+  border-top: 1px solid var(--edge);
+}
+#settings .tm-preferences select {
+  background: var(--paper);
+  color: var(--ink);
+  width: 175px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 44px;
+}
+#settings .tm-palette {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin: 0 0 24px;
+}
+#settings .tm-palette button {
+  background:var(--paper);
+  color:var(--ink);
+  font-weight:600;
+  padding:8px;
+}
+#settings .tm-palette button[aria-pressed=true] {
+  border-color:var(--green);
+  box-shadow:0 0 0 1px var(--green);
+  background:var(--tint);
+  color:var(--green);
+}
+#settings .tm-palette button::before {
+  content:"";
+  display:block;
+  border-radius:5px;
+  border:1px solid var(--edge);
+  height:clamp(56px,9vw,104px);
+  margin-bottom:8px;
+  --light-preview: linear-gradient(90deg,#e1f2ee 22%,#fff 22%);
+  --dark-preview: linear-gradient(90deg,#183630 22%,#0e1619 22%);
+  background:var(--light-preview);
+}
+#settings .tm-palette button[data-palette=dark]::before { background:var(--dark-preview) }
+#settings .tm-palette button[data-palette=system]::before { background:linear-gradient(120deg,#fff 49%,#0e1619 50%) }

@@ -53,10 +53,10 @@ export function mount(root,zh){
   const filter=field(root,tr('Filter by logic','按逻辑筛选'),[['all',tr('All logic','全部逻辑')],...Object.entries(tasks)]);
   const cards=make(root,'div',null,'exchange-cards');
   make(root,'p','LOCAL ONLY — NOT TAPED OUT','exchange-note');
-  let items=[],design=null,busy=false,missions=false,ready=false;
+  let localOnly=false,items=[],design=null,busy=false,missions=false,ready=false;
   function controls(){
-    publish.disabled=busy||!ready||!check.checked||!design;
-    post.disabled=busy||!ready;refresh.disabled=busy;
+    publish.disabled=localOnly||busy||!ready||!check.checked||!design;
+    post.disabled=localOnly||busy||!ready;refresh.disabled=busy;
     for(const el of cards.querySelectorAll('button'))el.disabled=busy;
   }
   function selectDesign(value){
@@ -112,7 +112,7 @@ export function mount(root,zh){
     controls();
   }
   function switchTab(value){
-    missions=value;offer.hidden=missions;challenge.hidden=!missions;
+    missions=value;offer.hidden=localOnly||missions;challenge.hidden=localOnly||!missions;
     market.setAttribute('aria-pressed',!value);board.setAttribute('aria-pressed',value);
     filter.value='all';draw();
   }
@@ -121,16 +121,22 @@ export function mount(root,zh){
     busy=true;controls();
     status.textContent=tr('Checking shared board…','正在读取共享列表…');
     try{
-      const {items:rows}=await request();
+      const {items:rows,localOnly:sample}=await request();
       if(!Array.isArray(rows))throw Error();
-      ready=true;items=rows;
+      ready=true;items=rows;localOnly=sample===true;
+      offer.hidden=localOnly||missions;
+      challenge.hidden=localOnly||!missions;
+      if(localOnly){
+        status.textContent=tr('Local samples only. Open a design in Builder to try it. Publishing is disabled.','仅供本地试用。在构建器中打开设计。发布已禁用。');
+        return;
+      }
       status.textContent=data||(tr('Updated ','更新时间 ')+new Date().toLocaleTimeString());
     }catch{
       ready=false;status.textContent=tr('Shared board unavailable. Refresh to check again.','共享列表不可用。请刷新重试。');
     }finally{busy=false;draw();controls()}
   }
   async function publishEntry(data){
-    if(busy||!ready||(data.kind==='design'&&!check.checked))return;
+    if(localOnly||busy||!ready||(data.kind==='design'&&!check.checked))return;
     busy=true;controls();check.checked=false;
     status.textContent=tr('Publishing…','正在发布…');
     try{

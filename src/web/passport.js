@@ -23,10 +23,40 @@ export function mountPassport(root,t) {
     }
     window.dispatchEvent(new CustomEvent('tm-load',{detail:{...structuredClone(r.design),target:r.target,sample}}));
   }
-  function download(pass) {
-    const url=URL.createObjectURL(new Blob([JSON.stringify(pass,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='passport-'+pass.dna.slice(2,10)+'.json';a.click();
+  function download(pass,report){
+    const content=report??JSON.stringify(pass,null,2);
+    const type=report?'text/plain;charset=utf-8':'application/json';
+    const url=URL.createObjectURL(new Blob([content],{type}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=(report?'report-':'passport-')+pass.dna.slice(2,10)+(report?'.txt':'.json');
+    a.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function reportText(pass,result){
+    const {design,target,matched,total,depth,outputs,expected}=pass;
+    const pins=Array.from({length:design.inputs},(_,i)=>String.fromCharCode(65+i));
+    const signals=['0','1',...pins,...design.gates.map((_,i)=>'G'+(i+1))];
+    const expectedLabel=t('Expected','预期','প্রত্যাশিত');
+    const rows=Array.from({length:total},(_,i)=>{
+      const bits=pins.map((_,j)=>(i>>j)&1);
+      return [...bits,expected[i].padEnd(expectedLabel.length),outputs[i].padEnd(3),outputs[i]===expected[i]?'✓':'×'].join('   ');
+    });
+    return [
+      'TapeMind  /  '+t('Circuit verification report','电路验证报告','সার্কিট যাচাই প্রতিবেদন'),
+      pass.stage,'',
+      target+' · '+result+' · '+matched+'/'+total+' '+t('matched','匹配','মিলেছে'),
+      design.gates.length+' NAND · '+t('Depth','深度','গভীরতা')+' '+depth,'',
+      t('Truth table','真值表','সত্যক সারণি'),
+      [...pins,expectedLabel,'OUT'].join('   '),
+      ...rows,'',
+      t('Circuit','电路','সার্কিট'),
+      ...design.gates.map(([a,b],i)=>'G'+(i+1)+' = NAND('+signals[a]+', '+signals[b]+')'),
+      'OUT = '+signals.at(-1),'',
+      t('Circuit DNA','电路指纹','সার্কিট ডিএনএ'),pass.dna,
+      t('Passport digest','护照摘要','পাসপোর্ট হ্যাশ'),pass.digest,'',
+      t('Checks the declared rule locally. Authorship, deployment and use remain unknown.','仅在本地检查声明的规则。作者、部署及使用情况未知。','স্থানীয় নিয়ম যাচাই করা হয়েছে। নির্মাতা, স্থাপনা ও ব্যবহার অজানা।')
+    ].join('\n');
   }
   let latest,version=0,source='builder';
   async function show(kind,input) {
@@ -49,9 +79,14 @@ export function mountPassport(root,t) {
         kind==='shared'?t('Shared design · recomputed locally','分享的设计 · 本地重算','শেয়ার করা নকশা · স্থানীয়ভাবে যাচাই'):
         t('Current builder design','当前编辑器设计','বিল্ডারের বর্তমান নকশা'));
       const article=add(card,'article');
+      const result=failed?t('Rule mismatch','规则不匹配','নিয়ম মেলেনি'):t('Verified locally','本地验证通过','স্থানীয়ভাবে যাচাইকৃত');
+      const badge=add(article,'div',result);
+      badge.className='pp-badge';
+      badge.dataset.result=failed?'mismatch':'match';
       add(article,'h2',pass.target+' · '+r.matched+'/'+r.total+' '+t('matched','匹配','মিলেছে'));
       add(article,'p',r.design.inputs+' '+t('inputs','输入','ইনপুট')+' · '+r.nandCount+' NAND · '+t('Depth','深度','গভীরতা')+' '+r.outputDepth);
       const actions=add(article,'div');actions.className='pp-actions';
+      button(actions,t('Download report','下载报告','প্রতিবেদন ডাউনলোড'),()=>download(pass,reportText(pass,result)));
       button(actions,t('Export passport','导出护照','পাসপোর্ট ডাউনলোড'),()=>download(pass));
       button(actions,t('Copy design link','复制设计链接','নকশার লিঙ্ক কপি'),async()=>{
         const link=location.origin+location.pathname+shareFragment(pass);

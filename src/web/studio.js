@@ -17,7 +17,7 @@ if(zh){
   $('lang').textContent='English';
 }
 $('lang').onclick=()=>{location.search=zh?'?lang=en':'?lang=zh'};
-const pages=['projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
+const pages=['templates','projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
 function route(){
   const id=pages.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'home';
   for(const key of pages)$(key).hidden=key!==id;

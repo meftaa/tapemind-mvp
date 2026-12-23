@@ -3,7 +3,10 @@
   const screen = document.getElementById('welcome');
   let lang = new URLSearchParams(location.search).get('lang');
   try { lang ||= localStorage.getItem('tapemind_lang'); } catch {}
-  if (!['en','zh','bn'].includes(lang)) lang = 'zh';
+  if (!['en','zh','bn'].includes(lang)) {
+    const browser = navigator.language.split('-')[0];
+    lang = ['en','zh','bn'].includes(browser) ? browser : 'en';
+  }
   root.dataset.locale = lang;
   const labels = {
     zh: ['欢迎来到 TapeMind', '构建。验证。改进。', '加载时间较长。', '重新加载'],

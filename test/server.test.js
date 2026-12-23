@@ -61,3 +61,33 @@ test('npm test runs every test/*.test.js file without relying on glob expansion'
   const files = readdirSync(join(root, 'test'));
   assert.ok(files.includes('helpers.js') && !files.includes('helpers.test.js'), 'helpers.js is not a test file');
 });
+
+test('local media and sample board load without enabling publication', async () => {
+  const { assess } = await import('../src/web/builder.js');
+  const { createHash } = await import('node:crypto');
+  const server = createAppServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  try {
+    for (const [ext, type] of [['webm', 'video/webm'], ['webp', 'image/webp']]) {
+      const media = await fetch(base+'/src/web/forge.'+ext, { method: 'HEAD' });
+      assert.equal(media.status, 200);
+      assert.equal(media.headers.get('content-type'), type);
+      assert.match(media.headers.get('content-security-policy'), /media-src 'self'/);
+    }
+    const board = base+'/api/community';
+    const {localOnly, items} = await (await fetch(board)).json();
+    assert.equal(localOnly, true);
+    const entries = items.filter(item => item.kind === 'design');
+    assert.ok(entries.length > 0);
+    for (const entry of entries) {
+      const { design } = await (await fetch(board+'?id='+entry.id)).json();
+      assert.equal(createHash('sha256').update(JSON.stringify(design)).digest('hex'), entry.id);
+      const check = assess(design, entry.task === 'invert' ? 'NOT' : entry.task.toUpperCase());
+      assert.equal(check.outputDepth, entry.depth);
+      assert.deepEqual(check.mismatches, []);
+    }
+    assert.equal((await fetch(board+'?id=unknown')).status, 404);
+    assert.equal((await fetch(board, {method:'POST'})).status, 405);
+  } finally { server.close(); }
+});

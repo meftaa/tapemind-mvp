@@ -1,15 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {boardModel,projectBoard} from '../src/web/board.js';
+import {boardModel,editorBoard,projectBoard} from '../src/web/board.js';
 import {assess} from '../src/web/builder.js';
 
-function model(d,bits){
+function model(d,bits,pos){
   const values=[0,1,...bits],depths=values.map(()=>0);
   for(const [a,b] of d.gates){
     depths.push(Math.max(depths[a],depths[b])+1);
     values.push(1-(values[a]&values[b]));
   }
-  return boardModel(d,values,values.map((_,i)=>String(i)),depths);
+  const create=pos?editorBoard:boardModel;
+  return create(d,values,values.map((_,i)=>String(i)),depths,pos);
 }
 test('3D model carries the same output as the builder across all XOR cases',()=>{
   const d={inputs:2,gates:[[2,3],[2,4],[3,4],[5,6]]};
@@ -17,6 +18,14 @@ test('3D model carries the same output as the builder across all XOR cases',()=>
     const board=model(d,[k&1,k>>1]);
     assert.equal(board.nodes.at(-1).value,Number(assess(d,'XOR').outputs[k]));
     assert.equal(board.wires.length,9);
+    const pos=[[192,197],[396,70],[396,218],[620,144]];
+    const edited=model(d,[k&1,k>>1],pos);
+    assert.deepEqual(edited.nodes.map(n=>n.value),board.nodes.map(n=>n.value));
+    const gate=edited.nodes.find(n=>n.id===4);
+    assert.deepEqual([gate.x,gate.y],[246,233]);
+    assert.deepEqual(edited.wires[0].points.at(-1),[186,213]);
+    assert.deepEqual(edited.wires[1].points.at(-1),[186,253]);
+    assert.deepEqual(edited.wires.find(w=>w.src===4).points[0],[306,233]);
     for(const w of board.wires){
       const source=board.nodes.find(n=>n.id===w.src);
       assert.equal(w.value,source.value);
@@ -35,10 +44,13 @@ test('Both tied input legs, constant pins, and disconnected gates remain distinc
 test('Reset projection fits narrow and desktop viewports for a 64-gate chain',()=>{
   const m=model({inputs:1,gates:Array.from({length:64},(_,i)=>[2+i,2+i])},[0]);
   for(const w of [255,960])for(const yaw of [-.17,0,1.4,3.5]){
-    const {project}=projectBoard(m,w,310,{yaw,tilt:.61,panX:0,panY:0,zoom:1});
+    const {project,delta}=projectBoard(m,w,310,{yaw,tilt:.61,panX:0,panY:0,zoom:1});
     for(const n of m.nodes){
       const [x,y]=project(n.x,n.y,21);
       assert.ok(x>0&&x<w&&y>0&&y<310);
+      const [x2,y2]=project(n.x+17,n.y-29,21);
+      const [dx,dy]=delta(x2-x,y2-y);
+      assert.ok(Math.abs(dx-17)<1e-8&&Math.abs(dy+29)<1e-8);
     }
   }
 });

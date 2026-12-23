@@ -23,3 +23,12 @@ test('historic read refuses an RPC that substitutes the head for the requested b
  await assert.rejects(readIndex(0,[1],null,fetch,9));
  assert.deepEqual(calls.at(-1),['eth_getBlockByNumber',['0x9',false]]);
 });
+test('draft layouts round-trip safely and legacy projects still load',()=>{
+  const input={...circuit,pos:[[183.5,72]]};
+  const saved=snapshot(input);
+  input.pos[0][0]=233;
+  assert.deepEqual(snapshot(JSON.parse(JSON.stringify(saved))).pos,[[183.5,72]]);
+  for(const pos of [undefined,[],[[0,0]],[[NaN,80]],[[1e9,45]],['bad']]){
+    assert.deepEqual(snapshot({...circuit,pos}),snapshot(circuit));
+  }
+});

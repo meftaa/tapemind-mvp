@@ -17,6 +17,7 @@ const save = (k, v) => {
 };
 const lang = document.documentElement.dataset.locale || 'zh';
 if (!os) document.documentElement.lang = lang==='zh'?'zh-CN':lang;
+const hadLanguage = !!read('tapemind_lang');
 save('tapemind_lang', lang);
 const t = (en, zh, bn) => (lang === 'zh' ? zh : lang === 'bn' ? bn : en);
 const groups = [
@@ -27,8 +28,8 @@ const groups = [
 const routes = [
   ['home', 'Dashboard', '总览', 'ড্যাশবোর্ড'],
   ['studio', 'Payment rule', '电路工作室', 'সার্কিট স্টুডিও'],
-  ['copilot', 'Copilot', '智能助手', 'কোপাইলট'],
-  ['builder', '3D Builder', '构建器', 'বিল্ডার'],
+  ['copilot', 'AI Copilot', '智能助手', 'কোপাইলট'],
+  ['builder', 'Builder', '构建器', 'বিল্ডার'],
   ['radar', 'Monitor', '雷达', 'রাডার'],
   ['explore', 'Explore', '探索', 'অনুসন্ধান'],
   ['community', 'Community', '社区', 'কমিউনিটি'],
@@ -52,14 +53,16 @@ const routes = [
 ];
 routes.push(
   ['projects','My projects','我的项目','আমার প্রকল্প'],
+  ['templates','Templates','模板','টেমপ্লেট'],
   ['apps','App builder','应用构建器','অ্যাপ তৈরি'],
   ['passport','Circuit passport','电路护照','সার্কিট পাসপোর্ট'],
   ['developers','Developer tools','开发工具','ডেভেলপার টুলস']
 );
-const entries = routes.map(([id, ...names], i) => ({
+const entries = routes.map(([id, ...names]) => ({
   id,
   label: t(...names),
-  group: i < 8 || i >= 24 ? 0 : i < 22 ? 1 : 2,
+  group: id.startsWith('tab-') ? 1 : ['wallet','settings'].includes(id) ? 2 : 0,
+  names,
 }));
 function node(parent, tag, cls = '', label = '') {
   const e = document.createElement(tag);
@@ -150,29 +153,38 @@ document.addEventListener('keydown',event=>{
 });
 window.addEventListener('hashchange',closePopup);
 window.addEventListener('tm-welcome-done',()=>{
-  if(!os && (!location.hash || location.hash==='#home') &&
-     !new URLSearchParams(location.search).has('lang')) popup.hidden=false;
+  if(!hadLanguage && !os && !location.hash && !new URLSearchParams(location.search).has('lang')) popup.hidden=false;
 },{once:true});
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const theme = button(bar, '', () =>
-  paint(document.documentElement.dataset.theme !== 'dark'),
+  paint(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
 );
-function paint(dark) {
+const themeChoices = new Map();
+function paint(preference) {
+  const dark = preference === 'system' ? systemTheme.matches : preference === 'dark';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   theme.replaceChildren(icon(dark ? 'sun' : 'moon'));
   theme.title = t('Switch theme', '切换主题', 'থিম বদলান');
   theme.setAttribute('aria-label', theme.title);
-  save('tm.theme', dark ? 'dark' : 'light');
+  for (const [value, control] of themeChoices)
+    control.setAttribute('aria-pressed', String(preference === value));
+  save('tm.theme', preference);
 }
-paint(read('tm.theme') === 'dark');
+const currentTheme = () => ['system','dark'].includes(read('tm.theme')) ? read('tm.theme') : 'light';
+paint(currentTheme());
+systemTheme.addEventListener('change', () => {
+  if (currentTheme() === 'system') paint('system');
+});
 const dock = node(shell, 'div', 'tm-dock');
-for (const [id, name] of [
-  ['home', t('Home', '首页', 'হোম')],
-  ['builder', t('Build','构建','তৈরি')],
-  ['copilot'],
-  ['projects',t('Projects','项目','প্রকল্প')],
-])
-  link(dock, id, name);
-button(dock, t('More', '更多', 'আরও'), () => open(false)).prepend(icon('more'));
+function renderDock(dashboard) {
+  dock.replaceChildren();
+  link(dock,'home',t('Home','首页','হোম'));
+  link(dock,'builder',t('Build','构建','তৈরি'));
+  if (dashboard) link(dock,'copilot',t('Copilot','智能助手','কোপাইলট'));
+  link(dock,'projects',t('Projects','项目','প্রকল্প'));
+  if (!dashboard) link(dock,'templates');
+  button(dock, t('More', '更多', 'আরও'), () => open(false)).prepend(icon('more'));
+}
 const dialog = node(shell, 'dialog', 'tm-dialog');
 dialog.setAttribute('aria-label', search.textContent);
 const row = node(dialog, 'div', 'tm-row');
@@ -204,18 +216,28 @@ function saved() {
     return [];
   }
 }
+const dashboardMenu = ['home','projects','builder','apps','passport','copilot','radar','explore',
+  'tab-gate3','tab-verify','tab-watch','wallet','settings'];
+const primary = ['home','builder','projects','templates','copilot','tab-verify','settings'];
+const byId = new Map(entries.map(entry=>[entry.id,entry]));
+const ordered = [...new Set([...primary.slice(0,5), ...byId.keys()])]
+  .sort((a,b)=>byId.get(a).group-byId.get(b).group);
 function links(parent, q = '') {
   parent.replaceChildren();
-  const order=[0,24,3,25,26,2,4,5,6,1,7,27,...Array.from({length:16},(_,k)=>8+k)];
-  for (const i of order) {
-    const r=entries[i];
-    if (!q && [0, 8, 22].includes(i))
-      node(parent, 'div', 'tm-label', groups[r.group]);
-    if (![r.label, r.id, ...routes[i]].join(' ').toLowerCase().includes(q))
-      continue;
-    const a = link(parent, r.id, r.label);
-    a.title = r.label;
-    a.setAttribute('aria-label', r.label);
+  const simple = !q && document.body.classList.contains('tm-simple');
+  const dashboard = simple && parent===navigation && navigation.dataset.page==='home';
+  const ids = dashboard ? dashboardMenu : simple ? primary : ordered;
+  let lastGroup;
+  for (const id of ids) {
+    const r = byId.get(id);
+    const group = simple && r.group===1 ? 0 : r.group;
+    if (!q && group !== lastGroup) node(parent, 'div', 'tm-label', groups[group]);
+    lastGroup = group;
+    if (![r.id, ...r.names].join(' ').toLowerCase().includes(q)) continue;
+    const label = dashboard && lang==='en' ? ({builder:'3D Builder',copilot:'Copilot'})[id] || r.label : r.label;
+    const a = link(parent, r.id, label);
+    a.title = label;
+    a.setAttribute('aria-label', label);
   }
   if (!q) return;
   for (const r of roles) {
@@ -244,20 +266,21 @@ workspaceMode.add(new Option(t('Developer','开发者','ডেভেলপার
 const mobileMode=workspaceMode.cloneNode(true);
 dialog.insertBefore(mobileMode,hits);
 const navigation=node(rail,'div');
-links(navigation);
+const modeControls=[workspaceMode,mobileMode];
 function setMode(value){
-  const simple=value!=='developer';
-  document.body.classList.toggle('tm-simple',simple);
-  workspaceMode.value=mobileMode.value=simple?'simple':'developer';
-  for(const el of navigation.children){
-    el.hidden=simple && (el.classList.contains('tm-label') ? el.textContent===groups[1] :
-      !['home','projects','builder','apps','passport','copilot','radar','explore','settings','wallet','tab-verify','tab-watch','tab-gate3'].includes(el.dataset.dest));
-  }
+  const mode=value==='developer'?'developer':'simple';
+  document.body.classList.toggle('tm-simple',mode==='simple');
+  for(const control of modeControls) control.value=mode;
+  delete navigation.dataset.page;
+  if(dialog.open)links(hits,input.value.trim().toLowerCase());
+  sync();
 }
 setMode(read('tm.mode'));
-for(const control of [workspaceMode,mobileMode]) control.onchange=()=>{
-  save('tm.mode',control.value);setMode(control.value);
-};
+function changeMode(event){
+  save('tm.mode',event.target.value);
+  setMode(event.target.value);
+}
+for(const control of modeControls) control.onchange=changeMode;
 function open(query) {
   input.value = '';
   links(hits);
@@ -290,7 +313,13 @@ document.addEventListener('keydown', (e) => {
 });
 function sync() {
   const active =
-    entries.find((r) => r.id === location.hash.slice(1).split('?')[0]) || entries[os ? 8 : 0];
+    byId.get(location.hash.slice(1).split('?')[0]) || byId.get(os ? 'tab-overview' : 'home');
+  const page = active.id==='home' ? 'home' : 'workspace';
+  if(navigation.dataset.page!==page){
+    navigation.dataset.page=page;
+    renderDock(page==='home');
+    links(navigation);
+  }
   crumb.textContent = active.label;
   document.title = active.label + ' · TapeMind';
   for (const a of shell.querySelectorAll('[data-dest]')) {
@@ -405,12 +434,17 @@ if (os) {
     }
   };
   link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
-  link(hero,'apps',t('Use a template','使用模板','টেমপ্লেট'));
+  link(hero,'templates',t('Use a template','使用模板','টেমপ্লেট')).querySelector('svg').replaceWith(icon('apps'));
   const overview=node(home,'div','tm-overview');
-  import('./dashboard.js').then(({scene,dashboard})=>{
+  import('./dashboard.js').then(({scene,dashboard,templates})=>{
+    templates($('#templates'),t,node);
     scene(hero,t);
     return dashboard(overview,t,node,link,read);
-  }).catch(()=>{overview.hidden=true});
+  }).catch(()=>{
+    overview.hidden=true;
+    if(!$('#templates').childElementCount)
+      node($('#templates'),'p','',t('Templates unavailable. Reload to try again.','模板暂不可用，请刷新。','টেমপ্লেট পাওয়া যায়নি। আবার লোড করুন।'));
+  });
   const quick=node(home,'div','tm-quick');
   for(const [id,label,copy] of [
     ['apps',t('Create','创建','তৈরি'),t('Turn a rule into an app','生成应用','নিয়ম থেকে অ্যাপ')],
@@ -488,7 +522,7 @@ if (os) {
         ) +
         ' · ' +
         new Date().toLocaleTimeString(lang);
-      link(counts, 'tab-roles', data.counts.roles + ' ' + entries[14].label);
+      link(counts, 'tab-roles', data.counts.roles + ' ' + byId.get('tab-roles').label);
       for (const [name, count] of Object.entries(data.counts.byMode))
         node(counts, 'div', '', name + ' · ' + count);
     } catch {
@@ -502,7 +536,7 @@ if (os) {
   chainBar(status, t);
   function recent() {
     runs.replaceChildren();
-    node(runs, 'h2', '', entries[7].label);
+    node(runs, 'h2', '', byId.get('activity').label);
     const list = saved();
     if (!list.length)
       node(
@@ -527,11 +561,11 @@ if (os) {
         window.dispatchEvent(new CustomEvent('tm-case', { detail: i }));
       };
     }
-    link(runs, 'activity', entries[7].label + ' →');
+    link(runs, 'activity', byId.get('activity').label + ' →');
   }
   recent();
   window.addEventListener('hashchange', recent);
-  node(settings, 'h1', '', entries[23].label);
+  node(settings, 'h1', '', byId.get('settings').label);
   if (lang === 'bn')
     node(settings, 'p', '', 'স্টুডিওর কিছু টুল ইংরেজিতে দেখানো হয়।');
   node(
@@ -544,7 +578,31 @@ if (os) {
       'থিম, ভাষা এবং সিমুলেশন এই ব্রাউজারে থাকে।',
     ),
   );
-  button(settings, theme.title, () => theme.click());
+  const options = node(settings,'article','tm-preferences');
+  node(options,'h2','',t('Appearance','外观','চেহারা'));
+  const palette = node(options,'div','tm-palette');
+  for(const [value,label] of [
+    ['light',t('Light','浅色','হালকা')],
+    ['dark',t('Dark','深色','গাঢ়')],
+    ['system',t('System','跟随系统','সিস্টেম')],
+  ]) {
+    const choice=button(palette,label,()=>paint(value));
+    choice.dataset.palette=value;
+    choice.setAttribute('aria-pressed',String(currentTheme()===value));
+    themeChoices.set(value,choice);
+  }
+  const defaultLocale = node(options,'label','',t('Default language','默认语言','ডিফল্ট ভাষা'));
+  const language=node(defaultLocale,'select');
+  for(const [code,name] of [['en','English'],['zh','中文'],['bn','বাংলা']])
+    language.add(new Option(name,code,false,code===lang));
+  language.onchange=()=>choose(language.value);
+  const modeLabel=node(options,'label','',workspaceMode.getAttribute('aria-label'));
+  const mode=workspaceMode.cloneNode(true);
+  modeLabel.append(mode);
+  mode.value=workspaceMode.value;
+  mode.onchange=changeMode;
+  modeControls.push(mode);
+  node(options,'p','',t('Developer mode shows all tools. Search can find any tool in either mode.','开发者模式显示所有工具。两种模式均可搜索全部工具。','ডেভেলপার মোডে সব টুল দেখা যায়। যেকোনো মোডে সব টুল খুঁজতে পারেন।'));
   link(settings, 'tab-limits');
   link(settings, 'activity');
   if (lang === 'bn') node(bar, 'span', 'tm-fallback', 'EN');

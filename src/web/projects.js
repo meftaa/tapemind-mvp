@@ -1,11 +1,48 @@
 import {assess} from './builder.js';
+import {boardModel} from './board.js';
 const key='tm.projects.v3';
+const draftKey='tm.builder.draft.v1';
 export function snapshot(detail){
-  const {design,target,sample}=detail;
+  const {design,target,sample,pos}=detail;
   const r=assess(design,target);
   if(!Number.isInteger(sample)||sample<0||sample>=r.total)throw Error('Invalid row');
-  return {design:r.design,target,sample,stage:r.stage};
+  const record={design:r.design,target,sample,stage:r.stage};
+  // Layout is optional for previously saved versions. Never pass unchecked
+  // coordinates from storage to the SVG editor.
+  if(Array.isArray(pos)&&pos.length===r.nandCount&&Array.from(pos).every(pair=>
+    Array.isArray(pair)&&pair.length===2&&Array.from(pair).every((n,i)=>Number.isFinite(n)&&n>=(i?12:124)&&n<=50000)
+  ))record.pos=structuredClone(pos);
+  return record;
 }
+
+function thumbnail(parent,{design,sample}){
+  // Reuse the board's layered layout so even a heavily panned draft fits.
+  const values=[0,1],names=['0','1'],levels=[0,0];
+  for(let i=0;i<design.inputs;i++){
+    values.push((sample>>i)&1);
+    names.push(String.fromCharCode(65+i));
+    levels.push(0);
+  }
+  for(const [a,b] of design.gates){
+    values.push(1-(values[a]&values[b]));
+    levels.push(1+Math.max(levels[a],levels[b]));
+    names.push('G'+(names.length-design.inputs-1));
+  }
+  const {nodes,wires,width,height}=boardModel(design,values,names,levels);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  svg.innerHTML=wires.map(({points,value})=>
+    `<polyline points="${points.join(' ')}" fill="none" stroke="${value?'#4cf2b6':'#488b80'}" stroke-width="5" stroke-linejoin="round"/>`
+  ).join('')+nodes.map(({x,y,label,value,type})=>
+    `<g transform="translate(${x} ${y})" fill="#102c29" stroke="${value?'#50efb5':'#588c87'}" stroke-width="3">
+      ${type==='gate'?'<path d="M-48 -32 H9 A32 32 0 0 1 9 32 H-48 Z"/><circle cx="48" r="7"/>':'<rect x="-44" y="-30" width="88" height="60" rx="16"/>'}
+      <text y="9" text-anchor="middle" font-size="27" font-weight="600" fill="#e3fff5" stroke="none">${label}</text>
+    </g>`
+  ).join('');
+  parent.replaceChildren(svg);
+}
+
 export function mountProjects(root,t){
   const make=(parent,tag,label='',cls='')=>{
     const n=document.createElement(tag); n.textContent=label;n.className=cls;parent.append(n);return n;
@@ -13,9 +50,18 @@ export function mountProjects(root,t){
   const btn=(p,l,fn)=>{const b=make(p,'button',l);b.type='button';b.onclick=fn;return b};
   const title=t('My projects','我的项目','আমার প্রকল্প');
   make(root,'h1',title);
-  make(root,'p',t('Saved in this browser. Save another version under the same name or choose a new name to fork.','保存在浏览器中。同名保存新版本，更名创建副本。','এই ব্রাউজারে থাকে। একই নামে নতুন সংস্করণ বা আলাদা নামে কপি রাখুন।'));
+  make(root,'p',t('Builder keeps one draft in this browser. Save a named version before switching circuits.','编辑器在此浏览器中保留一份草稿。切换电路前请先保存命名版本。','ব্রাউজারে একটি খসড়া থাকে। সার্কিট বদলানোর আগে নাম দিয়ে সংস্করণ সংরক্ষণ করুন।'));
   const toolbar=make(root,'article','','tm-project-tools');
-  const name=make(toolbar,'input');
+  const preview=make(toolbar,'a','','tm-thumbnail');
+  preview.href='#builder';
+  preview.setAttribute('aria-label',t('Open draft','打开草稿','খসড়া খুলুন'));
+  const draft=make(toolbar,'div','','tm-project-draft');
+  const titleRow=make(draft,'div','','tm-project-title');
+  make(titleRow,'h2',t('Builder draft','编辑器草稿','বিল্ডারের খসড়া'));
+  const status=make(titleRow,'span','','tm-project-state');
+  const summary=make(draft,'p');
+  const fields=make(draft,'div','','tm-project-fields');
+  const name=make(fields,'input');
   name.placeholder=t('Project name','项目名称','প্রকল্পের নাম');name.maxLength=56;name.setAttribute('aria-label',name.placeholder);
   let current,raw,records=[];
   const note=make(root,'p'); note.role='status';
@@ -36,7 +82,7 @@ export function mountProjects(root,t){
       localStorage.setItem(key,encoded);raw=encoded;records=next;render();return true;
     }catch{note.textContent=error;return false}
   }
-  const save=btn(toolbar,t('Save builder version','保存构建版本','সংরক্ষণ করুন'),()=>{
+  const save=btn(fields,t('Save builder version','保存构建版本','সংরক্ষণ করুন'),()=>{
     if(!current)return;
     const label=name.value.trim();
     if(!label){name.focus();note.textContent=name.placeholder;return}
@@ -46,8 +92,9 @@ export function mountProjects(root,t){
       note.textContent=label+' · v'+version+' ✓';
   });
   save.disabled=true;save.className='primary';
-  const summary=make(toolbar,'small');
-  const filter=make(root,'input');filter.type='search';filter.placeholder=t('Search projects','搜索项目','খুঁজুন');filter.setAttribute('aria-label',filter.placeholder);
+  const versions=make(root,'div','','tm-project-title');
+  make(versions,'h2',t('Saved versions','已保存版本','সংরক্ষিত সংস্করণ'));
+  const filter=make(versions,'input');filter.type='search';filter.placeholder=t('Search projects','搜索项目','খুঁজুন');filter.setAttribute('aria-label',filter.placeholder);
   const list=make(root,'div','','tm-project-list');
   filter.oninput=render;
   function render(){
@@ -55,12 +102,13 @@ export function mountProjects(root,t){
     for(const r of [...records].sort((a,b)=>Number(b.favorite)-Number(a.favorite))){
       if(!r.name.toLowerCase().includes(filter.value.toLowerCase()))continue;
       const card=make(list,'article');
+      thumbnail(make(card,'div','','tm-thumbnail'),r);
       make(card,'h2',r.name+' · v'+r.version);
       make(card,'p',r.target+' · '+r.design.gates.length+' NAND · '+new Date(r.date).toLocaleString());
       const row=make(card,'div','','actions');
       btn(row,t('Open in builder','打开设计','খুলুন'),()=>{
         name.value=r.name;
-        window.dispatchEvent(new CustomEvent('tm-load',{detail:{...r.design,target:r.target,sample:r.sample}}));
+        window.dispatchEvent(new CustomEvent('tm-load',{detail:{...r.design,target:r.target,sample:r.sample,pos:r.pos}}));
       });
       const star=btn(row,r.favorite?'★':'☆',()=>write(records.map(x=>x===r?{...x,favorite:!x.favorite}:x)));
       star.setAttribute('aria-label',t('Favorite','收藏','প্রিয়'));star.setAttribute('aria-pressed',String(r.favorite));
@@ -68,20 +116,71 @@ export function mountProjects(root,t){
         if(confirm(t('Delete this version?','删除此版本？','এই সংস্করণ মুছবেন?')+' '+r.name+' v'+r.version))write(records.filter(x=>x!==r))
       });
     }
-    if(!list.children.length)make(list,'p',t('No matching projects. Open the builder to start.','暂无项目，请打开构建器。','প্রকল্প নেই। বিল্ডার খুলুন।'));
+    if(!list.children.length)make(list,'p',filter.value?
+      t('No matching versions.','没有匹配版本。','কোনো সংস্করণ মেলেনি।'):
+      t('Name your draft above to save its first version.','为上方草稿命名以保存第一个版本。','প্রথম সংস্করণ সংরক্ষণ করতে খসড়ার নাম দিন।'));
   }
   render();
-  let shortcuts;
+  let shortcuts,stored,restoring=false;
+  function showState(state,message){
+    for(const el of [status,document.getElementById('b-draft')]){
+      if(!el)continue;
+      el.dataset.state=state;
+      el.textContent=message;
+    }
+  }
+  function unavailable(){
+    showState('error',t('Draft not saved · Export JSON','草稿未保存 · 请导出 JSON','খসড়া সংরক্ষিত নয় · JSON ডাউনলোড করুন'));
+  }
+  function conflict(){
+    showState('error',t('Draft changed in another tab · Save a version','其他标签页已修改草稿 · 请保存版本','অন্য ট্যাবে খসড়া বদলেছে · সংস্করণ সংরক্ষণ করুন'));
+  }
+  window.addEventListener('storage',event=>{
+    if((event.key===draftKey||event.key===null)&&event.newValue!==stored)conflict();
+  });
+  function autosave(first){
+    try{
+      if(first){
+        stored=localStorage.getItem(draftKey);
+        if(stored!==null){
+          const {design,target,sample,pos}=snapshot(JSON.parse(stored));
+          // Let the default design finish notifying all tools before restoring.
+          // Unlike tm-load, this event keeps the requested page active.
+          queueMicrotask(()=>{
+            restoring=true;
+            window.dispatchEvent(new CustomEvent('tm-restore',{detail:{...design,target,sample,pos}}));
+            restoring=false;
+          });
+          return;
+        }
+      }
+      if(localStorage.getItem(draftKey)!==stored)return conflict();
+      if(restoring){
+        showState('restored',t('Draft restored','已恢复草稿','খসড়া ফিরেছে'));
+        return;
+      }
+      const encoded=JSON.stringify(current);
+      if(encoded!==stored)localStorage.setItem(draftKey,encoded);
+      stored=encoded;
+      showState('saved',t('Draft saved','草稿已保存','খসড়া সংরক্ষিত'));
+    }catch{unavailable()}
+  }
   window.addEventListener('tm-design',({detail})=>{
-    if(!shortcuts){
+    const first=!shortcuts;
+    if(first){
       shortcuts=make(document.getElementById('builder'),'div','','tm-shortcuts');
       document.querySelector('#builder h1')?.after(shortcuts);
-      for(const [id,label] of [['projects',t('Save project','保存项目','সংরক্ষণ')],['passport',t('Check passport','检查护照','যাচাই')],['apps',t('Build an app','构建应用','অ্যাপ তৈরি')]]){
-        const a=make(shortcuts,'a',label+' ↗');a.href='#'+id;
+      for(const [id,label] of [['projects',t('Save version…','保存版本…','সংস্করণ রাখুন…')],['passport',t('Check passport','检查护照','যাচাই')],['apps',t('Build an app','构建应用','অ্যাপ তৈরি')]]){
+        const a=make(shortcuts,'a',label);a.href='#'+id;
         if(id==='apps')a.onclick=()=>document.getElementById('ca-own')?.click();
       }
     }
-    try{current=snapshot(detail);save.disabled=false;summary.textContent=current.target+' · '+current.design.gates.length+' NAND · '+current.stage}
-    catch{current=null;save.disabled=true;summary.textContent='—'}
+    try{
+      current=snapshot(detail);
+      save.disabled=false;
+      summary.textContent=current.target+' · '+current.design.gates.length+' NAND · '+current.stage;
+      autosave(first);
+      thumbnail(preview,current);
+    }catch{current=null;save.disabled=true;summary.textContent='—';unavailable()}
   });
 }

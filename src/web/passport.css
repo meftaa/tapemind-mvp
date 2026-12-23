@@ -1,6 +1,22 @@
 #passport .pp-actions {display:flex;flex-wrap:wrap;gap:10px}
 #pp-note {margin:14px 0}
-#pp-card {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+#pp-card {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #pp-card article:last-child {grid-column:1/-1}
 #pp-card code {display:block;overflow-wrap:anywhere;background:var(--tint);color:var(--ink);padding:12px;border-radius:8px;margin:10px 0}
 #pp-card .pp-actions button:first-child {background:#096963;color:white}
+#pp-card .pp-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;
+  margin-bottom:16px;border-radius:22px;
+  color:#035a45;background:#d6f7e9;font-size:14px;font-weight:650;
+}
+#pp-card .pp-badge::before{
+  content:"✓";display:grid;place-items:center;width:19px;height:19px;
+  border-radius:50%;color:white;background:#07775b;line-height:1;
+}
+#pp-card [data-result=mismatch]{color:#8f3818;background:#ffebdb}
+#pp-card [data-result=mismatch]::before{content:"!";background:#a53f1b}
+#pp-card .pp-actions button{flex:1 1 42%;padding-inline:10px}
+@media(max-width:960px){#pp-card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){
+  #pp-card .pp-actions button{font-size:13px;line-height:1.25;padding:8px}
+}

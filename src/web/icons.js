@@ -1,5 +1,6 @@
 // Static path data only. All interactive labels belong to their parent control.
 const paths = {
+  templates:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   apps:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
   projects:'M2 6V4h7l2 3h11v13H2zM2 10h20',
   passport:'M5 2h14v20H5zM8 10l3 3 5-6M9 17h6',
