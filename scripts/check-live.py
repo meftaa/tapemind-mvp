@@ -66,6 +66,10 @@ def multilingual():
     answer = question('What does a capacitor store? Answer in one English sentence.')
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
     assert chinese and not cloud_calls
+    answer = question('请用中文简述移位寄存器的用途。')
+    assert '移位' in answer and ('数据' in answer or '位' in answer)
+    answer = question('Why can propagation delays cause glitches in logic circuits?')
+    assert re.search('delay|timing|signal',answer,re.I) and not cloud_calls
 
 
 cloud_calls = []

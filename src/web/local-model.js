@@ -1,3 +1,4 @@
+import {circuitMessages} from './circuit-context.js';
 export async function loadLocalModel(multilingual=false){
  const engine=new Worker('/api/language-worker.js'+(multilingual?'?model=qwen':''),{type:'module'});
  let active=false;
@@ -20,11 +21,7 @@ export async function loadLocalModel(multilingual=false){
  return {
    close(){engine.terminate()},
    async answer(question,lang){
-     const language={zh:'Simplified Chinese',en:'English',bn:'Bengali'}[lang]||'English';
-     return request({messages:[
-       {role:'system',content:'You are a circuit tutor. Answer questions about electronics, logic and TapeMind in '+language+'. Use a short explanation and a concrete example if helpful. Never request credentials. TapeMind Builder wires NAND gates in 2D and 3D and verifies truth tables.'},
-       {role:'user',content:question}
-     ]});
+     return request({messages:circuitMessages(question,lang)});
    },
    async create(){
      let history=[];

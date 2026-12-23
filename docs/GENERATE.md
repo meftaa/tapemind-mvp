@@ -9,3 +9,11 @@ Groq uses openai/gpt-oss-20b with low reasoning effort. A provider request gets 
 ## GitHub deployments
 
 Connect the existing Netlify site and Railway AI service to `meftaa/tapemind-mvp` on `main` with the repository root as the build directory. Netlify uses `netlify.toml`. Railway uses `railway.toml` and the Bun container in `railway/Dockerfile`. Leave the Railway start command unset so the image starts the API. Keep the existing public domain and production variables. A standalone Railway Function requires a service with a GitHub source for automatic builds. A successful /health check verifies startup only. Test AI through Circuit Studio to verify the proxy and provider configuration.
+
+## Free on-device questions
+
+Type a question in Studio and select **On-device AI · 520 MB** (本地 AI). A compatible browser downloads the quantized Qwen2.5-0.5B-Instruct model from Hugging Face. This optional model requires no API credentials. Allow extra memory for WebAssembly and model buffers. The worker checks SHA-256 hashes against the pinned revision before use and tries to cache the files. The first run can take several minutes. When loaded, Generate uses the model in that tab until you turn it off or leave. No prompt is sent to a provider in this mode. Short answers from small models can be wrong.
+
+Known gate builds, supported NAND wiring questions, single-resistor calculations and first-order RC values run locally without loading a model. The regular Generate action still uses the hosted service for other prompts unless the on-device model is enabled.
+
+The production check uses a phone-sized Chrome viewport against the public site. It tests the initial Chinese language choice, remembered English selection, local calculations and two real model prompts. A Railway health response without the answer protocol identifier or Git revision is insufficient to verify a GitHub deployment.
