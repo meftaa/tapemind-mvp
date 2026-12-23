@@ -1,4 +1,4 @@
-import {circuitMessages} from './circuit-context.js';
+import {circuitMessages,reviewAnswer} from './circuit-context.js';
 export async function loadLocalModel(multilingual=false){
  const engine=new Worker('/api/language-worker.js'+(multilingual?'?model=qwen':''),{type:'module'});
  let active=false;
@@ -21,7 +21,8 @@ export async function loadLocalModel(multilingual=false){
  return {
    close(){engine.terminate()},
    async answer(question,lang){
-     return request({messages:circuitMessages(question,lang)});
+     const text=await request({messages:circuitMessages(question,lang)});
+     return reviewAnswer(question,lang,text);
    },
    async create(){
      let history=[];

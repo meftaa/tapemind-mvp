@@ -1,3 +1,4 @@
+import {reviewAnswer} from '../src/web/circuit-context.js';
 import {solveCircuit} from '../src/web/circuit-solver.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,6 +29,9 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.equal(studioMode('RC filter cutoff'),'auto');
   assert.equal(studioMode('both switches on'),'auto');
   assert.equal(studioMode('生成异或门'),'build');
+  assert.match(reviewAnswer('电阻','zh','功率是电流与电阻的乘积。'),/隐藏/);
+  assert.equal(reviewAnswer('电阻','zh','P=I²R'),'P=I²R');
+  assert.equal(reviewAnswer('简述移位寄存器','zh','移位寄存器按时钟信号逐位传输数据。它通常是模拟信号源。'),'移位寄存器按时钟信号逐位传输数据。');
   assert.match(solveCircuit('如何用与非门实现非门？','zh'),/两个输入端.*同一个/);
   assert.match(solveCircuit('How can I make XOR using NAND?'),/4 NAND gates[\s\S]*4\/4/);
   assert.match(solveCircuit('What current flows through 1 kΩ at 12 V?'),/12 mA/);

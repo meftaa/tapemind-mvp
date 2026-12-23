@@ -48,3 +48,18 @@ export function circuitMessages(question,lang){
   const content=context.length?[question,zh?'请根据下列资料用一两句话直接回答，不要扩展或猜测。':'Answer directly in one or two sentences based on these facts. Do not speculate.',...context].join('\n'):question;
   return [{role:'system',content:system},{role:'user',content}];
 }
+
+// Small models can append unsupported claims after a sound explanation.
+// Reject known contradictions rather than presenting them alongside the reference.
+export function reviewAnswer(question,lang,answer){
+  const invalidPower=/功率.{0,15}(?:电流[与和乘×]电阻|电阻[与和乘×]电流)(?:的乘积)?|power is (?:the product of )?current (?:times|and) resistance|\bP\s*=\s*(?:I\s*[*×·]?\s*R|R\s*[*×·]?\s*I)(?![²^\w])/i;
+  const invalidRegister=/移位寄存器.{0,200}(?:通常是模拟信号源|模拟信号输入)|shift register.{0,200}normally uses analog inputs/is;
+  const short=/一句话|简述|one (?:english )?sentence|in brief/i.test(question);
+  const sentence=short&&answer.trim().match(/^.*?(?:[。！？]|[.!?](?=\s|$))/s)?.[0];
+  const result=sentence?.length>12?sentence:answer;
+  if(invalidPower.test(result)||invalidRegister.test(result)){
+    return lang==='zh'?'模型的解释与电路原理冲突，已隐藏。请参考电路原理。':
+      'The generated explanation conflicted with circuit principles and was withheld.';
+  }
+  return result;
+}

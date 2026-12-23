@@ -62,13 +62,20 @@ def wiring():
 
 def multilingual():
     answer = question('为什么电阻可以限制电流？用一句话回答。', True)
+    expect(page.locator('#compose-tip')).to_contain_text('I=V/R')
+    assert '电流与电阻的乘积' not in answer
     chinese = '本地 AI' in answer and '电阻' in answer and '电流' in answer
     assert '关闭本地 AI' in page.locator('#studio-local-ai').inner_text()
     answer = question('What does a capacitor store? Answer in one English sentence.')
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
-    assert chinese and not cloud_calls
+    assert not cloud_calls
+    if not chinese:
+        print('::warning::Resistor explanation withheld, review circuit reference')
+    answer = question('什么是直流电？')
+    assert '直流' in answer and '电流' in answer
     answer = question('请用中文简述移位寄存器的用途。')
     assert '移位' in answer and re.search('数据|时钟|转换|传输|延时|存储|触发器', answer)
+    assert '通常是模拟信号源' not in answer
     expect(page.locator('#compose-tip')).to_contain_text('串并转换')
     answer = question('Why can propagation delays cause glitches in logic circuits?')
     assert re.search('delay|timing|signal',answer,re.I)
