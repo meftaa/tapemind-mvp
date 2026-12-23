@@ -42,27 +42,37 @@ def language():
     expect(popup).to_be_hidden()
 
 
-def question():
+def question(prompt, local=False):
+    page.locator('.tm-compose textarea').fill(prompt)
+    page.locator('#studio-local-ai' if local else '.tm-create').tap()
+    reply = page.locator('#compose-tip.tm-reply')
+    reply.wait_for(timeout=280000)
+    text = reply.inner_text()
+    print('::notice::Studio result ' + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
+    return text
+
+
+def wiring():
     page.goto(site+'?lang=zh', wait_until='domcontentloaded')
-    page.locator('.tm-compose textarea').fill('如何用与非门实现非门？请用中文说明两个输入端的接法。')
-    with page.expect_response(lambda r: r.url == site+'api/generate' and r.ok, timeout=35000) as reply:
-        page.locator('.tm-create').tap()
-    data = reply.value.json()
-    assert 'answer' in data
-    answer = data['answer']
-    expect(page.locator('#compose-tip.tm-reply')).to_contain_text(answer)
-    assert '输入' in answer and any(s in answer for s in ['连接','相同','同一','一起','相连','并联','短接'])
+    answer = question('如何用与非门实现非门？请用中文说明两个输入端的接法。')
+    assert '输入' in answer and 'NAND(A, A)' in answer
+    assert '12 mA' in question('What current flows through 1 kΩ at 12 V?')
 
 
+def multilingual():
+    answer = question('为什么电阻可以限制电流？用一句话回答。', True)
+    assert '本地 AI' in answer and '电阻' in answer and '电流' in answer
+    answer = question('What does a capacitor store? Answer in one English sentence.')
+    assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
+    assert not cloud_calls
+
+
+cloud_calls = []
 def report(response):
     if response.url == site+'api/generate':
-        provider = response.request.post_data_json.get('provider')
-        if provider in ('groq','openrouter'):
-            print(f'::notice::Netlify AI {provider} HTTP {response.status}', flush=True)
-        if not response.ok:
-            reason = response.json().get('error','')
-            if re.fullmatch('[a-z]{1,24}', reason):
-                print(f'::warning::AI service returned {reason}', flush=True)
+        cloud_calls.append(response.status)
+    if '/api/language-worker.js' in response.url or response.status >= 400:
+        print(f'::notice::Resource {response.url.split("?")[0].split("/")[-1][:60]} HTTP {response.status}', flush=True)
 
 
 with sync_playwright() as driver:
@@ -71,11 +81,14 @@ with sync_playwright() as driver:
                             is_mobile=True, has_touch=True)
     page.set_default_timeout(12000)
     page.on('response', report)
+    page.on('pageerror', lambda err: print('::warning::Browser error '+str(err)[:100]))
+    page.on('requestfailed', lambda req: print('::warning::Resource error '+req.url.split('?')[0].split('/')[-1][:50]))
     check('Railway', railway)
     home = page.goto(site, wait_until='domcontentloaded')
     print(f'::notice::Netlify homepage HTTP {home.status}', flush=True)
     revision('Netlify', page.request.get(site+'assets/revision.txt').text().strip())
     check('Language selection and persistence', language)
-    check('Chinese AI explanation in Studio', question)
+    check('Bilingual local solver', wiring)
+    check('On-device Chinese and English model', multilingual)
     browser.close()
     assert not failures, failures
