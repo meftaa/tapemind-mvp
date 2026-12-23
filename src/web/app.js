@@ -344,7 +344,8 @@ function renderResult(rep) {
       ['Circuit implementation', `${i.circuitImplementation}${i.circuitImplementation === i.circuitImplementationListed ? ' (matches pinned list)' : ' (DIFFERS from pinned list)'}`, true],
       ['Processor code hash', `${i.processorCodeHash}${i.processorCodeHash === i.processorCodeHashListed ? ' (matches)' : ' (DIFFERS)'}`, true],
       ['Factory implementation', `${i.factoryImplementation}${i.factoryImplementation === i.factoryImplementationListed ? ' (matches)' : ' (DIFFERS)'}`, true],
-      ['Factory sealed', i.factorySealed ? 'yes' : 'no: code can still be upgraded'],
+      ['Factory sealed', i.factorySealed ? 'yes' : 'no · review upgrade authority'],
+      ...(i.beaconOwner ? [['Beacon owner',i.beaconOwner,true]] : []),
     ]));
   }
   if (rep.checks.length) parts.push(el('h3', { text: 'Checks' }), el('ul', { class: 'list' }, rep.checks.map((c) => el('li', {}, el('span', { class: `pill ${({ pass: 'w-OK', fail: 'w-FAIL', warn: 'w-WARNING' })[c.status] ?? 'w-UNKNOWN'}`, text: c.status.toUpperCase() }), ' ', `${c.label}: ${c.detail}`))));

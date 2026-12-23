@@ -17,5 +17,10 @@ test('release counters agree across sandbox API, UI, README badge, quick start a
   assert.ok(readme.includes('# ' + n + ' tests, no network needed'));
   assert.ok(read('docs/ROADMAP.md').includes(result + ' tests passing'));
   assert.equal(body.liveActions, 'DISABLED');
-  assert.equal(body.gates.find((g) => g.gate === 'Gate 3').status, 'NOT_COMPLETE');
+  const byGate = Object.fromEntries(body.gates.map(g => [g.gate, g]));
+  assert.equal(byGate['Gate 0-1'].status, 'LIVE_READ_ONLY');
+  assert.equal(byGate['Gate 3'].status, 'PUBLIC_REVIEW');
+  assert.match(byGate['Gate 3'].detail, /acceptance and external enforcement remain pending/);
+  assert.equal(byGate['Gate 4'].status, 'SHADOW_READ_ONLY');
+  assert.match(byGate['Gate 4'].detail, /No external execution/);
 });

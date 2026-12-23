@@ -202,11 +202,18 @@ export async function verifyCircuit(p) {
     checks.push(check('circuit_impl', 'Circuit implementation matches pinned list', implOk ? 'pass' : 'warn', `beacon.implementation() = ${beaconImpl}; listed ${network.circuitImplementation}`));
     checks.push(check('proxy_code', 'Processor proxy code hash matches pinned list', codeOk ? 'pass' : 'warn', `keccak256(code) = ${codeHash}; listed ${network.processorCodeHash}`));
     checks.push(check('factory_impl', 'Factory implementation matches pinned list', facOk ? 'pass' : 'warn', `ERC-1967 slot = ${factoryImpl}; listed ${network.factoryImplementation}`));
-    checks.push(check('factory_sealed', 'Factory sealed (no further upgrades)', sealed ? 'pass' : 'warn', sealed ? 'isSealed() = true' : 'isSealed() = false: the factory owner can still upgrade circuit code'));
+    if (network.key === 'bsc') {
+      const owner = await adapter.beaconOwner(blockTag);
+      r.implementation.beaconOwner = owner;
+      checks.push(check('beacon_owner','Beacon owner matches factory',owner === network.factory ? 'pass' : 'warn',owner));
+      if (owner !== network.factory) warnings.push('The beacon owner differs from the factory required by TAP-10. Upgrade authority is not established.');
+      checks.push(check('factory_sealed','Factory seal flag',sealed ? 'pass' : 'warn',sealed ? 'isSealed() = 1' : 'Seal not established. This flag alone does not identify upgrade authority.'));
+    } else checks.push(check('factory_sealed', 'Factory sealed (no further upgrades)', sealed ? 'pass' : 'warn', sealed ? 'isSealed() = true' : 'isSealed() = false: the factory owner can still upgrade circuit code'));
     if (!implOk) warnings.push('The circuit implementation behind the beacon differs from the pinned TAP list. TAP-02 semantics have not been reviewed for this code; the result describes behaviour at the pinned block only.');
     if (!codeOk) warnings.push('The processor proxy code hash differs from the pinned TAP list.');
     if (!facOk) warnings.push('The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).');
-    if (!sealed) warnings.push('The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only.');
+    if (!sealed && network.key === 'bsc') warnings.push('Factory unsealed at this block. Recheck the deployment before use.');
+    else if (!sealed) warnings.push('The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only.');
   } catch (e) {
     if (['revert', 'malformed'].includes(rpcKind(e))) {
       checks.push(check('implementation', 'Implementation state', 'unknown', e.message));

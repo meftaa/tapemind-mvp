@@ -34,6 +34,14 @@ export function mountReview(t) {
       document.getElementById(tab.replace('tab-', 'panel-')).prepend(panel);
     }
   };
+  for (const num of [3,4]){
+    const grid=document.querySelector('#panel-gate'+num+' > .grid');
+    if (!grid) continue;
+    const details=document.createElement('details');
+    details.className='ci-sandbox';
+    add(details,'summary',t('Optional sandbox exercises','可选沙盒练习','ঐচ্ছিক স্যান্ডবক্স অনুশীলন'));
+    grid.before(details);details.append(grid);
+  }
   attach();
   window.addEventListener('hashchange', attach);
   add(panel, 'small', 'BSC / 56    ·    POPCOUNT8    ·    #3151');
@@ -52,6 +60,16 @@ export function mountReview(t) {
     ),
   );
   add(panel, 'p', 'bsc-dataseed.bnbchain.org  ·  bsc-rpc.publicnode.com');
+  const own = add(
+    panel,
+    'a',
+    t(
+      'Check another BSC processor and circuit →',
+      '检查其他 BSC 处理器和电路 →',
+      'অন্য BSC প্রসেসর ও সার্কিট যাচাই →',
+    ),
+  );
+  own.href = '#tab-verify';
   const row = add(panel, 'div', '');
   row.className = 'tm-inspect-actions';
   const state = add(
@@ -120,7 +138,13 @@ export function mountReview(t) {
         const { review, guardian, arena, replay } = record;
         const first = review.reports[0];
         state.textContent =
-          review.status + ' · ' + guardian.outcome + ' · ' + record.createdAt;
+          review.status +
+          ' · ' +
+          t('Local reference', '本地参考', 'স্থানীয় রেফারেন্স') +
+          ' · ' +
+          guardian.outcome +
+          ' · ' +
+          record.createdAt;
         const card = (label, value) => {
           const div = add(results, 'div', '');
           add(div, 'strong', label);
@@ -158,7 +182,7 @@ export function mountReview(t) {
             .join('\n'),
         );
         card(
-          'G3 · Guardian',
+          'G3 · Guardian / reference export',
           guardian.outcome +
             '\n' +
             guardian.checks

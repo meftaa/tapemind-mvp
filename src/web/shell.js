@@ -1,4 +1,4 @@
-import { chainBar, mountInspector } from './public-inspector.js';
+import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
 // Shared navigation. Keep the two runtimes isolated and preserve their public URLs.
 const $ = (s) => document.querySelector(s);
@@ -37,7 +37,7 @@ const routes = [
   ['tab-overview', 'TapeMind OS', '操作系统', 'TapeMind OS'],
   ['tab-demo', 'Gate control', '关卡控制', 'গেট নিয়ন্ত্রণ'],
   ['tab-gate3', 'Guardian', '守护', 'গার্ডিয়ান'],
-  ['tab-gate4', 'Execution', '模拟执行', 'সিমুলেশন'],
+  ['tab-gate4', 'Shadow checks', '影子检查', 'শ্যাডো যাচাই'],
   ['tab-gate5', 'Learning', '学习', 'শিক্ষণ'],
   ['tab-workflow', 'Workflow', '工作流', 'কর্মপ্রবাহ'],
   ['tab-roles', 'Role units', '角色单元', 'ভূমিকা'],
@@ -317,12 +317,18 @@ if (os) {
     'p',
     '',
     t(
-      'Sandbox tools · Release decisions require review.',
-      '沙盒工具 · 发布决策需要审核。',
+      'G1 watches a verified circuit. G3 records a local review. G4 compares a BSC read with local results. Release stays locked.',
+      'G1 监测已验证电路，G3 记录本地复核，G4 比较链上与本地结果。发布保持锁定。',
       'স্যান্ডবক্স টুল · প্রকাশের আগে পর্যালোচনা প্রয়োজন।',
     ),
   );
+  link(
+    gates,
+    'tab-watch',
+    t('G1 · Watch a baseline', 'G1 · 监测基线', 'G1 · পর্যবেক্ষণ'),
+  );
   link(gates, 'tab-ready');
+  factoryPanel(home, t);
   const refresh = button(status, t('Refresh', '刷新', 'রিফ্রেশ'), async () => {
     refresh.disabled = true;
     counts.replaceChildren();
@@ -342,8 +348,8 @@ if (os) {
         throw Error();
       state.textContent =
         t(
-          'Sandbox · Live actions disabled',
-          '沙盒 · 实时操作已禁用',
+          'BSC reads available · External actions disabled',
+          '可读取 BSC · 外部操作已禁用',
           'স্যান্ডবক্স · লাইভ কাজ বন্ধ',
         ) +
         ' · ' +

@@ -23,6 +23,8 @@ async function synthetic() {
   r.createdAt = new Date().toISOString();
   r.implementation.factoryImplementation = NETWORKS.bsc.factoryImplementation;
   r.implementation.factorySealed = true;
+  r.implementation.beaconOwner = NETWORKS.bsc.factory;
+  r.checks.push({id:'beacon_owner'});
   r.warnings = [];
   r.checks.forEach((c) => {
     c.status = 'pass';
@@ -38,6 +40,7 @@ async function synthetic() {
     'block_progress',
     'factory_registration',
     'factory_seal',
+    'beacon_owner',
     'factoryImplementation',
     'circuitImplementation',
     'processorCodeHash',
@@ -94,6 +97,8 @@ test('review gates block missing, inconsistent, stale and stopped evidence even 
     missingCheck: (d) => d.watch.checks.pop(),
     missingPin: (d) =>
       d.reports.forEach((r) => delete r.implementation.factoryImplementation),
+    missingOwner: d => delete d.reports[0].implementation.beaconOwner,
+    zeroOwner: d => d.watch.observed.beaconOwner = '0x'+'0'.repeat(40),
     unsealed: (d) =>
       d.reports.forEach((r) => (r.implementation.factorySealed = false)),
     warning: (d) => d.reports[0].warnings.push('Unresolved'),

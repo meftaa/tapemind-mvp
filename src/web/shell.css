@@ -702,3 +702,46 @@ html {
     justify-content: center;
   }
 }
+.human-panel label {
+  display: block;
+  font-weight: 550;
+  margin: 12px 0;
+  color: var(--ink);
+}
+.human-panel input {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+  box-sizing: border-box;
+  margin-top: 6px;
+}
+.human-panel .g4-input {
+  max-width: 220px;
+}
+.human-panel h3:not(:first-child) {
+  margin-top: 22px;
+}
+.human-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.human-panel .ci-output:not(:empty) {
+  border-left: 3px solid var(--green);
+  padding: 12px;
+  background: var(--tint);
+  border-radius: 6px;
+}
+.tm-inspection > a {
+  display: inline-block;
+  margin-bottom: 16px;
+  text-decoration: underline;
+  color: var(--green);
+}
+
+.ci-sandbox>summary{cursor:pointer;padding:16px 0;color:var(--green);font-weight:600}
+.tm-inspection button:disabled,.human-panel button:disabled{cursor:not-allowed}

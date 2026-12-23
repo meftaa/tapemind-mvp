@@ -1,3 +1,8 @@
+Local Guardian and shadow checks · 23 December 2026
+Debian GNU/Linux 13.7 x86_64 | Node v24.24.0 | npm 11.21.3
+npm test 1156 passed, 0 failed, 0 skipped. See docs/GUARDIAN_CHECKS.md.
+
+Earlier results
 Public checks · 23 December 2026 · local candidate
 Debian GNU/Linux 13.7 x86_64 | Node v24.24.0 | npm 11.21.3
 npm test 1146 passed, 0 failed, 0 skipped. Live observations in evidence/public-*.json.

@@ -146,7 +146,7 @@ export function toolsForReport(root, report, watch, t, signal) {
   const blockers = readinessChecklist(report, watch).blockers;
   row(
     card,
-    'Guardian · ' + t('readiness only', '仅就绪检查', 'প্রস্তুতি মাত্র'),
+    t('Release checks', '发布检查', 'প্রকাশের পরীক্ষা'),
     blockers.length ? 'BLOCKED · ' + blockers.join(' · ') : 'REVIEW REQUIRED',
   );
   for (const warning of report.warnings) add(card, 'p', warning, 'ci-warning');
@@ -175,6 +175,7 @@ export function toolsForReport(root, report, watch, t, signal) {
   );
   const check = output(card);
   if (chain.key === 'bsc') {
+    consoleFor(card, report, watch, t, signal);
     const box = add(card, 'div', '', 'ci-part');
     add(
       box,
@@ -426,4 +427,274 @@ export function mountInspector(t) {
     render(null);
   });
   window.addEventListener('tm-observation', (e) => render(e.detail));
+}
+async function consoleFor(card, report, watch, t, signal) {
+  const box = add(card, 'section', '', 'ci-part human-panel');
+  add(
+    box,
+    'h3',
+    t(
+      'G3 · Guardian & human review',
+      'G3 · 守护与人工复核',
+      'G3 · গার্ডিয়ান ও পর্যালোচনা',
+    ),
+  );
+  const state = output(box);
+  pending(state);
+  try {
+    const { reviewEvidence, recordReview, shadowEval } =
+      await import('../core/public-review.js');
+    const gate = await reviewEvidence(report, watch);
+    if (signal.aborted) return;
+    state.textContent =
+      gate.status === 'OPEN_READ_ONLY'
+        ? t(
+            'Open for inspection · Release blocked',
+            '可只读检查 · 发布已阻止',
+            'পরীক্ষা উন্মুক্ত · প্রকাশ বন্ধ',
+          )
+        : gate.status;
+    for (const reason of [...new Set([...gate.reasons, ...gate.warnings])])
+      if (!report.warnings.includes(reason))
+        add(box, 'p', reason, 'ci-warning');
+    if (gate.status !== 'OPEN_READ_ONLY') return;
+    add(
+      box,
+      'p',
+      t(
+        'Use a local alias to record your decision for this block. This does not authenticate you or approve release. Save the record before a watcher refresh.',
+        '使用本地别名记录本区块的决定。不会验证身份或授权发布。请在监测刷新前保存。',
+        'এই ব্লকের সিদ্ধান্তে স্থানীয় নাম দিন। এতে পরিচয় যাচাই বা প্রকাশ অনুমোদন হয় না। পর্যবেক্ষণ হালনাগাদের আগে সংরক্ষণ করুন।',
+      ),
+    );
+    function field(label, cls, max) {
+      const l = add(box, 'label', label);
+      const i = add(l, 'input', '', cls);
+      i.maxLength = max;
+      i.autocomplete = 'off';
+      return i;
+    }
+    const name = field(
+      t('Reviewer alias', '复核人别名', 'পর্যালোচকের নাম'),
+      'g3-alias',
+      48,
+    );
+    const note = field(
+      t('Observation (optional)', '备注（可选）', 'মন্তব্য (ঐচ্ছিক)'),
+      'g3-note',
+      200,
+    );
+    const group = add(box, 'div', '', 'tm-inspect-actions');
+    const reviewed = action(
+      group,
+      t('Record review', '记录复核', 'পর্যালোচনা রাখুন'),
+      'verify',
+      () => decide('REVIEWED'),
+    );
+    const hold = action(group, t('Hold', '暂停', 'থামান'), 'gate3', () =>
+      decide('HOLD'),
+    );
+    const receipt = output(box);
+    add(
+      box,
+      'h3',
+      t('G4 · Shadow execution', 'G4 · 影子执行', 'G4 · শ্যাডো রান'),
+    );
+    add(
+      box,
+      'p',
+      t(
+        'Record a review first. Compare the specification, local replay and BSC PublicNode at the same block. Only public circuit input and chain data go to the node. No transaction.',
+        '请先记录复核。对比同一区块的规范、本地回放与 BSC PublicNode。仅发送公开电路输入与链数据，不发起交易。',
+        'আগে পর্যালোচনা রাখুন। একই ব্লকে নিয়ম, স্থানীয় ফল ও BSC PublicNode তুলনা করুন। কোনো লেনদেন নয়।',
+      ),
+    );
+    const input = field(
+      t('Decimal input', '十进制输入', 'দশমিক ইনপুট') +
+        ' · 0–' +
+        (2 ** report.circuit.nIn - 1),
+      'g4-input',
+      5,
+    );
+    input.value = '0';
+    input.inputMode = 'numeric';
+    const run = action(
+      box,
+      t('Compare on BSC', '在 BSC 上对比', 'BSC তুলনা'),
+      'gate4',
+      compare,
+    );
+    run.disabled = true;
+    run.classList.add('g4-run');
+    const result = output(box);
+    let review,
+      task,
+      revision = 0;
+    function clear() {
+      task?.abort();
+      result.replaceChildren();
+      run.disabled = review?.decision !== 'REVIEWED';
+    }
+    function reset() {
+      revision++;
+      review = null;
+      clear();
+      receipt.replaceChildren();
+      reviewed.disabled = false;
+    }
+    input.oninput = clear;
+    name.oninput = note.oninput = reset;
+    async function decide(decision) {
+      reset();
+      const id = revision;
+      if (decision === 'HOLD') receipt.textContent = 'HOLD';
+      reviewed.disabled = true;
+      try {
+        const record = await recordReview({
+          report,
+          watch,
+          reviewer: name.value.trim(),
+          decision,
+          note: note.value.trim(),
+        });
+        if (id !== revision || signal.aborted) return;
+        review = record;
+        receipt.replaceChildren();
+        row(receipt, decision, record.recordedAt);
+        row(receipt, 'SHA-256', record.reviewSha256);
+        action(
+          receipt,
+          t('Save review', '保存复核', 'পর্যালোচনা সংরক্ষণ'),
+          'download',
+          () => save(record, 'review-' + report.chain.block.number),
+        );
+        clear();
+      } catch (e) {
+        if (id === revision) failure(receipt, e);
+      } finally {
+        if (id === revision) reviewed.disabled = false;
+      }
+    }
+    async function compare() {
+      if (review?.decision !== 'REVIEWED' || signal.aborted) return;
+      clear();
+      const current = (task = new AbortController());
+      run.disabled = true;
+      pending(result);
+      try {
+        const r = await shadowEval({
+          report,
+          watch,
+          input: input.value,
+          signal: AbortSignal.any([signal, current.signal]),
+        });
+        if (current.signal.aborted || signal.aborted) return;
+        result.replaceChildren();
+        row(result, r.status, '#' + r.blockNumber + ' · ' + r.checkedAt);
+        row(
+          result,
+          t('Spec / Local / BSC', '规范 / 本地 / BSC', 'নিয়ম / স্থানীয় / BSC'),
+          [r.expected, r.local, r.observed].join(' / '),
+        );
+        row(result, 'SHA-256', r.shadowSha256);
+        const artifact = { review, shadow: r };
+        action(
+          result,
+          t('Save comparison', '保存对比', 'তুলনা সংরক্ষণ'),
+          'download',
+          () => save(artifact, 'shadow-' + r.blockNumber),
+        );
+        if (r.status !== 'MATCH') {
+          review = null;
+          add(result, 'p', 'HOLD', 'ci-warning');
+        }
+      } catch (e) {
+        if (!current.signal.aborted) failure(result, e);
+      } finally {
+        if (!current.signal.aborted)
+          run.disabled = review?.decision !== 'REVIEWED';
+      }
+    }
+  } catch (e) {
+    failure(state, e);
+  }
+}
+
+export function factoryPanel(root, t) {
+  const box = add(root, 'article', '', 'ci-summary factory-view');
+  add(box, 'small', 'BNB SMART CHAIN  /  56');
+  add(box, 'h2', t('Factory checks', '工厂检查', 'ফ্যাক্টরি যাচাই'));
+  add(
+    box,
+    'p',
+    t(
+      'Compare the same block on Dataseed and PublicNode against the bundled TAP-10 pins. Public reads only.',
+      '在 Dataseed 与 PublicNode 同一区块上核对内置 TAP-10 地址。仅公开读取。',
+      'একই ব্লকে দুই নোডের তথ্য TAP-10 তালিকার সঙ্গে মিলিয়ে দেখুন।',
+    ),
+  );
+  const btn = action(
+    box,
+    t('Check factory now', '立即检查工厂', 'ফ্যাক্টরি যাচাই করুন'),
+    'verify',
+    async () => {
+      btn.disabled = true;
+      pending(status);
+      try {
+        const { inspectFactory } = await import('../core/factory-view.js');
+        const s = await inspectFactory({ signal: AbortSignal.timeout(35000) });
+        status.replaceChildren();
+        const stamp = (x) => (x ? '✓ ' : '⚠ ');
+        row(status, 'UTC', new Date(s.block.timestamp * 1000).toISOString());
+        blockLink(status, s.block.number, 56);
+        row(status, 'Hash', s.block.hash);
+        row(status, t('Factory', '工厂', 'ফ্যাক্টরি'), s.factory);
+        row(
+          status,
+          stamp(s.checks.factoryPin) +
+            t('Implementation', '实现', 'ইমপ্লিমেন্টেশন'),
+          s.implementation,
+        );
+        row(status, 'TAP-10', s.pin);
+        row(
+          status,
+          stamp(s.sealed) + t('Sealed', '封存', 'সিল করা'),
+          s.sealed ? '1' : '0',
+        );
+        row(
+          status,
+          stamp(s.checks.beaconOwner) +
+            t('Beacon owner', '信标所有者', 'বিকন মালিক'),
+          s.owner,
+        );
+        row(
+          status,
+          stamp(s.checks.circuitPin) +
+            t('Circuit implementation', '电路实现', 'সার্কিট ইমপ্লিমেন্টেশন'),
+          s.circuit,
+        );
+        add(
+          status,
+          'p',
+          t(
+            'The beacon owner is compared with the factory. These checks cannot certify source code or approve a release.',
+            '信标所有者与工厂地址对比。这些检查不能认证源码或批准发布。',
+            'বিকনের মালিককে ফ্যাক্টরির সঙ্গে তুলনা করা হয়। এই যাচাই প্রকাশের অনুমোদন নয়।',
+          ),
+        );
+        action(
+          status,
+          t('Save observations', '保存记录', 'পর্যবেক্ষণ সংরক্ষণ'),
+          'download',
+          () => save(s, 'factory-' + s.block.number),
+        );
+      } catch (e) {
+        failure(status, e);
+      } finally {
+        btn.disabled = false;
+      }
+    },
+  );
+  btn.classList.add('factory-run');
+  const status = output(box);
 }

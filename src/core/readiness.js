@@ -57,7 +57,8 @@ export function readinessChecklist(report, watch = null) {
       ['factoryImplementation','circuitImplementation','processorCodeHash'].every(k =>
         Boolean(pins[k]) && impl[k] === pins[k] && impl[k+'Listed'] === pins[k]);
     add('implementation', 'Implementation matches the pinned TapeOut deployment list', same ? 'met' : 'not met', same ? 'Factory, circuit implementation and processor proxy code match the TAP list.' : 'Factory, implementation, network or proxy evidence is missing or differs from the pinned TAP list. Review the change before relying on this result.');
-    add('upgradeability', 'Factory reports sealed at verification block', pins?.live && impl.factorySealed === true ? 'met' : 'not met', pins?.live && impl.factorySealed === true ? 'The factory reports it is sealed.' : 'Factory sealing was not established. The owner can upgrade circuit code, so re-verify and keep the watcher running.');
+    if (pins?.key === 'bsc') add('beacon_owner','Beacon owner matches the BSC factory',impl.beaconOwner === pins.factory ? 'met' : 'not met',impl.beaconOwner ?? 'No ownership evidence.');
+    add('upgradeability', 'Factory reports sealed at verification block', pins?.live && impl.factorySealed === true ? 'met' : 'not met', pins?.live && impl.factorySealed === true ? 'The factory reports it is sealed.' : 'Factory sealing was not established. Review authority separately and keep the watcher running.');
   } else {
     add('implementation', 'Implementation matches the pinned TapeOut deployment list', 'not checked', 'No live implementation state was read.');
     add('upgradeability', 'Factory reports sealed at verification block', 'not checked', 'No live implementation state was read.');

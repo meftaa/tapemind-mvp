@@ -1,5 +1,7 @@
 # Gate 3 review for MEFTA
 
+**Local Gate 3–4 review · 23 December 2026.** [Review instructions and limits](GUARDIAN_CHECKS.md). Public BSC reads, a local review record, and a three-way shadow comparison. 1156 / 1156 tests passing on Node 24.24.0. The earlier release counts below are historical.
+
 **LOCAL ONLY — NOT TAPED OUT**
 
 The local Guardian now checks the same circuit, report, watch and permissions that the console approved. Its highest result is `ELIGIBLE_LIVE_ACTION_DISABLED`. It cannot release, tape out or promote a live circuit. The sandbox version store can move its own in-memory pointer with separate approval.

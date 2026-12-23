@@ -64,6 +64,7 @@ async function fetchJson(url) {
 }
 
 function gatePillClass(status) {
+  if (['LIVE_READ_ONLY', 'SHADOW_READ_ONLY', 'PUBLIC_REVIEW'].includes(status)) return 'tag-sandbox';
   if (status === 'COMPLETE_SCOPED') return 'tag-ok';
   if (status === 'PROTOTYPE' || status === 'SANDBOX_ONLY' || status === 'PROPOSAL_ONLY') return 'tag-sandbox';
   if (status === 'NOT_COMPLETE') return 'tag-warn';
@@ -93,6 +94,33 @@ const osState = {
 };
 
 export function initOsUi({ selectTabById }) {
+  // A block match is a historical observation. It never grants release authority.
+  let report, watch;
+  function showSession() {
+    const node = $('sessionCheck');
+    if (!node) return;
+    node.textContent = report ? [
+      report.chain.network + ' · #' + report.subject.circuitId,
+      t('lastCheck') + ' ' + report.chain.block.number,
+      report.chain.block.time,
+      watch ? 'G1 · ' + watch.overall : '',
+    ].filter(Boolean).join(' · ') : '';
+  }
+  window.addEventListener('tm-verification', ({detail}) => {
+    report = detail?.mode === 'live' && detail.result?.status === 'VERIFIED_AGAINST_SPEC' ? detail : null;
+    watch = null;
+    showSession();
+  });
+  window.addEventListener('tm-observation', ({detail}) => {
+    watch = report && detail?.mode === 'live' && detail.network === report.chain.key &&
+      detail.target?.processor === report.subject.processor &&
+      String(detail.target?.circuitId) === String(report.subject.circuitId) ? detail : null;
+    showSession();
+  });
+  onLangChange(showSession);
+  for (const id of ['g3Verify', 'g4Verify']) $(id)?.addEventListener('click', () => selectTabById('tab-verify'));
+  $('jumpWatch')?.addEventListener('click', () => selectTabById('tab-watch'));
+  $('jumpGate4')?.addEventListener('click', () => selectTabById('tab-gate4'));
   // Quick-jump buttons on Overview
   $('jumpDemo')?.addEventListener('click', () => selectTabById('tab-demo'));
   $('jumpGate3')?.addEventListener('click', () => selectTabById('tab-gate3'));
@@ -245,18 +273,20 @@ function renderOverview(data) {
       )),
       el('tbody', {}, data.verificationRuns.map((r) => el('tr', {},
         el('td', { text: r.platform }),
-        el('td', {}, el('span', { class: 'pill tag-ok', text: r.result })),
+        el('td', {}, el('span', { class: r.result.includes('passed') ? 'pill tag-ok' : 'pill tag-unk', text: r.result })),
         el('td', { class: 'mono', text: r.checks }),
       ))),
     ),
   );
 
+  const records = new Map([['factory-mismatch', '/docs/FACTORY_RECHECK.md'], ['date-discrepancy', '/docs/CLOCK_REVIEW.md']]);
   $('overviewOpen').replaceChildren(
     ...data.openItems.map((item) => el('div', { class: 'open-item' },
       el('div', { class: 'open-item-title' },
         el('span', { class: 'pill tag-warn', text: item.severity === 'UNRESOLVED' ? t('severityUnresolved') : item.severity }), ' ', item.title,
       ),
       el('div', { class: 'open-item-detail', text: item.detail }),
+      records.has(item.id) && el('a', { href: records.get(item.id), target: '_blank', rel: 'noopener noreferrer', text: t('viewRecord') }),
     )),
   );
 

@@ -1,5 +1,7 @@
 # TapeMind — Local Sandbox OS & Read‑Only Circuit Verifier
 
+**Local Gate 3–4 review · 23 December 2026.** [Review instructions and limits](docs/GUARDIAN_CHECKS.md). Public BSC reads, a local review record, and a three-way shadow comparison. 1156 / 1156 tests passing on Node 24.24.0. The earlier release counts below are historical.
+
 **23 December 2026 · Local review.** [Public circuit checks](docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
  
 [Live BSC review and local Guardian](docs/LIVE_REVIEW.md) · Local review candidate, 23 December 2026
@@ -14,7 +16,7 @@ The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fiel
 TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Mainnet writes, signing and payments are disabled by design. A separate **BSC Testnet-only** wallet flow (test token TMTEST, **NOT BEM**) lets the owner send user-confirmed test transfers.
 
 [![Status](https://img.shields.io/badge/status-community%20prototype-1b49c9)](#1-project-overview)
-[![Tests](https://img.shields.io/badge/tests-1146%2F1146%20passing-15803d)](#9-testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-1156%2F1156%20passing-15803d)](#9-testing-instructions)
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-Netlify-00ad9f?logo=netlify&logoColor=white)](https://tapemind-demo.netlify.app)
 [![Live actions](https://img.shields.io/badge/live%20actions-DISABLED-b91c1c)](#10-safety-boundary--security)
@@ -44,7 +46,7 @@ Verify it yourself in under a minute:
 ```bash
 git clone https://github.com/meftaa/tapemind-mvp.git
 cd tapemind-mvp
-npm test        # 1146 tests, no network needed
+npm test        # 1156 tests, no network needed
 npm start       # http://127.0.0.1:5173
 ```
 

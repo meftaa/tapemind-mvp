@@ -63,19 +63,19 @@ function buildOverview() {
       byGate,
       byPriority,
       baselineTests: 997,
-      testsPassing: 1146,
-      testsTotal: 1146,
+      testsPassing: 1156,
+      testsTotal: 1156,
     },
     verificationRuns: [
-      { platform: 'Local checks · Debian 13.7 x86_64 (Node 24.24.0)', suite: 'npm test', result: '1146 / 1146 passed', checks: 'Arena, 73 manifests and role matrix checked. Production transfers disabled.' },
+      { platform: 'Local checks · Debian 13.7 x86_64 (Node 24.24.0)', suite: 'npm test', result: '1156 / 1156 passed', checks: 'Arena, 73 manifests and role matrix checked. Production transfers disabled.' },
       { platform: 'Windows PowerShell', suite: 'npm.cmd test', result: 'Pending owner run', checks: 'Earlier package results do not cover this build.' },
     ],
     gates: [
-      { gate: 'Gate 0-1', name: 'Read-only Verifier & Watcher', status: 'PROTOTYPE', detail: 'Run live review for two-node BSC #3151 verification, TAP-02 replay and a later drift check.' },
+      { gate: 'Gate 0-1', name: 'Read-only Verifier & Watcher', status: 'LIVE_READ_ONLY', detail: 'Check a BSC processor and circuit against a specification. Watch a verified baseline in a visible tab. Two-node review is available for #3151.' },
       { gate: 'Gate 2', name: 'Local Arena (4-bit amount <= cap)', status: 'COMPLETE_SCOPED', detail: 'Complete only for the owner-accepted 4-bit amount <= cap scope (256/256 exhaustive check, Pareto comparison on NAND count and logic depth).' },
-      { gate: 'Gate 3', name: 'Local Guardian & Human Console', status: 'NOT_COMPLETE', detail: 'The live review enforces a local reference export policy. Sandbox approvals cannot authorize external actions. Owner acceptance pending.' },
-      { gate: 'Gate 4', name: 'Shadow & Simulated Execution', status: 'SANDBOX_ONLY', detail: 'Live netlist replay runs locally. SIM-ledger examples are isolated. External execution disabled.' },
-      { gate: 'Gate 5', name: 'Learning & Improvement Proposals', status: 'PROPOSAL_ONLY', detail: 'Inspection reports include evidence-based proposals. No automatic policy changes.' },
+      { gate: 'Gate 3', name: 'Local Guardian & Human Console', status: 'PUBLIC_REVIEW', detail: 'Anyone can inspect checks and record a local review. Guardian protects local reference export. Owner acceptance and external enforcement remain pending.' },
+      { gate: 'Gate 4', name: 'Shadow & Simulated Execution', status: 'SHADOW_READ_ONLY', detail: 'Compare a BSC read at a verified block with local replay and the specification. SIM balances remain isolated. No external execution.' },
+      { gate: 'Gate 5', name: 'Learning & Improvement Proposals', status: 'PROPOSAL_ONLY', detail: 'RSI checks local NAND improvements against the original circuit and specification. No automatic promotion.' },
       { gate: 'Later', name: 'DAO, Economy & Ecosystem', status: 'LOCAL_SAFE_ONLY', detail: 'Advisory votes, human veto, SIM credits from evidence, reputation proposals only.' },
     ],
     notBuilt: [
@@ -85,9 +85,9 @@ function buildOverview() {
       { item: 'External language model', status: 'NOT_BUILT', note: '27 LLM-assisted roles use a deterministic local template proposer (EN/BN/ZH).' },
     ],
     openItems: [
-      { id: 'factory-mismatch', severity: 'UNRESOLVED', title: 'Factory implementation mismatch', detail: 'Deployed factory implementation differs from pinned TAP-10 listing. Upgrade events recorded in docs/FACTORY_FOLLOWUP.md. Source and pin review remain open.' },
-      { id: 'live-warnings', severity: 'UNRESOLVED', title: 'Both warnings on live report #3151', detail: 'Implementation mismatch warning and factory-not-sealed (upgradeable) warning both remain active.' },
-      { id: 'date-discrepancy', severity: 'UNRESOLVED', title: 'Date / clock discrepancy (8 vs 16 Dec 2026)', detail: 'Research snapshot date (2026-12-08) vs unverified container build clock (2026-12-16 to 2026-12-17) remains open.' },
+      { id: 'factory-mismatch', severity: 'UNRESOLVED', title: 'Factory implementation mismatch', detail: 'Two recorded upgrades explain the difference from TAP-10. Both nodes agreed at BSC block 140982754. Source and pin review remain open.' },
+      { id: 'live-warnings', severity: 'UNRESOLVED', title: 'Circuit #3151 · Upgrade risk', detail: 'The implementation differs from the pin and the factory is unsealed. The beacon reported a zero owner. Check the current state before relying on a result.' },
+      { id: 'date-discrepancy', severity: 'UNRESOLVED', title: 'Historical time evidence', detail: '8 Dec dates the research snapshot. Two BSC nodes confirmed block 139689068 at 13:26:30 UTC on 16 Dec 2026. The old session and build clocks remain unverified.' },
     ],
   };
 }

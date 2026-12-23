@@ -107,7 +107,8 @@ export function renderText(rep) {
     L.push(`  circuit impl:   ${i.circuitImplementation} ${i.circuitImplementation === i.circuitImplementationListed ? '(matches pinned list)' : `(DIFFERS from pinned ${i.circuitImplementationListed})`}`);
     L.push(`  proxy codehash: ${i.processorCodeHash} ${i.processorCodeHash === i.processorCodeHashListed ? '(matches)' : '(DIFFERS)'}`);
     L.push(`  factory impl:   ${i.factoryImplementation} ${i.factoryImplementation === i.factoryImplementationListed ? '(matches)' : '(DIFFERS)'}`);
-    L.push(`  factory sealed: ${i.factorySealed ? 'yes' : 'NO - code can still be upgraded'}`);
+    if(i.beaconOwner) L.push(`  beacon owner: ${i.beaconOwner}`);
+    L.push(`  factory sealed: ${i.factorySealed ? 'yes' : 'NO - review upgrade authority'}`);
   }
   L.push('', 'Spec', `  name:           ${rep.spec.name}`, `  sha256:         ${rep.spec.sha256}`);
   L.push(`  inputs:         ${rep.spec.document.inputs.join(', ')}`, `  outputs:        ${rep.spec.document.outputs.join(', ')}`);

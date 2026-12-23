@@ -9,7 +9,7 @@ import { handleOsApi } from '../src/os/web-api.js';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ALLOWED = [join(ROOT, 'src') + sep, join(ROOT, 'examples') + sep];
 const PORT = Number(process.env.PORT ?? 5173);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.md': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function resolvePath(urlPath) {
@@ -17,6 +17,7 @@ export function resolvePath(urlPath) {
   try { p = decodeURIComponent(new URL(urlPath, 'http://x').pathname); } catch { return null; }
   if (p === '/' || p === '/index.html') return join(ROOT, 'src', 'web', 'index.html');
   if (p.includes('\0')) return null;
+  if (['/docs/CLOCK_REVIEW.md','/docs/FACTORY_RECHECK.md'].includes(p)) return join(ROOT,p);
   const full = normalize(join(ROOT, p));
   return ALLOWED.some((a) => full.startsWith(a)) ? full : null;
 }

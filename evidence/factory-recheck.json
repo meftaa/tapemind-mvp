@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-23T07:13:25.892Z",
+  "chainId": 56,
+  "endpoints": [
+    "https://bsc-dataseed.bnbchain.org",
+    "https://bsc-rpc.publicnode.com"
+  ],
+  "heads": [
+    140982764,
+    140982767
+  ],
+  "observationsAgree": true,
+  "factory": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+  "beacon": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+  "pin": "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422",
+  "beaconPin": "0x8e1d125def6d3826c278299273a0760d47626068",
+  "observed": {
+    "block": {
+      "number": 140982754,
+      "timestamp": 1798009990,
+      "hash": "0x6f654d7434225608a75968bc2aa53c859b008e7febd9f81aff8eb56b6d2acdeb"
+    },
+    "implementation": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+    "code": {
+      "bytes": 9376,
+      "sha256": "6450096259d0e246234f837fd95c4bdaa5a6ad8bc91253246b6e209df6e4f5b7",
+      "keccak256": "0xb8dac6bdce137797751f05ce06556002af43c04974d4ddd01af68a12ea501598",
+      "metadataSuffix": "9300a2646970667358221220b8269cda2eb851bbd75782653614d673b63b4909c0f9a2732de085581b712e9e64736f6c63430008180033"
+    },
+    "sealWord": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "owner": "0xb3d85b42a045c1a88d800cad0f55d2566a4d3138",
+    "beaconOwner": "0x0000000000000000000000000000000000000000",
+    "beaconImplementation": "0x8e1d125def6d3826c278299273a0760d47626068"
+  },
+  "sources": [
+    {
+      "name": "TAP10",
+      "url": "https://raw.githubusercontent.com/TapeOutProtocol/TAPs/main/TAPs/TAP-10.md",
+      "status": 200,
+      "sha256": "7c5e87c32d915f443131bb9f2a0df565432bdddc6437896684c78dcff6b159d4",
+      "factory": "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422"
+    },
+    {
+      "name": "TapeKit",
+      "url": "https://raw.githubusercontent.com/TapeOutProtocol/TapeKit/main/kernel/src/config.js",
+      "status": 200,
+      "sha256": "b1ce5fe81f51f4f99e3ed95ec0e55e6f45dbc1f369b8996cc64bc7f15bd70849",
+      "factory": "0x77080dd83c16bdf6d71055c3a191fc890b5a8fe2"
+    },
+    {
+      "name": "Sourcify",
+      "url": "https://sourcify.dev/server/v2/contract/56/0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4?fields=all",
+      "status": 404,
+      "runtimeMatch": null,
+      "creationMatch": null
+    },
+    {
+      "name": "BscScan",
+      "url": "https://bscscan.com/address/0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+      "status": 403
+    }
+  ],
+  "conditions": {
+    "implementationMatchesPin": false,
+    "implementationMatchesPublishedListing": false,
+    "reportsSealed": false,
+    "beaconOwnedByFactory": false,
+    "beaconImplementationMatchesPin": true
+  }
+}

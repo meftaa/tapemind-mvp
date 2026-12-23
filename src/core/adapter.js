@@ -13,7 +13,7 @@ export const FUNCTIONS = Object.freeze({
   cpuCount: { sig: 'cpuCount()', sel: '0xa94da8a7', on: 'factory', source: 'TAP-02 §6; TapeKit SPEC Appendix B.1' },
   isCPU: { sig: 'isCPU(address)', sel: '0x5f5a364f', on: 'factory', source: 'TapeKit SPEC Appendix B.1; TAP-02 §3 condition 6' },
   isSealed: { sig: 'isSealed()', sel: '0x631f9852', on: 'factory', source: 'TAP-02 Deployments; TAP-10 §13.8' },
-  owner: { sig: 'owner()', sel: '0x8da5cb5b', on: 'factory', source: 'TAP-02 Deployments; TAP-10 §13.8' },
+  owner: { sig: 'owner()', sel: '0x8da5cb5b', on: 'factory or circuit beacon', source: 'TAP-02 Deployments; TAP-10 §13.8' },
   beaconImplementation: { sig: 'implementation()', sel: '0x5c60da1b', on: 'circuit beacon', source: 'TAP-02 Deployments ("implementation() must equal the circuit implementation"); TAP-10 §13.8' },
   name: { sig: 'name()', sel: '0x06fdde03', on: 'processor', source: 'TapeKit SPEC Appendix B.3' },
   ownerOf: { sig: 'ownerOf(uint256)', sel: '0x6352211e', on: 'processor', source: 'TapeKit SPEC Appendix B.3 (ERC-721)' },
@@ -62,12 +62,13 @@ export function createTapeOutAdapter(rpc, network) {
       return wrapMalformed('isCPU', () => decodeBool(r));
     },
     async cpuCount(block) { const r = await call(factory, FUNCTIONS.cpuCount.sel, block); return wrapMalformed('cpuCount', () => Number(decodeUint(r, { maxBits: 53 }))); },
-    async factoryIsSealed(block) { const r = await call(factory, FUNCTIONS.isSealed.sel, block); return wrapMalformed('isSealed', () => decodeUint(r) === 1n); },
+    async factoryIsSealed(block) { const r = await call(factory, FUNCTIONS.isSealed.sel, block); return wrapMalformed('isSealed', () => decodeBool(r)); },
     async factoryOwner(block) { const r = await call(factory, FUNCTIONS.owner.sel, block); return wrapMalformed('owner', () => decodeAddress(r)); },
     async implementationSlot(address, block) {
       const r = await rpc.request('eth_getStorageAt', [address, ERC1967_IMPLEMENTATION_SLOT, block]);
       return wrapMalformed('storage slot', () => decodeAddress(typeof r === 'string' && r.length === 66 ? r : 'x'));
     },
+    async beaconOwner(block) { const r = await call(network.circuitBeacon, FUNCTIONS.owner.sel, block); return wrapMalformed('beacon owner', () => decodeAddress(r)); },
     async beaconImplementation(block) { const r = await call(network.circuitBeacon, FUNCTIONS.beaconImplementation.sel, block); return wrapMalformed('implementation', () => decodeAddress(r)); },
     async codeHash(address, block) {
       const code = await rpc.request('eth_getCode', [address, block]);

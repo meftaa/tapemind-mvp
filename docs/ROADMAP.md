@@ -1,5 +1,7 @@
 # Roadmap
 
+**Local Gate 3–4 review · 23 December 2026.** [Review instructions and limits](GUARDIAN_CHECKS.md). Public BSC reads, a local review record, and a three-way shadow comparison. 1156 / 1156 tests passing on Node 24.24.0. The earlier release counts below are historical.
+
 **23 December 2026 · Local review.** [Public circuit checks](../docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
 
 TapeMind OS is a long-term vision: a human-governed lifecycle in which AI may propose circuits, deterministic tools verify exact behaviour, permissions bound execution, watchers record outcomes, and learning systems may propose (never self-approve) updates. This project is the first, read-only part of it, plus a local sandbox runtime (`src/os/`, added 2026-12-16 by the container clock) in which all 73 catalog roles exist as separately deployable units. Every live action in that runtime is disabled. Nothing below is built for live use unless a gate says so. All 73 TapeMind OS catalog roles (the 71 original role ideas plus the Verifier and the Watcher) are listed with their status, mode, permissions, restrictions and acceptance criteria in `docs/ROLE_CATALOG.md`, and placed on these gates, with cross-gate roles and dependencies, in `docs/ROLE_GATE_MAP.md`.

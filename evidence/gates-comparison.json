@@ -1,0 +1,59 @@
+{
+  "review": {
+    "status": "OPEN_READ_ONLY",
+    "release": "BLOCKED",
+    "reasons": [],
+    "warnings": [
+      "The beacon owner differs from the factory required by TAP-10. Upgrade authority is not established.",
+      "The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).",
+      "Factory unsealed at this block. Recheck the deployment before use.",
+      "Factory sealed · Factory unsealed. Upgrade authority requires separate evidence.",
+      "Beacon owner · 0x0000000000000000000000000000000000000000 · TAP-10 expects 0x68224f668083c29e9800be2a646d42d18cedf7e2",
+      "Published factory pin · Implementation differs from 0xa68ccf4931d98ad0a4be15ee40542edc0dec6422 even if unchanged from baseline."
+    ],
+    "scope": "Pinned BSC read only. No release authority.",
+    "reportSha256": "0x71d332f13e8e838518560c172ab706adee38a5c013bf1eec1c6939027ab7736a",
+    "watchSha256": "0xf7df537970313f1dfb76f195bb650b09f0a4e3b2a9aaef753caa702f1b5df784",
+    "blockNumber": 140982989,
+    "blockHash": "0xcc410e1b1c06289fca69c732e18fd0509c502047a9ca71d6d136367d94c0780c",
+    "chainId": 56,
+    "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+    "circuitId": 3151,
+    "format": "tapemind-local-review/1",
+    "reviewer": "Browser QA",
+    "decision": "REVIEWED",
+    "note": "",
+    "identity": "Self-declared, unauthenticated",
+    "recordedAt": "2026-12-23T07:15:33.157Z",
+    "reviewSha256": "0x5c31506ae1ee0ce0ca3d89534e591ce5230ec0d144632f4c9e2737fe2a255279"
+  },
+  "shadow": {
+    "status": "MATCH",
+    "release": "BLOCKED",
+    "reasons": [],
+    "warnings": [
+      "The beacon owner differs from the factory required by TAP-10. Upgrade authority is not established.",
+      "The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).",
+      "Factory unsealed at this block. Recheck the deployment before use.",
+      "Factory sealed · Factory unsealed. Upgrade authority requires separate evidence.",
+      "Beacon owner · 0x0000000000000000000000000000000000000000 · TAP-10 expects 0x68224f668083c29e9800be2a646d42d18cedf7e2",
+      "Published factory pin · Implementation differs from 0xa68ccf4931d98ad0a4be15ee40542edc0dec6422 even if unchanged from baseline."
+    ],
+    "scope": "Pinned BSC read only. No release authority.",
+    "reportSha256": "0x71d332f13e8e838518560c172ab706adee38a5c013bf1eec1c6939027ab7736a",
+    "watchSha256": "0xf7df537970313f1dfb76f195bb650b09f0a4e3b2a9aaef753caa702f1b5df784",
+    "blockNumber": 140982989,
+    "blockHash": "0xcc410e1b1c06289fca69c732e18fd0509c502047a9ca71d6d136367d94c0780c",
+    "chainId": 56,
+    "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+    "circuitId": 3151,
+    "format": "tapemind-shadow-read/1",
+    "rpc": "https://bsc-rpc.publicnode.com",
+    "input": 255,
+    "expected": "8",
+    "local": "8",
+    "observed": "8",
+    "checkedAt": "2026-12-23T07:15:34.420Z",
+    "shadowSha256": "0x6aca06e150f97b786517de98cbf264d686c61ecb5abf30373ada00f063a4f372"
+  }
+}

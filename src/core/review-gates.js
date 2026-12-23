@@ -23,6 +23,7 @@ const verifyChecks = [
   'circuit_impl',
   'proxy_code',
   'factory_impl',
+  'beacon_owner',
   'factory_sealed',
   'netlist_decode',
   'metadata_consistency',
@@ -36,6 +37,7 @@ const watchChecks = [
   'block_progress',
   'factory_registration',
   'factory_seal',
+  'beacon_owner',
   'factoryImplementation',
   'circuitImplementation',
   'processorCodeHash',
@@ -114,6 +116,7 @@ async function validReport(r, spec) {
 function validWatch(w, r) {
   const o = w.observed;
   return (
+    o.beaconOwner === chain.factory &&
     w.mode === 'live' &&
     w.network === 'bsc' &&
     atTarget(w.target) &&
@@ -218,6 +221,11 @@ export async function evaluateGates(input) {
           'processorCodeHash',
         ].every((k) => r.implementation[k] === chain[k]),
       ),
+  );
+  await check(
+    'G3.beaconOwner',
+    'Beacon ownership must match the pinned factory on both nodes.',
+    () => pair.length === 2 && pair.every(r => r.implementation.beaconOwner === chain.factory),
   );
   await check(
     'G3.seal',

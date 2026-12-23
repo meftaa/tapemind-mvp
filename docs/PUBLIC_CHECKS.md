@@ -1,5 +1,7 @@
 # Public circuit checks · local review build
 
+**Local Gate 3–4 review · 23 December 2026.** [Review instructions and limits](GUARDIAN_CHECKS.md). Public BSC reads, a local review record, and a three-way shadow comparison. 1156 / 1156 tests passing on Node 24.24.0. The earlier release counts below are historical.
+
 Use Node 24, npm ci and npm start. For Windows PowerShell use npm.cmd. Open [Verification](http://127.0.0.1:5173/src/web/index.html?lang=en#tab-verify) in a modern browser. No visitor account, signing or API token is needed.
 
 1. For the first run use BSC chain 56, processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c, circuit 3151, POPCOUNT8. For another processor use a valid nonzero address. Mixed case needs a valid checksum. Leave the ID blank only for an address lookup. Check address & circuit uses the network's default public RPC and checks bytecode and factory registration. This lookup alone cannot establish circuit behavior.

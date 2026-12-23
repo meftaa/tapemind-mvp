@@ -1,7 +1,7 @@
 // Build only browser assets. Keep dependencies, tools and review records outside the public folder.
 import {cpSync,mkdirSync} from 'node:fs';
 mkdirSync('public',{recursive:true});
-for (const path of ['src','examples','fixtures','allowlist','docs/role-matrix.json','LICENSE']) {
+for (const path of ['src','examples','fixtures','allowlist','docs/role-matrix.json','docs/CLOCK_REVIEW.md','docs/FACTORY_RECHECK.md','LICENSE']) {
   cpSync(path,'public/'+path,{recursive:true});
 }
 const base='node_modules/@huggingface/transformers/';

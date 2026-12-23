@@ -137,6 +137,17 @@
       <main id="main">
         <!-- OVERVIEW -->
         <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+          <article class="card mb-12">
+            <h2 id="overviewGoal">Check a BSC circuit</h2>
+            <p class="hint" id="overviewSteps">Verify a processor and circuit, watch for changes, review the evidence and compare a shadow result. No account required.</p>
+            <p id="sessionCheck" role="status"></p>
+            <div class="actions">
+              <button type="button" id="jumpVerify" class="primary">Open circuit verifier</button>
+              <button type="button" id="jumpWatch" class="secondary">G1 Watcher</button>
+              <button type="button" id="jumpGate3" class="secondary">Open Gate 3 Guardian</button>
+              <button type="button" id="jumpGate4" class="secondary">Gate 4 shadow</button>
+            </div>
+          </article>
           <div id="overviewStats" class="grid-stats">
             <div class="stat-card">
               <div class="stat-label">Role units</div>
@@ -145,7 +156,7 @@
             </div>
             <div class="stat-card">
               <div class="stat-label">Automated tests</div>
-              <div class="stat-value" id="statTests">1146 / 1146</div>
+              <div class="stat-value" id="statTests">1156 / 1156</div>
               <div class="stat-delta">Local checks · Debian 13.7</div>
             </div>
             <div class="stat-card">
@@ -155,8 +166,8 @@
             </div>
             <div class="stat-card">
               <div class="stat-label">Gate 3 Guardian</div>
-              <div class="stat-value">Fail closed</div>
-              <div class="stat-delta">Blocks all live actions by default</div>
+              <div class="stat-value">Open review</div>
+              <div class="stat-delta">Read-only access · Release restricted</div>
             </div>
           </div>
 
@@ -169,18 +180,16 @@
               <h3>Platform verification runs</h3>
               <div class="tablewrap" id="overviewRuns"></div>
               <div class="actions">
-                <button type="button" class="primary" id="jumpDemo">Run All-Gates Demo</button>
-                <button type="button" class="secondary" id="jumpGate3">Open Gate 3 Guardian</button>
+                <button type="button" class="secondary" id="jumpDemo">Run All-Gates Demo</button>
                 <button type="button" class="secondary" id="jumpWorkflow">Open OS workflow</button>
                 <button type="button" class="secondary" id="jumpRoles">Inspect 73 role units</button>
                 <button type="button" class="secondary" id="jumpArena">Open Gate 2 Arena</button>
-                <button type="button" class="secondary" id="jumpVerify">Open circuit verifier</button>
               </div>
             </div>
 
             <div class="card">
-              <h2>Open unresolved items</h2>
-              <p class="hint mb-12">These items remain open and are surfaced honestly without being masked.</p>
+              <h2>Release blockers and history</h2>
+              <p class="hint mb-12">These are recorded findings. Run a live review for current observations.</p>
               <div id="overviewOpen"></div>
 
               <h3>Not built or disabled by design</h3>
@@ -247,6 +256,9 @@
 
         <!-- GATE 3 DEMO: LOCAL GUARDIAN & HUMAN CONSOLE -->
         <section role="tabpanel" id="panel-gate3" aria-labelledby="tab-gate3" hidden>
+          <div class="actions mb-12">
+            <button type="button" class="secondary" id="g3Verify">Check another BSC circuit</button>
+          </div>
           <div class="grid">
             <form id="g3Form" class="card" novalidate>
               <h2 id="g3FormTitle">Gate 3: Local Guardian &amp; Human Console Demo</h2>
@@ -308,6 +320,9 @@
 
         <!-- GATE 4 DEMO: SHADOW & SIMULATED EXECUTION -->
         <section role="tabpanel" id="panel-gate4" aria-labelledby="tab-gate4" hidden>
+          <div class="actions mb-12">
+            <button type="button" class="secondary" id="g4Verify">Check another BSC circuit</button>
+          </div>
           <div class="grid">
             <form id="g4Form" class="card" novalidate>
               <h2 id="g4FormTitle">Gate 4: Shadow &amp; Simulated Execution Demo</h2>

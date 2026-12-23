@@ -92,8 +92,8 @@ export async function runWatchChecks(p) {
     // 2. Registration and upgrade state
     const reg = await read('factory_registration', 'Processor registered with the factory', () => adapter.isCPU(processor, blockTag));
     if (reg !== undefined) add('factory_registration', 'Processor registered with the factory', reg ? 'OK' : 'FAIL', `isCPU = ${reg}`);
-    const sealed = await read('factory_seal', 'Factory sealed', () => adapter.factoryIsSealed(blockTag));
-    if (sealed !== undefined) add('factory_seal', 'Factory sealed', sealed ? 'OK' : 'WARNING', sealed ? 'sealed: no further upgrades' : 'not sealed: the factory owner can upgrade processor code at any time');
+    const sealed = await read('factory_seal', 'Factory seal flag', () => adapter.factoryIsSealed(blockTag));
+    if (sealed !== undefined) add('factory_seal', 'Factory seal flag', sealed ? 'OK' : 'WARNING', sealed ? 'Seal flag set' : 'Factory unsealed. Upgrade authority requires separate evidence.');
     const cmp = (id, label, value, pinned, baseVal) => {
       observed[id] = value;
       if (value === undefined) return;
@@ -102,6 +102,16 @@ export async function runWatchChecks(p) {
       else add(id, label, baseVal ? 'FAIL' : 'WARNING', `${value} differs from ${baseVal ? 'baseline' : 'pinned TAP list'} ${vs}`);
     };
     cmp('factoryImplementation', 'Factory implementation', await read('factoryImplementation', 'Factory implementation', () => adapter.implementationSlot(network.factory, blockTag)), network.factoryImplementation, base.factoryImplementation);
+    if (network.key === 'bsc') {
+      const owner = await read('beacon_owner','Beacon owner',()=>adapter.beaconOwner(blockTag));
+      observed.beaconOwner = owner;
+      if (owner !== undefined) {
+        const prior = base.beaconOwner ?? base.report?.implementation?.beaconOwner;
+        add('beacon_owner','Beacon owner',prior && owner !== prior ? 'FAIL' : owner === network.factory ? 'OK' : 'WARNING',owner + ' · TAP-10 expects ' + network.factory);
+      }
+      if (observed.factoryImplementation && base.factoryImplementation && observed.factoryImplementation !== network.factoryImplementation)
+        add('factory_pin','Published factory pin','WARNING','Implementation differs from '+network.factoryImplementation+' even if unchanged from baseline.');
+    }
     cmp('circuitImplementation', 'Circuit implementation (beacon)', await read('circuitImplementation', 'Circuit implementation (beacon)', () => adapter.beaconImplementation(blockTag)), network.circuitImplementation, base.circuitImplementation);
     cmp('processorCodeHash', 'Processor proxy code hash', await read('processorCodeHash', 'Processor proxy code hash', () => adapter.codeHash(processor, blockTag)), network.processorCodeHash, base.processorCodeHash);
 

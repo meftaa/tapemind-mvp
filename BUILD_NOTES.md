@@ -1,5 +1,7 @@
 # TapeMind MVP build notes
 
+**Local Gate 3–4 review · 23 December 2026.** [Review instructions and limits](docs/GUARDIAN_CHECKS.md). Public BSC reads, a local review record, and a three-way shadow comparison. 1156 / 1156 tests passing on Node 24.24.0. The earlier release counts below are historical.
+
 **23 December 2026 · Local review.** [Public circuit checks](docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
 
 ## Wallet and evidence review · 22 December 2026, Dhaka
