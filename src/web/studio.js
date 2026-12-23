@@ -217,5 +217,6 @@ async function start(id){
     console.error(id,error.message);
   }
 }
+window.dispatchEvent(new Event('tm-page-ready'));
 await Promise.all(['copilot','community','radar'].map(start));
 await start('builder');

@@ -1,12 +1,20 @@
-<!doctype html><html lang="en"><head>
+<!doctype html><html lang="en" data-boot><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TapeMind • Circuit Studio</title><link rel="stylesheet" href="/src/web/studio.css">
-<link rel="stylesheet" href="/src/web/builder.css"><link rel="stylesheet" href="/src/web/community.css"><link rel="stylesheet" href="/src/web/radar.css"><script type="module" src="/src/web/studio.js"></script><link rel="stylesheet" href="/src/web/shell.css"><script type="module" src="/src/web/shell.js"></script><link rel="icon" type="image/svg+xml" href="/src/web/mark.svg"></head>
-<body><header><nav><a class="logo" href="#studio"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#123d36"/><path d="M7 10H29M12 15H24M18 15V27" stroke="#9ef0bf" stroke-width="3.5"/></svg>TapeMind</a>
+<link rel="stylesheet" href="/src/web/builder.css"><link rel="stylesheet" href="/src/web/community.css"><link rel="stylesheet" href="/src/web/radar.css"><script type="module" src="/src/web/studio.js"></script><link rel="stylesheet" href="/src/web/shell.css"><script type="module" src="/src/web/shell.js"></script><link rel="icon" type="image/svg+xml" href="/src/web/mark.svg"><link rel="stylesheet" href="/src/web/welcome.css"></head>
+<body>
+<div id="welcome" role="status">
+  <img alt="" src="/src/web/mark.svg" width="96" height="84">
+  <strong>Welcome to TapeMind</strong><span>Build. Verify. Improve.</span>
+  <i aria-hidden="true"></i><button type="button" hidden>Reload</button>
+  <noscript>Enable JavaScript to open TapeMind.</noscript>
+</div>
+<script src="/src/web/welcome.js"></script>
+<header><nav><a class="logo" href="#studio"><img src="/src/web/mark.svg" width="36" alt="">TapeMind</a>
 <div id="tabs"><a href="#studio">Studio</a><a href="#copilot">Copilot</a><a href="#builder">Builder</a><a href="#radar">Radar</a><a href="#community">Community</a><a href="#explore">Explore</a><a href="#activity">Activity</a><a href="#wallet">Wallet</a></div>
 <button id="lang">简体中文</button></nav></header>
 <main><section id="home" hidden></section><section id="settings" hidden></section>
-<section id="studio">
+<section id="studio" hidden>
 <small>01 / CIRCUIT LAB</small><h1>Payment rule studio</h1>
 <p>Set a limit, test the circuit and export a working simulator.</p>
 <div class="layout"><article><small>INPUTS / 4 BIT</small>

@@ -1,0 +1,18 @@
+html[data-boot] body {padding:0; margin:0; background:#F8FAFA}
+html[data-boot] body > :not(#welcome) {visibility:hidden!important}
+html[data-boot] {overflow:hidden}
+#welcome {
+  position:fixed; inset:0; z-index:2147483647;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:20px; text-align:center; color:#19262E; background:#F8FAFA;
+  font: 500 16px/1.5 system-ui,sans-serif;
+}
+#welcome img {width:96px;height:auto;margin-bottom:24px}
+#welcome strong {font-size:clamp(24px,5vw,42px);letter-spacing:-.045em;line-height:1.2}
+#welcome span {margin:10px 0 28px;color:#52646b}
+#welcome i {width:min(264px,72vw);height:4px;background:#d8e9e7;overflow:hidden;border-radius:8px}
+#welcome i::after {content:'';display:block;height:100%;width:50%;background:linear-gradient(90deg,#63B9AE,#096963);border-radius:8px;animation:tm-line 1.15s ease-in-out infinite alternate}
+@keyframes tm-line {to{transform:translateX(100%)}}
+#welcome button {margin-top:20px;background:#096963;color:white;padding:12px 22px;border-radius:10px}
+#welcome [hidden] {display:none!important}
+@media(prefers-reduced-motion:reduce){#welcome i::after{animation:none;width:100%}}

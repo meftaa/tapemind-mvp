@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#073b32"/><path d="M8 10h20M12 16h6v10m0-10h6" fill="none" stroke="#a2ffce" stroke-width="3.5" stroke-linecap="round"/><circle cx="18" cy="27" r="2.6" fill="#a2ffce"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 304">
+  <g fill="none" stroke="#096963" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <g id="lobe">
+      <path d="M111 46h39V37C150 4 95 0 90 37C60 34 38 61 43 91C1 110 0 181 45 199C40 237 67 269 105 265Q108 279 142 274"/>
+      <path d="M43 91h26q16 0 19-12M45 199h26q44 0 44 54M61 151h31q47 0 47 46v30"/>
+    </g>
+    <use href="#lobe" transform="translate(350) scale(-1 1)"/>
+  </g>
+  <g fill="#096963">
+    <circle cx="111" cy="46" r="18"/><circle cx="239" cy="46" r="18"/>
+    <circle cx="61" cy="151" r="18"/><circle cx="289" cy="151" r="18"/>
+    <path d="M119 72h112a32 32 0 1 1-24 53h-14v100q0 8 9 14a37 37 0 1 1-54 0q9-6 9-14V125h-14a32 32 0 1 1-24-53Z"/>
+  </g>
+  <circle cx="175" cy="264" r="19" fill="#F8FAFA"/>
+</svg>

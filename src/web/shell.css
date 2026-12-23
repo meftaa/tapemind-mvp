@@ -1,13 +1,13 @@
 :root {
   --rail: 236px;
-  --paper: #f7f9f8;
+  --paper: #F8FAFA;
   --sheet: white;
-  --ink: #14231f;
+  --ink: #19262E;
   --muted: #536861;
   --edge: #dce6e1;
-  --green: #076b54;
-  --tint: #e8f5ef;
-  --forest: #073b32;
+  --green: #096963;
+  --tint: #e1f3f1;
+  --forest: #19262E;
   --accent: var(--green);
   --accent-soft: var(--tint);
   --fg: var(--ink);
@@ -17,13 +17,13 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0b1110;
-  --sheet: #111b18;
+  --paper: #101a20;
+  --sheet: #19262E;
   --ink: #f2f7f4;
   --muted: #aec5bb;
   --edge: #344941;
-  --green: #69dbaf;
-  --tint: #17382d;
+  --green: #63B9AE;
+  --tint: #20403f;
   --surface-subtle: #17231f;
   --surface-hover: #24352f;
   --fg-muted: var(--muted);
@@ -204,7 +204,7 @@ body > main article {
   position: absolute;
   inset: 0 0 0 58%;
   z-index: -1;
-  background: radial-gradient(#87f7c355 1px, transparent 2px) 0 0/16px 16px;
+  background: radial-gradient(#63B9AE55 1px, transparent 2px) 0 0/16px 16px;
   mask-image: linear-gradient(90deg, transparent, black);
 }
 .tm-hero h1 {
@@ -215,7 +215,7 @@ body > main article {
 }
 #home .tm-hero p,
 #home .tm-hero small {
-  color: #bbefda;
+  color: #cdeeea;
 }
 #home .tm-hero a {
   display: inline-flex;
@@ -226,8 +226,8 @@ body > main article {
   margin: 12px 8px 0 0;
 }
 #home .tm-hero a:first-of-type {
-  background: #abf2cb;
-  color: #073b32;
+  background: #63B9AE;
+  color: #19262E;
 }
 .tm-grid,
 .tm-gates {
@@ -447,7 +447,7 @@ html {
   color: var(--ink);
 }
 [data-theme='dark'] #home .tm-hero a:first-of-type {
-  color: #073b32;
+  color: #19262E;
 }
 .tm-rail a:not(.tm-brand) {
   scroll-margin-block: 70px;

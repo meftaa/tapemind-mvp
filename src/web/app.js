@@ -633,3 +633,5 @@ function openStudioLink() {
 }
 window.addEventListener('hashchange', openStudioLink);
 openStudioLink();
+
+window.dispatchEvent(new Event('tm-page-ready'));

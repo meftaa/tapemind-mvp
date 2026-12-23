@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-boot>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,16 @@
   
   <link rel="stylesheet" href="/src/web/styles.css">
   <script type="module" src="/src/web/app.js"></script>
-<link rel="stylesheet" href="/src/web/shell.css"><script type="module" src="/src/web/shell.js"></script><link rel="icon" type="image/svg+xml" href="/src/web/mark.svg"></head>
+<link rel="stylesheet" href="/src/web/shell.css"><script type="module" src="/src/web/shell.js"></script><link rel="icon" type="image/svg+xml" href="/src/web/mark.svg"><link rel="stylesheet" href="/src/web/welcome.css"></head>
 <body>
+<div id="welcome" role="status">
+  <img alt="" src="/src/web/mark.svg" width="96" height="84">
+  <strong>Welcome to TapeMind</strong><span>Build. Verify. Improve.</span>
+  <i aria-hidden="true"></i><button type="button" hidden>Reload</button>
+  <noscript>Enable JavaScript to open TapeMind.</noscript>
+</div>
+<script src="/src/web/welcome.js"></script>
+
   <a class="skip" href="#main">Skip to content</a>
 
   <div class="app-shell">

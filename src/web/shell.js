@@ -431,3 +431,5 @@ if (os) {
     });
 }
 if (os) mountInspector(t);
+
+window.dispatchEvent(new Event('tm-shell-ready'));
