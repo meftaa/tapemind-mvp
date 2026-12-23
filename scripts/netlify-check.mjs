@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 // Standalone adapter check. No network, bundler or installed packages required.
 import assert from 'node:assert/strict';
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -26,7 +27,10 @@ try {
   mkdirSync(join(site, 'docs'));
   copyFileSync(join(root, 'docs/role-matrix.json'), join(site, 'docs/role-matrix.json'));
   copyFileSync(join(root, 'package.json'), join(site, 'package.json'));
-  const get = async (path, method = 'GET') => api(new Request('http://localhost/api/os/' + path, { method }));
+  const key = randomBytes(32).toString('hex');
+  process.env.TAPEMIND_OS_API_KEY = key;
+  assert.equal((await api(new Request('http://localhost/api/os/overview'))).status,401);
+  const get = async (path, method = 'GET') => api(new Request('http://localhost/api/os/' + path, { method, headers: { 'x-api-key': key } }));
   for (const path of ['overview','roles','eval-spend-cap?amount=9&cap=12','gate3-demo','gate4-demo','gate5-demo','gate-demo','arena','products']) {
     const res = await get(path);
     const data = await res.json();
