@@ -18,6 +18,9 @@ test('Railway rejects untrusted calls and separates replies from bounded proposa
     assert.equal(model,url.includes('groq.com')?'openai/gpt-oss-20b':'openrouter/free');
     return Response.json({choices:[{message:{content:answer}}]});
   }});
+  env.RAILWAY_GIT_COMMIT_SHA='f'.repeat(40);
+  const health=await handler(new Request('https://test.invalid/health'));
+  assert.deepEqual(await health.json(),{alive:true,protocol:'studio-answers-v1',revision:env.RAILWAY_GIT_COMMIT_SHA});
   const send=(provider,auth=token,extra={})=>handler(new Request('https://test.invalid/generate',{method:'POST',
     headers:{Authorization:'Bearer '+auth},body:JSON.stringify({prompt:'Build XOR',provider,...extra})}));
   assert.equal((await send('groq','')).status,403);

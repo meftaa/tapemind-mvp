@@ -1,3 +1,4 @@
+import {solveCircuit} from '../src/web/circuit-solver.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkedRoute,generateCircuit,studioMode} from '../src/web/suggest.js';
@@ -27,6 +28,12 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.equal(studioMode('RC filter cutoff'),'auto');
   assert.equal(studioMode('both switches on'),'auto');
   assert.equal(studioMode('生成异或门'),'build');
+  assert.match(solveCircuit('如何用与非门实现非门？','zh'),/两个输入端.*同一个/);
+  assert.match(solveCircuit('How can I make XOR using NAND?'),/4 NAND gates[\s\S]*4\/4/);
+  assert.match(solveCircuit('What current flows through 1 kΩ at 12 V?'),/12 mA/);
+  assert.match(solveCircuit('10 kΩ 和 100 nF 的 RC 滤波器截止频率？','zh'),/159.155 Hz/);
+  assert.equal(solveCircuit('Why does an RC network delay signals?'),null);
+  assert.equal(solveCircuit('At 5 V, is a 1 kΩ resistor safe for a red LED?'),null);
   assert.match(studioHelp('Describe a circuit'),/both switches/);
   assert.match(studioHelp('What is TapeMind?'),/digital circuits/);
   assert.match(studioHelp('How do I save my project?'),/draft/);

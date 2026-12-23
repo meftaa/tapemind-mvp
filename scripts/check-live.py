@@ -25,7 +25,7 @@ def revision(host, value):
 
 def railway():
     result = page.request.get(health, timeout=15000)
-    print(f'::notice::Railway health HTTP {result.status}', flush=True)
+    print('::notice::Railway answer protocol available' if result.json().get('protocol')=='studio-answers-v1' else '::warning::Railway answer protocol unconfirmed')
     assert result.ok and result.json()['alive']
     revision('Railway', result.json().get('revision'))
 
@@ -34,7 +34,7 @@ def language():
     popup = page.locator('.tm-languages')
     expect(popup).to_be_visible()
     expect(page.locator('html')).to_have_attribute('data-locale', 'zh')
-    print('::notice::Chinese default and first-visit popup passed', flush=True)
+
     popup.locator('[lang=en]').tap()
     expect(page.locator('html')).to_have_attribute('data-locale', 'en')
     page.goto(site, wait_until='domcontentloaded')
@@ -48,7 +48,7 @@ def question(prompt, local=False):
     reply = page.locator('#compose-tip.tm-reply')
     reply.wait_for(timeout=280000)
     text = reply.inner_text()
-    print('::notice::Studio result ' + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
+    if local or '本地 AI' in text: print('::notice::Studio result ' + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
     return text
 
 
@@ -61,10 +61,11 @@ def wiring():
 
 def multilingual():
     answer = question('为什么电阻可以限制电流？用一句话回答。', True)
-    assert '本地 AI' in answer and '电阻' in answer and '电流' in answer
+    chinese = '本地 AI' in answer and '电阻' in answer and '电流' in answer
+    assert '关闭本地 AI' in page.locator('#studio-local-ai').inner_text()
     answer = question('What does a capacitor store? Answer in one English sentence.')
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
-    assert not cloud_calls
+    assert chinese and not cloud_calls
 
 
 cloud_calls = []
@@ -81,11 +82,12 @@ with sync_playwright() as driver:
                             is_mobile=True, has_touch=True)
     page.set_default_timeout(12000)
     page.on('response', report)
+    page.on('console', lambda msg: print('::warning::Model '+re.sub('[^a-zA-Z0-9 ._-]',' ',msg.text[:170])) if msg.type=='error' else None)
     page.on('pageerror', lambda err: print('::warning::Browser error '+str(err)[:100]))
     page.on('requestfailed', lambda req: print('::warning::Resource error '+req.url.split('?')[0].split('/')[-1][:50]))
     check('Railway', railway)
     home = page.goto(site, wait_until='domcontentloaded')
-    print(f'::notice::Netlify homepage HTTP {home.status}', flush=True)
+    assert home.ok
     revision('Netlify', page.request.get(site+'assets/revision.txt').text().strip())
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)

@@ -10,7 +10,7 @@ export async function loadLocalModel(multilingual=false){
      function fail(message){finish();reject(Error(message))}
      engine.onerror=()=>fail('Browser worker unavailable');
      engine.onmessage=({data})=>{
-       if(data.error)return fail(data.error);
+       if(data.error){if(payload.type==='load')console.error('Model loading failed',data.error);return fail(data.error)}
        finish();resolve(data.text??data.ready);
      };
      engine.postMessage(payload);
