@@ -23,7 +23,7 @@ body>main h2{font-size:18px;font-weight:600;letter-spacing:-.025em}
 body>main :is(input,textarea,select,button),body .workspace :is(button,input,textarea,select){max-width:100%;font-family:inherit;overflow-wrap:anywhere}
 body>main :is(p,label,small,output,code,footer){color:var(--muted)}
 body>main :is(.row,.legend,.actions){flex-wrap:wrap}
-body>main .matrix{background:#102a30;color:#e6f8f7}
+body>main #studio article.matrix{background:#102a30;color:#e6f8f7}
 body>main .matrix :is(p,code,center){color:#d5ebe9}
 body>main #verdict:not(.stop),body>main #designs button[aria-pressed=true]{color:var(--ink);background:var(--tint)}
 body>main #verdict.stop{color:#7f350e;background:#ffedd3}
@@ -48,10 +48,10 @@ body button:disabled{cursor:not-allowed;opacity:.74}
 #home .tm-compose{flex:0 0 54%;margin-right:40%;display:flex;align-items:center;flex-wrap:wrap;gap:11px 6px;min-width:0}
 #home .tm-compose textarea{
  flex:1 1 0;width:0;min-width:0;font:400 16px/1.45 system-ui;background:var(--sheet);color:var(--ink);border:1px solid var(--edge);
- box-shadow:0 4px 18px #05181708;border-radius:10px;resize:none;padding:15px 14px;height:56px;min-height:56px;field-sizing:content;max-height:116px
+ box-shadow:0 4px 18px #05181708;border-radius:10px;resize:none;padding:15px 14px;height:auto;min-height:56px;field-sizing:content;max-height:116px
 }
 #home .tm-compose textarea::placeholder{color:var(--muted);opacity:1}
-#home .tm-compose textarea:focus{height:82px;outline:2px solid var(--green);outline-offset:1px}
+#home .tm-compose textarea:focus{min-height:56px;outline:2px solid var(--green);outline-offset:1px}
 .tm-compose-actions{display:contents}
 #home .tm-hero .tm-create{background:var(--green);color:var(--primary-text);border:0;min-height:54px;padding:0 19px;font-weight:650;font-size:15px}
 .tm-ideas{order:2;flex-basis:100%;display:flex;gap:7px;flex-wrap:wrap}
@@ -59,7 +59,7 @@ body button:disabled{cursor:not-allowed;opacity:.74}
 #home #compose-tip{order:3;flex-basis:100%;font:400 12px/1.5 system-ui;color:var(--muted);min-height:18px}
 #home .tm-hero a{color:var(--green);background:none;border:0;margin:12px 0 0;padding:8px 0;font-size:14px;font-weight:560}
 #home .tm-hero a:hover{text-decoration:underline;text-underline-offset:4px}
-#home .tm-playback{position:absolute;bottom:13px;right:14px;min-height:36px;width:36px;border-radius:50%;padding:0;color:var(--ink);background:var(--sheet)}
+#home .tm-playback{position:absolute;bottom:13px;right:14px;height:38px;min-height:38px;width:38px;border-radius:50%;padding:0;color:var(--ink);background:var(--sheet)}
 .tm-overview{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:18px}
 #home .tm-overview article{padding:18px 20px}
 .tm-table-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
@@ -86,7 +86,7 @@ body button:disabled{cursor:not-allowed;opacity:.74}
  #home .tm-hero h1{font-size:29px;margin-bottom:16px}
  #home .tm-hero .tm-compose{flex-basis:100%;margin:0}
  #home .tm-hero .tm-create{padding:0 12px;font-size:14px}
- #home .tm-hero .tm-playback{top:9px;right:9px}
+ #home .tm-hero .tm-playback{top:9px;bottom:auto;right:9px;height:40px;width:40px}
  #home .tm-hero a{font-size:13px}
  #home .tm-ideas button{padding:6px 9px;min-height:36px}
  .tm-overview{grid-template-columns:minmax(0,1fr)}
@@ -104,3 +104,23 @@ body button:disabled{cursor:not-allowed;opacity:.74}
  body>main :is(.tm-grid,.ca-grid,.layout,#tools,#designs){grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){body :is(a,button,summary,[role=button]):active{scale:1}}
+
+#builder #b-score{color:var(--ink);background:var(--tint)}
+#builder #b-info{color:var(--warn,#87390f)}
+#builder #b-rows th{background:var(--soft);color:var(--ink)}
+#community .exchange-status{color:var(--green)}
+#studio .matrix :is(code,p,span,center){color:#dfefed}
+#studio .matrix .legend span:first-child{color:#85edc7}
+#studio .matrix #map button{background:#366057}
+#studio .matrix #map button.yes{background:#63b9ae}
+#studio .matrix #map button[aria-pressed=true]{background:#ef9850}
+#apps .ca-result{color:white}
+#radar :is(.radar-warn,li){color:var(--warn,#783f08);background:var(--warn-bg,#fff5dd)}
+#home .tm-hero[aria-busy=true] .tm-create{opacity:1;cursor:progress}
+#home .tm-hero[aria-busy=true] #compose-tip{font-weight:650;color:var(--green)}
+@media (max-width:360px){
+ .tm-ui .tm-bar:before{font-size:14px;background-size:20px;padding-left:25px}
+ .tm-ui .tm-bar{gap:3px;padding-inline:6px}
+ .tm-ui .tm-dock a,.tm-ui .tm-dock button{font-size:11px;padding-inline:1px}
+ #home .tm-hero{padding-inline:12px}
+}
