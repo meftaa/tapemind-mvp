@@ -16,10 +16,18 @@ def check(name, fn):
         print(f'::error::{name} failed ({type(exc).__name__})', flush=True)
 
 
+def revision(host, value):
+    if isinstance(value, str) and re.fullmatch('[a-f0-9]{40}', value):
+        print(f'::notice::{host} revision {value}', flush=True)
+    else:
+        print(f'::warning::{host} did not report a Git revision', flush=True)
+
+
 def railway():
     result = page.request.get(health, timeout=15000)
     print(f'::notice::Railway health HTTP {result.status}', flush=True)
     assert result.ok and result.json()['alive']
+    revision('Railway', result.json().get('revision'))
 
 
 def language():
@@ -48,7 +56,9 @@ def question():
 
 def report(response):
     if response.url == site+'api/generate':
-        print(f'::notice::Netlify AI HTTP {response.status}', flush=True)
+        provider = response.request.post_data_json.get('provider')
+        if provider in ('groq','openrouter'):
+            print(f'::notice::Netlify AI {provider} HTTP {response.status}', flush=True)
         if not response.ok:
             reason = response.json().get('error','')
             if re.fullmatch('[a-z]{1,24}', reason):
@@ -64,6 +74,7 @@ with sync_playwright() as driver:
     check('Railway', railway)
     home = page.goto(site, wait_until='domcontentloaded')
     print(f'::notice::Netlify homepage HTTP {home.status}', flush=True)
+    revision('Netlify', page.request.get(site+'assets/revision.txt').text().strip())
     check('Language selection and persistence', language)
     check('Chinese AI explanation in Studio', question)
     browser.close()
