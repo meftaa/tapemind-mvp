@@ -51,7 +51,7 @@ def question(prompt, local=False):
     reply.wait_for(timeout=280000)
     model = reply.locator('.tm-model-answer')
     text = model.inner_text() if model.count() else reply.inner_text()
-    if local or '本地 AI' in text: print('::notice::Studio result ' + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
+    if local or '本地 AI' in text: print(('::warning::Withheld ' if '已隐藏' in text or 'withheld' in text else '::notice::Studio result ') + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
     return text
 
 
@@ -72,13 +72,16 @@ def multilingual():
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
     assert not cloud_calls
     answer = question('什么是直流电？')
-    assert '直流' in answer and '电流' in answer and '没有电压' not in answer
+    expect(page.locator('#compose-tip')).to_contain_text('方向不随时间改变')
+    assert not re.search('没有电压|无方向性|改变大小和方向', answer)
+    assert '已隐藏' in answer or ('直流' in answer and '电流' in answer)
     answer = question('请用中文简述移位寄存器的用途。')
     assert '移位' in answer and re.search('数据|时钟|转换|传输|延时|存储|触发器', answer)
     assert '通常是模拟信号源' not in answer
     expect(page.locator('#compose-tip')).to_contain_text('串并转换')
     answer = question('Why can propagation delays cause glitches in logic circuits?')
-    assert re.search('delay|timing|signal',answer,re.I)
+    expect(page.locator('#compose-tip')).to_contain_text('Unequal propagation delays')
+    assert 'withheld' in answer or re.search('delay|timing|arrival',answer,re.I)
     answer = question('What is an electrical transformer used for?')
     assert re.search('voltage|power|energy|current',answer,re.I) and not cloud_calls
 

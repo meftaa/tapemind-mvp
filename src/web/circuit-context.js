@@ -62,7 +62,13 @@ export function reviewAnswer(question,lang,answer){
   const result=sentence?.length>12?sentence:answer;
   const invalidDC=/直流电.{0,15}(没有电压|无电压|电压为零)|direct current.{0,20}(no voltage|zero voltage)/i;
   const invalidCapacitance=/capacitance (?:of a capacitor )?is the amount of charge(?! per unit voltage)/i;
-  if(invalidPower.test(result)||invalidRegister.test(result)||invalidDC.test(result)||invalidCapacitance.test(result)){
+  // Reject answers that change a timing question into an unrelated discussion
+  // of noise, or contradict the defining direction of direct current.
+  const timingMismatch=/glitch|毛刺/i.test(question)&&!/delay|arrival|timing|延迟|时序|到达/i.test(result);
+  const dcMismatch=/直流电|direct current/i.test(question)&&
+    (/无方向性|改变大小和方向|没有方向|no direction/i.test(result)||
+     !/单向|一个方向|同一方向|方向不|方向保持|方向固定|one direction|same direction|unidirectional/i.test(result));
+  if(timingMismatch||dcMismatch||invalidPower.test(result)||invalidRegister.test(result)||invalidDC.test(result)||invalidCapacitance.test(result)){
     return lang==='zh'?'模型的解释与电路原理冲突，已隐藏。请参考电路原理。':
       'The generated explanation conflicted with circuit principles and was withheld.';
   }
