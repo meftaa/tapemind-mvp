@@ -335,6 +335,13 @@ if (os) {
   field.maxLength=160;
   field.required=true;
   field.placeholder=t('Describe your circuit...','描述你的电路…','আপনার সার্কিটের বর্ণনা দিন…');
+  const options=node(form,'div','tm-engine');
+  const engine=node(options,'select');
+  engine.setAttribute('aria-label',t('Circuit generator','电路生成方式','সার্কিট তৈরির মাধ্যম'));
+  for(const [id,label] of [['groq','Groq AI'],['openrouter','OpenRouter AI'],['local',t('Local','本地','লোকাল')]])
+    engine.add(new Option(label,id));
+  if(location.hostname!=='tapemind-demo.netlify.app')engine.value='local';
+  const notice=node(options,'span');
   const actions=node(form,'div','tm-compose-actions');
   const tip=node(actions,'span','',t('Try “Build XOR”','试试“生成异或门”','লিখুন “XOR গেট”'));
   tip.id='compose-tip';
@@ -342,6 +349,24 @@ if (os) {
   field.setAttribute('aria-describedby',tip.id);
   const generate=node(actions,'button','',t('Generate','生成','তৈরি করুন'));
   generate.type='submit';
+  const initial=tip.textContent;
+  engine.onchange=()=>{
+    tip.textContent=initial;
+    notice.textContent=engine.value==='local'
+      ?t('Only in this browser.','仅在此浏览器中运行。','শুধু এই ব্রাউজারে চলবে।')
+      :t('Sends text via Railway to the selected AI. No secrets.','描述将通过 Railway 发送给所选 AI，请勿输入敏感信息。','লেখা Railway হয়ে নির্বাচিত AI-তে যাবে। গোপন তথ্য দেবেন না।');
+  };
+  engine.onchange();
+  const receipt=node($('#apps'),'p','tm-receipt');
+  $('#apps').prepend(receipt);
+  receipt.hidden=true;
+  let pending;
+  window.addEventListener('hashchange',()=>{
+    if(pending)pending.abort();
+    if(!location.hash.startsWith('#apps?'))receipt.hidden=true;
+  });
+  $('#apps').addEventListener('change',()=>{receipt.hidden=true});
+  $('#apps').addEventListener('click',e=>{if(e.target.closest('#ca-own'))receipt.hidden=true});
   field.onkeydown=e=>{
     if(e.key==='Enter' && !e.shiftKey && !e.isComposing){
       e.preventDefault();
@@ -350,18 +375,39 @@ if (os) {
   };
   form.onsubmit=async e=>{
     e.preventDefault();
-    generate.disabled=true;
+    if(pending||!field.value.trim())return;
+    const prompt=field.value.trim(),provider=engine.value;
+    const label=engine.selectedOptions[0].textContent;
+    const controller=new AbortController();
+    pending=controller;
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    generate.disabled=engine.disabled=field.readOnly=true;
+    tip.textContent=t('Checking circuit…','正在检查电路…','সার্কিট যাচাই চলছে…');
     try{
       const {describeCircuit}=await import('./apps.js');
-      const route=describeCircuit(field.value,t);
-      if(route) location.hash=route;
+      let route,spec;
+      if(provider==='local')route=describeCircuit(prompt,t);
       else {
-        tip.textContent=t('Try XOR, 4-input AND, NOT or Limit 10 (0–15).','请输入异或门、4输入与门、非门或上限 10（0–15）。','XOR, ৪ ইনপুট AND, NOT বা সীমা ১০ (০–১৫) লিখুন।');
-        field.focus();
+        const {suggest}=await import('./suggest.js');
+        ({route,spec}=await suggest(prompt,provider,t,controller.signal));
       }
-    }catch{
-      tip.textContent=t('Could not build. Try again.','无法生成，请重试。','তৈরি করা যায়নি। আবার চেষ্টা করুন।');
-    }finally{generate.disabled=false}
+      if(controller.signal.aborted)throw Error('aborted');
+      if(route){
+        receipt.textContent=label+(spec?' · '+spec+' · '+t('AI suggestion. Check the rule below.','AI 建议，请核对以下规则。','AI-এর প্রস্তাব। নিচের নিয়মটি মিলিয়ে নিন।'):'');
+        receipt.hidden=false;
+        tip.textContent=initial;
+        location.hash=route;
+      }else throw Error('unsupported');
+    }catch(err){
+      tip.textContent=['unsupported','request'].includes(err.message)
+        ?t('Try XOR, 4-input AND, NOT or Limit 10 (0–15).','请输入异或门、4输入与门、非门或上限 10（0–15）。','XOR, ৪ ইনপুট AND, NOT বা সীমা ১০ (০–১৫) লিখুন।')
+        :err.message==='conflict'?t('AI disagreed with your rule. Select Local.','AI 与规则不符，请选择本地。','AI-এর উত্তর মেলেনি। লোকাল বাছুন।')
+        :label+' · '+t('Unavailable. Choose another mode or Local.','暂不可用，请切换模型或选择本地。','সাড়া মেলেনি। অন্য মাধ্যম বা লোকাল বাছুন।');
+    }finally{
+      clearTimeout(timeout);
+      pending=null;
+      generate.disabled=engine.disabled=field.readOnly=false;
+    }
   };
   link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
   link(hero,'apps',t('Use a template','使用模板','টেমপ্লেট'));

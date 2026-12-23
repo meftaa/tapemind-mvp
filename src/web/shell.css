@@ -787,3 +787,9 @@ html {
 #home .tm-compose button:after {content:']'}
 #home .tm-compose button:is(:hover,:focus-visible) {background:#63b9ae;color:#101f25}
 @media(max-width:740px){#home .tm-compose{width:100%}}
+
+.tm-engine {display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid #536164}
+.tm-engine span {flex:1 1 155px;color:#c9dcdb;font:13px/1.45 system-ui,sans-serif}
+#home .tm-compose .tm-engine select {width:auto;max-width:100%;min-height:42px;background:#17272a;color:#ddfffa;border:1px solid #71b8ae;border-radius:8px;padding:7px;font:600 14px system-ui,sans-serif}
+#apps .tm-receipt:not([hidden]) {background:var(--tint);color:var(--ink);padding:12px 16px;border-radius:10px}
+#home .tm-compose button:disabled {opacity:.65;cursor:wait}
