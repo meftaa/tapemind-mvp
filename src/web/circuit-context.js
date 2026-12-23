@@ -1,6 +1,9 @@
 // Supply physical laws and design constraints to the small browser model.
 // Unknown topics still go to the model with the original question.
 const concepts=[
+  [/直流|交流电|direct current|alternating current|\bDC\b/i,
+    '直流电是方向不随时间改变的电流，大小可以变化。直流电源（例如电池）有电压。交流电的方向周期性改变。',
+    'Direct current flows in one direction and may vary in magnitude. DC sources such as batteries have voltage. Alternating current reverses direction periodically.'],
   [/电阻|欧姆|限流|resist|ohm|current.limit/i,
     '欧姆定律 I=V/R。电压一定时，电阻越大，电流越小。电阻把电能转化为热，功率 P=VI。',
     'Ohm’s law I=V/R. Increasing resistance reduces current at fixed voltage. A resistor dissipates power P=VI as heat.'],
@@ -45,7 +48,7 @@ export function circuitMessages(question,lang){
   const context=circuitNotes(question,lang);
   const system=zh?'你是一位电子电路老师。用简体中文简洁准确地回答电路问题。只使用相关原理，信息不足时请提问。':
     'You teach electronics. Give a concise and accurate answer in '+(lang==='bn'?'Bengali':'English')+'. Use relevant principles only. Ask for missing information if needed.';
-  const content=context.length?[question,zh?'请根据下列资料用一两句话直接回答，不要扩展或猜测。':'Answer directly in one or two sentences based on these facts. Do not speculate.',...context].join('\n'):question;
+  const content=context.length?[zh?'已知事实：':'Facts:',...context,zh?'请引用上面的原理，简短回答下面的问题。':'Use the facts above to answer briefly.',question].join('\n'):question;
   return [{role:'system',content:system},{role:'user',content}];
 }
 
@@ -57,7 +60,9 @@ export function reviewAnswer(question,lang,answer){
   const short=/一句话|简述|one (?:english )?sentence|in brief/i.test(question);
   const sentence=short&&answer.trim().match(/^.*?(?:[。！？]|[.!?](?=\s|$))/s)?.[0];
   const result=sentence?.length>12?sentence:answer;
-  if(invalidPower.test(result)||invalidRegister.test(result)){
+  const invalidDC=/直流电.{0,15}(没有电压|无电压|电压为零)|direct current.{0,20}(no voltage|zero voltage)/i;
+  const invalidCapacitance=/capacitance (?:of a capacitor )?is the amount of charge(?! per unit voltage)/i;
+  if(invalidPower.test(result)||invalidRegister.test(result)||invalidDC.test(result)||invalidCapacitance.test(result)){
     return lang==='zh'?'模型的解释与电路原理冲突，已隐藏。请参考电路原理。':
       'The generated explanation conflicted with circuit principles and was withheld.';
   }

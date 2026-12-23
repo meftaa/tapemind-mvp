@@ -1,4 +1,6 @@
 """Run against production with one Studio question and no deployment credentials."""
+import os
+import time
 import re
 from playwright.sync_api import sync_playwright, expect
 
@@ -64,15 +66,13 @@ def multilingual():
     answer = question('为什么电阻可以限制电流？用一句话回答。', True)
     expect(page.locator('#compose-tip')).to_contain_text('I=V/R')
     assert '电流与电阻的乘积' not in answer
-    chinese = '本地 AI' in answer and '电阻' in answer and '电流' in answer
+    assert '本地 AI' in answer and '电阻' in answer and '电流' in answer
     assert '关闭本地 AI' in page.locator('#studio-local-ai').inner_text()
     answer = question('What does a capacitor store? Answer in one English sentence.')
     assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
     assert not cloud_calls
-    if not chinese:
-        print('::warning::Resistor explanation withheld, review circuit reference')
     answer = question('什么是直流电？')
-    assert '直流' in answer and '电流' in answer
+    assert '直流' in answer and '电流' in answer and '没有电压' not in answer
     answer = question('请用中文简述移位寄存器的用途。')
     assert '移位' in answer and re.search('数据|时钟|转换|传输|延时|存储|触发器', answer)
     assert '通常是模拟信号源' not in answer
@@ -101,9 +101,16 @@ with sync_playwright() as driver:
     page.on('pageerror', lambda err: print('::warning::Browser error '+str(err)[:100]))
     page.on('requestfailed', lambda req: print('::warning::Resource error '+req.url.split('?')[0].split('/')[-1][:50]))
     check('Railway', railway)
+    expected = os.environ.get('GITHUB_SHA')
+    for attempt in range(18):
+        deployed = page.request.get(site+'assets/revision.txt',headers={'Cache-Control':'no-cache'}).text().strip()
+        if not expected or deployed == expected:
+            break
+        time.sleep(5)
+    revision('Netlify',deployed)
+    assert not expected or deployed == expected, 'Waiting for matching Netlify deployment'
     home = page.goto(site, wait_until='domcontentloaded')
     assert home.ok
-    revision('Netlify', page.request.get(site+'assets/revision.txt').text().strip())
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)
     check('On-device Chinese and English model', multilingual)
