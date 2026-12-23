@@ -50,7 +50,7 @@
 #home .tm-hero .tm-create .tm-icon{width:20px;height:20px}
 #home .tm-hero .tm-compose button.tm-create:hover{background:#a1efdf;box-shadow:0 4px 20px #55e4ce4a}
 #home .tm-hero :is(a,button):focus-visible{outline:2px solid #a4f9eb;outline-offset:3px}
-#home .tm-hero a,#home .tm-hero a:first-of-type{
+#home .tm-hero a{
   color:#d0e7e6;background:none;border:0;padding:8px 0;margin:14px 22px 0 0;
   font:550 14px/1.4 system-ui,sans-serif
 }
@@ -78,7 +78,7 @@
 #home .tm-hero .tm-ideas{gap:6px}
 #home .tm-hero .tm-ideas button{padding:7px 9px;font-size:12px}
 #home .tm-hero .tm-compose button.tm-create{padding:10px 14px}
-#home .tm-hero a,#home .tm-hero a:first-of-type{font-size:13px;margin-right:12px}
+#home .tm-hero a{font-size:13px;margin-right:12px}
 }
 @media(max-width:740px){
 .tm-quick{gap:10px;margin:12px 0}#home .tm-quick a,.tm-guide{padding:14px}

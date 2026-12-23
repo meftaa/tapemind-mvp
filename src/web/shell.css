@@ -225,10 +225,6 @@ body > main article {
   border-radius: 9px;
   margin: 12px 8px 0 0;
 }
-#home .tm-hero a:first-of-type {
-  background: #63B9AE;
-  color: #19262E;
-}
 .tm-grid,
 .tm-gates {
   display: grid;
@@ -445,9 +441,6 @@ html {
 [data-theme='dark'] #dialog p {
   background: var(--sheet);
   color: var(--ink);
-}
-[data-theme='dark'] #home .tm-hero a:first-of-type {
-  color: #19262E;
 }
 .tm-rail a:not(.tm-brand) {
   scroll-margin-block: 70px;
