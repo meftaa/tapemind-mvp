@@ -745,3 +745,5 @@ html {
 
 .ci-sandbox>summary{cursor:pointer;padding:16px 0;color:var(--green);font-weight:600}
 .tm-inspection button:disabled,.human-panel button:disabled{cursor:not-allowed}
+.tm-ui .tm-mode {width:100%;margin:8px 0 14px;background:var(--tint);color:var(--ink)}
+.tm-ui .tm-rail [hidden],.tm-slim .tm-rail .tm-mode,.tm-simple #home .tm-engineering,.tm-simple #home .tm-counts {display:none!important}

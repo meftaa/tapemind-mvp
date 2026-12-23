@@ -9,3 +9,4 @@
 .tm-radar ol{display:grid;gap:.4rem;list-style:none;padding:0;font-size:14px}
 .tm-radar [role=status]{margin:16px 0}
 @media(max-width:540px){.tm-radar form button{width:100%}.tm-radar .radar-item button{padding:8px}.tm-radar .radar-item span{min-width:110px}}
+.tm-radar pre{white-space:pre-wrap;overflow-wrap:anywhere}.tm-radar select{background:var(--sheet)}

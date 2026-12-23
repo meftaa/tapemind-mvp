@@ -17,9 +17,9 @@ if(zh){
   $('lang').textContent='English';
 }
 $('lang').onclick=()=>{location.search=zh?'':'?lang=zh'};
-const pages=['home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
+const pages=['projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
 function route(){
-  const id=pages.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  const id=pages.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'home';
   for(const key of pages)$(key).hidden=key!==id;
   for(const a of $('tabs').children){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');
@@ -217,6 +217,18 @@ async function start(id){
     console.error(id,error.message);
   }
 }
-window.dispatchEvent(new Event('tm-page-ready'));
+const locale=new URLSearchParams(location.search).get('lang')||pref;
+const localize=(en,cn,bn)=>zh?cn:locale==='bn'?(bn||en):en;
+async function feature(id,load){
+  try{await load($(id),localize)}
+  catch(error){console.error(id,error.message);$(id).textContent=tr('Tool unavailable. Refresh to reload.','工具暂不可用，请刷新。')}
+}
+await Promise.all([
+  feature('developers', async (...a)=>(await import('./developers.js')).mountDevelopers(...a)),
+  feature('projects', async (...a)=>(await import('./projects.js')).mountProjects(...a)),
+  feature('apps', async (...a)=>(await import('./apps.js')).mountApps(...a)),
+  feature('passport', async (...a)=>(await import('./passport.js')).mountPassport(...a))
+]);
 await Promise.all(['copilot','community','radar'].map(start));
 await start('builder');
+window.dispatchEvent(new Event('tm-page-ready'));

@@ -1,5 +1,9 @@
 // Static path data only. All interactive labels belong to their parent control.
 const paths = {
+  apps:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
+  projects:'M2 6V4h7l2 3h11v13H2zM2 10h20',
+  passport:'M5 2h14v20H5zM8 10l3 3 5-6M9 17h6',
+  developers:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18',
   home: 'M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z',
   studio: 'M2 8h5M2 16h5M7 5h5a7 7 0 0 1 0 14H7zM19 12h3',
   copilot:

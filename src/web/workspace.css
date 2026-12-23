@@ -1,0 +1,25 @@
+#home .tm-hero{background:linear-gradient(90deg,#101f25 30%,transparent 68%),#101f25 url('/src/web/workspace.webp') right center / 68% auto no-repeat;padding:clamp(24px,4vw,52px)}
+#home .tm-hero:after{display:none}
+#home .tm-hero h1{max-width:52%;font-size:clamp(36px,4.3vw,64px);line-height:1.04;margin:18px 0}
+#home .tm-hero p{max-width:46%;font-size:16px}
+#home .tm-hero a{background:#19262e;color:#fff}
+#home .tm-hero a:first-of-type{background:#63B9AE;color:#19262E}
+.tm-quick,.tm-project-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+#home .tm-quick a,.tm-guide{display:block;border:1px solid var(--edge);background:var(--sheet);color:var(--ink);padding:20px;border-radius:15px;font-size:18px}
+#home .tm-quick a:hover{border-color:var(--green)}
+.tm-quick svg{display:block;margin-bottom:12px;color:var(--green);width:24px;height:24px}
+.tm-quick span{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+.tm-guide{font-size:15px;margin:0 0 12px}.tm-guide summary{cursor:pointer;font-weight:650}.tm-guide p{margin:12px 0}
+.tm-project-list{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.tm-project-list article{overflow-wrap:anywhere;margin:0}
+.tm-project-tools,.tm-shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0}
+.tm-project-tools input{flex:1 1 230px;min-width:0}
+.tm-shortcuts a{color:var(--green);padding:8px 12px;background:var(--tint);border-radius:9px;font-size:14px}
+@media(max-width:1100px){.tm-quick{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){
+#home .tm-hero{background:linear-gradient(0deg,#101f25 49%,transparent 78%),#101f25 url('/src/web/workspace.webp') center 0/100% auto no-repeat;padding:clamp(160px,47vw,310px) 20px 22px}
+#home .tm-hero h1,#home .tm-hero p{max-width:100%}
+#home .tm-hero h1{font-size:34px;margin:10px 0}
+#home .tm-hero a{font-size:14px;padding:10px;margin-right:5px}
+.tm-quick{gap:10px;margin:12px 0}#home .tm-quick a,.tm-guide{padding:14px}
+}

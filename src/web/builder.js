@@ -1,3 +1,4 @@
+import {mountBoard} from './board.js';
 // Acyclic NAND circuits. Numbering follows TAP-02: 0/1, input pins, gates.
 import {compileConstruction,encodeNandRecords} from '../candidate/compiler.js';
 import {bytesToHex,sha256Hex} from '../core/hex.js';
@@ -59,8 +60,8 @@ export function mount(root,zh=false){
   const t=(en,cn)=>zh?cn:en;
   root.classList.add('builder');
   root.innerHTML=`
-    <small>TAPEMIND / NAND</small><h1>${t('Circuit builder','电路编辑器')}</h1>
-    <p>${t('Move gates on the canvas. Drag a right pin to a left pin on a later gate, or use the selectors. The last gate is the output.','可拖动门。将右侧引脚连到后续门的左侧引脚，或使用下拉框。最后一个门为输出。')}</p>
+    <small>TAPEMIND / NAND · ${stage}</small><h1>${t('Circuit builder','电路编辑器')}</h1>
+    <p id="b-guidance"></p>
     <article>
     <div class="b-tools"><button id="b-add" class="primary">+ NAND</button><button id="b-undo">${t('Undo','撤销')}</button><button id="b-redo">${t('Redo','重做')}</button>
     <button id="b-arrange">${t('Auto layout','自动布局')}</button>
@@ -68,7 +69,24 @@ export function mount(root,zh=false){
     <option value="">${t('Load circuit…','载入电路…')}</option>
     <option value="1">${t('Start with one gate','从一个门开始')}</option><option value="2">XOR</option><option value="3">${t('4-bit spending cap','4 位消费上限')}</option></select></div>
     <div class="b-tools"><label>${t('Inputs','输入')} <select id="b-size"></select></label><div id="b-bits"></div><strong id="b-out"></strong></div>
+    <div class="b-tools">
+      <button id="b-spatial">3D</button><button id="b-flat">2D</button>
+      <div id="b-camera">
+        <button id="b-left" aria-label="${t('Rotate left','向左旋转')}">↶</button>
+        <button id="b-right" aria-label="${t('Rotate right','向右旋转')}">↷</button>
+        <button id="b-zoomout" aria-label="${t('Zoom out','缩小')}">−</button>
+        <button id="b-in" aria-label="${t('Zoom in','放大')}">+</button>
+        <button id="b-pan" aria-pressed="false">${t('Pan','平移')}</button>
+        <button id="b-fit">${t('Reset view','重置视图')}</button>
+      </div>
+    </div>
+    <canvas id="b-board" role="img" tabindex="0" aria-describedby="b-reading" aria-label="${t('3D NAND circuit. Arrows rotate, plus and minus zoom, Home resets.','三维与非门电路。方向键旋转，加减键缩放，Home 重置。')}"></canvas>
     <div class="b-plane" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" aria-label="NAND" id="b-graph"></svg></div>
+    <div class="b-tools">
+      <button id="b-play">${t('Play gates','播放')}</button>
+      <button id="b-step">${t('Next gate','下一门')}</button>
+      <div id="b-reading" role="status"></div>
+    </div>
     <div class="b-tools"><label>${t('Gate','门')} <select id="b-selected"></select></label>
     <label>IN 1 <select id="b-in0"></select></label><label>IN 2 <select id="b-in1"></select></label>
     <button id="b-del">${t('Delete gate','删除门')}</button></div>
@@ -88,6 +106,37 @@ export function mount(root,zh=false){
   const letter=i=>String.fromCharCode(65+i);
   const graph=el('graph'),plane=graph.parentElement;
   let state=initial(xor),k=0,selected=0,past=[],future=[],drag=null;
+  let timer=null;
+  function stop(){
+    clearInterval(timer);
+    timer=null;
+    el('play').textContent=t('Play gates','播放');
+  }
+  function setSelection(j){
+    selected=j;
+    opts('selected',state.d.gates.map((_,i)=>[i,'G'+(i+1)]),j);
+    for(const m of [0,1])opts('in'+m,pins().slice(0,state.d.inputs+2+j).map((name,i)=>[i,name]),state.d.gates[j][m]);
+    links();
+    board(state.d,signals(state.d,k),pins(),depths(state.d),j);
+  }
+  function inspect(j){
+    setSelection(j);
+    if(!plane.hidden)focusGate();
+  }
+  const board=mountBoard(root,j=>{stop();inspect(j)},t);
+  el('play').onclick=()=>{
+    if(timer!==null){stop();return}
+    inspect(selected===state.d.gates.length-1?0:selected);
+    el('play').textContent=t('Pause','暂停');
+    timer=setInterval(()=>{
+      if(root.hidden||document.hidden||selected>=state.d.gates.length-1){stop();return}
+      inspect(selected+1);
+      if(selected===state.d.gates.length-1)stop();
+    },1150);
+  };
+  el('step').onclick=()=>{stop();inspect((selected+1)%state.d.gates.length)};
+  window.addEventListener('hashchange',stop);
+  document.addEventListener('visibilitychange',stop);
   function tell(s){el('info').textContent=s}
   function commit(next){
     past.push(state); if(past.length>60)past.shift();
@@ -159,8 +208,8 @@ export function mount(root,zh=false){
     k%=2**d.inputs;
     selected=Math.min(selected,d.gates.length-1);
     opts('size',range(8).map(j=>[j+1,j+1]),d.inputs);
-    opts('selected',d.gates.map((_,j)=>[j,'G'+(j+1)]),selected);
-    for(const m of [0,1])opts('in'+m,pins().slice(0,d.inputs+2+selected).map((name,j)=>[j,name]),d.gates[selected][m]);
+    stop();
+    el('step').disabled=el('play').disabled=d.gates.length<2;
     opts('target',targets(d).map(s=>[s,s]),target);
     el('undo').disabled=!past.length;el('redo').disabled=!future.length;
     el('del').disabled=d.gates.length===1;el('add').disabled=d.gates.length>=64;
@@ -171,8 +220,13 @@ export function mount(root,zh=false){
       (r.mismatches.length?' · '+t('First mismatch','首次不匹配')+' '+bits(r.mismatches[0]):'');
     el('rows').innerHTML=`<table><thead><tr><th>${range(d.inputs).map(letter).join('')}</th><th>${t('Expected','预期')}</th><th>OUT</th></tr></thead><tbody>`+
       range(r.total).map(i=>`<tr><td><button data-k="${i}" aria-pressed="${k===i}">${bits(i)}</button></td><td>${r.expected[i]}</td><td>${r.outputs[i]} ${r.expected[i]===r.outputs[i]?'✓':'×'}</td></tr>`).join('')+'</tbody></table>';
-    links();
-    window.dispatchEvent(new CustomEvent('tm-design',{detail:structuredClone(d)}));
+    setSelection(selected);
+    // Preserve the original serialization used by Copilot and Community.
+    const detail=structuredClone(d);
+    Object.defineProperties(detail,{
+      design:{value:structuredClone(d)},target:{value:target},sample:{value:k}
+    });
+    window.dispatchEvent(new CustomEvent('tm-design',{detail}));
   }
   function rewire(j,m,v){
     if(v>=state.d.inputs+2+j)return tell(t('Choose an earlier signal.','请选择更早的信号。'));
@@ -180,7 +234,7 @@ export function mount(root,zh=false){
     selected=j;next.d.gates[j][m]=v;commit(next);
   }
   for(const m of [0,1])el('in'+m).onchange=e=>rewire(selected,m,+e.target.value);
-  el('selected').onchange=e=>{selected=+e.target.value;draw();focusGate()};
+  el('selected').onchange=e=>{stop();inspect(+e.target.value)};
   function focusGate(){
     const [x,y]=state.pos[selected];
     plane.scrollTo(Math.max(0,x-plane.clientWidth/2+54),Math.max(0,y-110));
@@ -232,7 +286,7 @@ export function mount(root,zh=false){
     if(drag||e.button!==0)return;
     const {src,gate}=e.target.dataset;
     if(src===undefined&&gate===undefined)return;
-    graph.setPointerCapture(e.pointerId);
+    stop();graph.setPointerCapture(e.pointerId);
     drag={...point(e),pointer:e.pointerId};
     if(src!==undefined)drag.src=+src;
     else{drag.j=+gate;drag.prev=state;selected=+gate;state=structuredClone(state)}
@@ -284,7 +338,7 @@ export function mount(root,zh=false){
   window.addEventListener('tm-load',e=>{
     try{
       const d=validateDesign(e.detail);
-      const selectedTarget=targets(d).find(name=>assess(d,name).mismatches.length===0);
+      const selectedTarget=targets(d).includes(e.detail.target)?e.detail.target:targets(d).find(name=>assess(d,name).mismatches.length===0);
       load(d,selectedTarget);
       if(Number.isInteger(e.detail.sample)&&e.detail.sample>=0&&e.detail.sample<2**d.inputs){
         k=e.detail.sample;draw();

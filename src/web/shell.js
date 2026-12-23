@@ -26,11 +26,11 @@ const groups = [
   t('Account', '账户', 'অ্যাকাউন্ট'),
 ];
 const routes = [
-  ['home', 'Overview', '总览', 'সারাংশ'],
-  ['studio', 'Circuit Studio', '电路工作室', 'সার্কিট স্টুডিও'],
+  ['home', 'Home', '总览', 'সারাংশ'],
+  ['studio', 'Payment rule', '电路工作室', 'সার্কিট স্টুডিও'],
   ['copilot', 'Copilot', '智能助手', 'কোপাইলট'],
-  ['builder', 'Builder', '构建器', 'বিল্ডার'],
-  ['radar', 'Radar', '雷达', 'রাডার'],
+  ['builder', '3D Builder', '构建器', 'বিল্ডার'],
+  ['radar', 'Monitor', '雷达', 'রাডার'],
   ['explore', 'Explore', '探索', 'অনুসন্ধান'],
   ['community', 'Community', '社区', 'কমিউনিটি'],
   ['activity', 'Activity', '活动', 'কার্যক্রম'],
@@ -51,10 +51,16 @@ const routes = [
   ['wallet', 'Wallet', '钱包', 'ওয়ালেট'],
   ['settings', 'Settings', '设置', 'সেটিংস'],
 ];
+routes.push(
+  ['projects','My projects','我的项目','আমার প্রকল্প'],
+  ['apps','App builder','应用构建器','অ্যাপ তৈরি'],
+  ['passport','Circuit passport','电路护照','সার্কিট পাসপোর্ট'],
+  ['developers','Developer tools','开发工具','ডেভেলপার টুলস']
+);
 const entries = routes.map(([id, ...names], i) => ({
   id,
   label: t(...names),
-  group: i < 8 ? 0 : i < 22 ? 1 : 2,
+  group: i < 8 || i >= 24 ? 0 : i < 22 ? 1 : 2,
 }));
 function node(parent, tag, cls = '', label = '') {
   const e = document.createElement(tag);
@@ -132,9 +138,9 @@ paint(read('tm.theme') === 'dark');
 const dock = node(shell, 'div', 'tm-dock');
 for (const [id, name] of [
   ['home', t('Home', '首页', 'হোম')],
-  ['studio', t('Studio', '工作室', 'স্টুডিও')],
+  ['builder', t('Build','构建','তৈরি')],
   ['copilot'],
-  ['tab-overview', 'OS'],
+  ['projects',t('Projects','项目','প্রকল্প')],
 ])
   link(dock, id, name);
 button(dock, t('More', '更多', 'আরও'), () => open(false)).prepend(icon('more'));
@@ -171,7 +177,9 @@ function saved() {
 }
 function links(parent, q = '') {
   parent.replaceChildren();
-  for (const [i, r] of entries.entries()) {
+  const order=[0,24,3,25,26,2,4,5,6,1,7,27,...Array.from({length:16},(_,k)=>8+k)];
+  for (const i of order) {
+    const r=entries[i];
     if (!q && [0, 8, 22].includes(i))
       node(parent, 'div', 'tm-label', groups[r.group]);
     if (![r.label, r.id, ...routes[i]].join(' ').toLowerCase().includes(q))
@@ -200,7 +208,27 @@ function links(parent, q = '') {
   if (!parent.childElementCount)
     node(parent, 'p', '', t('No matches', '无结果', 'কিছু পাওয়া যায়নি'));
 }
-links(rail.appendChild(document.createElement('div')));
+const workspaceMode = node(rail,'select','tm-mode');
+workspaceMode.setAttribute('aria-label', t('Workspace mode','工作区模式','কাজের মোড'));
+workspaceMode.add(new Option(t('Simple','简洁','সহজ'),'simple'));
+workspaceMode.add(new Option(t('Developer','开发者','ডেভেলপার'),'developer'));
+const mobileMode=workspaceMode.cloneNode(true);
+dialog.insertBefore(mobileMode,hits);
+const navigation=node(rail,'div');
+links(navigation);
+function setMode(value){
+  const simple=value!=='developer';
+  document.body.classList.toggle('tm-simple',simple);
+  workspaceMode.value=mobileMode.value=simple?'simple':'developer';
+  for(const el of navigation.children){
+    el.hidden=simple && (el.classList.contains('tm-label') ? el.textContent===groups[1] :
+      !['home','projects','builder','apps','passport','copilot','radar','explore','settings','wallet','tab-verify','tab-watch','tab-gate3'].includes(el.dataset.dest));
+  }
+}
+setMode(read('tm.mode'));
+for(const control of [workspaceMode,mobileMode]) control.onchange=()=>{
+  save('tm.mode',control.value);setMode(control.value);
+};
 function open(query) {
   input.value = '';
   links(hits);
@@ -233,7 +261,7 @@ document.addEventListener('keydown', (e) => {
 });
 function sync() {
   const active =
-    entries.find((r) => r.id === location.hash.slice(1)) || entries[os ? 8 : 0];
+    entries.find((r) => r.id === location.hash.slice(1).split('?')[0]) || entries[os ? 8 : 0];
   crumb.textContent = active.label;
   document.title = active.label + ' · TapeMind';
   for (const a of shell.querySelectorAll('[data-dest]')) {
@@ -268,26 +296,22 @@ if (os) {
   const home = $('#home'),
     settings = $('#settings');
   const hero = node(home, 'div', 'tm-hero');
-  node(
-    hero,
-    'small',
-    '',
-    'TAPEMIND   /   ' + t('LOCAL WORKSPACE', '本地工作区', 'স্থানীয় কর্মস্থান'),
-  );
-  node(hero, 'h1', '', t('Circuit workspace', '电路工作区', 'সার্কিট কর্মস্থান'));
-  node(
-    hero,
-    'p',
-    '',
-    t(
-      'Build a rule, test every input and inspect the evidence.',
-      '构建规则，测试每个输入并检查证据。',
-      'নিয়ম তৈরি করুন, প্রতিটি ইনপুট পরীক্ষা করুন ও প্রমাণ দেখুন।',
-    ),
-  );
-  link(hero, 'studio', t('Open Studio  →', '打开工作室  →', 'স্টুডিও খুলুন  →'));
-  link(hero, 'builder');
-  link(hero, 'tab-verify', t('Check a circuit', '验证电路', 'সার্কিট যাচাই'));
+  node(hero,'small','',t('TAPEMIND  /  CIRCUIT STUDIO','TAPEMIND  /  电路工作室','TAPEMIND  /  সার্কিট স্টুডিও'));
+  node(hero,'h1','',t('Build your first circuit','构建你的第一个电路','প্রথম সার্কিট তৈরি করুন'));
+  node(hero,'p','',t('Connect gates, trace signals in 3D and test every input in your browser.','连接逻辑门、查看三维信号并测试每个输入。','গেট যুক্ত করুন, 3D সিগন্যাল দেখুন ও সব ইনপুট পরীক্ষা করুন।'));
+  link(hero,'builder',t('Open builder','打开构建器','বিল্ডার খুলুন'));
+  link(hero,'apps',t('Use a template','使用模板','টেমপ্লেট'));
+  const quick=node(home,'div','tm-quick');
+  for(const [id,label,copy] of [
+    ['apps',t('Create','创建','তৈরি'),t('Turn a rule into an app','生成应用','নিয়ম থেকে অ্যাপ')],
+    ['passport',t('Verify','验证','যাচাই'),t('Test your design','检查设计','ডিজাইন পরীক্ষা')],
+    ['explore',t('Explore','探索','দেখুন'),t('Find tools and examples','查找工具和示例','টুল ও উদাহরণ')],
+    ['radar',t('Monitor','监测','পর্যবেক্ষণ'),t('Watch on-chain changes','跟踪链上变化','চেইনে পরিবর্তন দেখুন')]
+  ]){const a=link(quick,id,label);node(a,'span','',copy)}
+  const guide=node(home,'details','tm-guide');
+  node(guide,'summary','',t('Quick start · Try the XOR circuit','快速开始 · 试用 XOR 电路','শুরু করুন · XOR সার্কিট'));
+  node(guide,'p','',t('Open the builder and choose XOR. Switch A on and B off. The output is 1. Switch both on and it becomes 0. Open Circuit passport to check all four combinations.','打开构建器并选择 XOR。只开启 A 时输出 1，同时开启 A、B 时输出 0。打开电路护照核对四种组合。','বিল্ডারে XOR বাছুন। শুধু A চালু হলে ফল ১। দুটো চালু হলে ফল ০। পাসপোর্টে চারটি ফল পরীক্ষা করুন।'));
+  link(guide,'builder');
   const grid = node(home, 'div', 'tm-grid');
   const status = node(grid, 'article'),
     runs = node(grid, 'article');
@@ -295,7 +319,7 @@ if (os) {
   const state = node(status, 'p');
   state.setAttribute('role', 'status');
   const counts = node(status, 'div', 'tm-counts');
-  const gates = node(home, 'article');
+  const gates = node(home, 'article','tm-engineering');
   node(gates, 'h2', '', t('Gate control', '关卡控制', 'গেট নিয়ন্ত্রণ'));
   const gateGrid = node(gates, 'div', 'tm-gates');
   const ids = [

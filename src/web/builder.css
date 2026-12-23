@@ -23,3 +23,11 @@
 .builder th{position:sticky;top:0;background:white;padding:10px 0}
 .builder #b-rows button{font-family:monospace}
 @media(max-width:480px){.builder article{padding:12px}.builder .b-tools button{padding:9px}.builder .b-plane{max-height:330px}}
+.builder #b-camera{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:auto}
+.builder #b-camera button{min-width:44px}
+.builder #b-board{display:block;touch-action:none;cursor:grab;width:100%;height:clamp(270px,40vw,466px);border-radius:16px;background:radial-gradient(ellipse at center,#243a45,#09121b)}
+.builder #b-board:active{cursor:grabbing}
+.builder #b-board:focus-visible{outline:3px solid #63B9AE;outline-offset:2px}
+.builder #b-reading{padding:5px;font:600 14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.builder #b-bits button[aria-pressed=true],.builder #b-spatial[aria-pressed=true],.builder #b-flat[aria-pressed=true],.builder #b-pan[aria-pressed=true]{color:#19262E;background:#63B9AE;border-color:#63B9AE}
+@media(max-width:560px){.builder #b-camera{margin-left:0}.builder #b-camera button{padding-inline:8px}}

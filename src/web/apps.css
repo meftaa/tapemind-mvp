@@ -1,0 +1,33 @@
+.ca-grid {
+  display:grid; grid-template-columns:minmax(240px,2fr) minmax(0,3fr);
+  gap:18px; align-items:start;
+}
+.ca-grid article {display:grid; gap:16px; min-width:0}
+.ca-grid :is(h2,label,p) {margin:0}
+.ca-grid :is(select,textarea) {
+  display:block; width:100%; min-width:0; font:inherit;
+  color:var(--ink); background:var(--sheet); padding:12px;
+  border:1px solid var(--edge); border-radius:10px;
+}
+.ca-grid select {margin-top:8px}
+.ca-grid textarea {font:13px/1.55 monospace; resize:vertical; min-height:110px}
+.ca-grid small {color:var(--green)}
+.ca-grid .ca-fields label {
+  display:flex; gap:14px; align-items:center; cursor:pointer;
+  padding-block:10px; border-block-end:1px solid var(--edge);
+}
+.ca-grid input {margin-left:auto; accent-color:var(--green)}
+.ca-grid input[type=checkbox] {width:22px; height:22px; cursor:pointer}
+.ca-grid input[type=range] {width:48%; min-height:36px}
+.ca-grid b {min-width:2ch; text-align:right; font-variant-numeric:tabular-nums}
+.ca-grid .ca-result {
+  color:#F8FAFA; background:#19262E; border-radius:14px;
+  font-weight:700; font-size:1.35rem; padding:20px; overflow-wrap:anywhere;
+}
+.ca-result::before {
+  display:inline-block; content:''; border-radius:50%; height:10px; width:10px;
+  background:#a3b5bc; margin-right:14px; vertical-align:middle;
+}
+.ca-result[data-bit="1"]::before {background:#63B9AE;box-shadow:0 0 0 5px #63B9AE22}
+.ca-grid p:empty {display:none}
+@media(max-width:950px){.ca-grid{grid-template-columns:minmax(0,1fr)}}

@@ -7,15 +7,17 @@ import { sha256Hex, toQuantity } from '../core/hex.js';
 
 const targets = LIVE_EXAMPLES.map(({network,processor}) => ({network:NETWORKS[network],processor}));
 const valid = n => Number.isSafeInteger(n) && n >= 1;
-export async function readIndex(index, watch = [], search = null, fetchImpl = globalThis.fetch) {
+export async function readIndex(index, watch = [], search = null, fetchImpl = globalThis.fetch, at = null) {
   const {network:n,processor} = targets[index];
   if (!n.live || watch.length > 5 || !watch.every(valid) || (search !== null && !valid(search))) throw Error();
   const rpc = createRpcClient({url:n.defaultRpc,fetchImpl,maxCalls:32,maxRetries:0,timeoutMs:10000});
   const adapter = createTapeOutAdapter(rpc,n);
   if (await adapter.chainId() !== n.chainId) throw Error();
-  const head = await adapter.block('latest');
+  if(at!==null&&!valid(at))throw Error();
+  const head = await adapter.block(at??'latest');
+  if(at!==null && (head.number!==at||!valid(head.timestamp)||head.timestamp>Date.now()/1000+60))throw Error();
   if (!valid(head.number) || !/^0x[0-9a-f]{64}$/i.test(head.hash) ||
-      Math.abs(Date.now()/1000-head.timestamp) > n.staleAfterSeconds) throw Error();
+      (at===null && Math.abs(Date.now()/1000-head.timestamp) > n.staleAfterSeconds)) throw Error();
   const tag = toQuantity(head.number);
   const call = (to,key,param='') => ['eth_call',[{to,data:FUNCTIONS[key].sel+param},tag]];
   const required = row => { if (!row.ok) throw row.error; return row.result; };
@@ -44,7 +46,8 @@ export async function readIndex(index, watch = [], search = null, fetchImpl = gl
     if (pos >= 0) row.digest = await sha256Hex(decodeBytes(data[ids.length+pos].result,{maxLen:2097152}));
     rows.push(row);
   }
-  if ((await adapter.block(head.number)).hash !== head.hash) throw Error();
+  const confirmed=await adapter.block(head.number);
+  if (confirmed.number!==head.number||confirmed.timestamp!==head.timestamp||confirmed.hash !== head.hash) throw Error();
   return {chainId:n.chainId,block:head.number,hash:head.hash,observedAt:new Date(head.timestamp*1000).toISOString(),
     processor,implementation,factoryPinMatches:implementation===n.factoryImplementation,
     sealed:decodeBool(seal),cpuCount,nextId,rows};
@@ -88,6 +91,31 @@ export function mount(root,zh) {
   let digestId=0;
   const chips=node(panel,'div','','actions');
   const alerts=node(panel,'ol');alerts.setAttribute('aria-live','polite');
+  const archive=node(root,'article');
+  node(archive,'h2',t('Historical snapshot','历史快照'));
+  node(archive,'p',t('Read one circuit at a past block on the selected processor. Requires archive RPC support. This does not change your watchlist or verify the logic.','在所选处理器的历史区块上读取电路。需要存档节点，不更改关注列表，也不验证逻辑。'));
+  const form=node(archive,'form');
+  const fields=[t('Block number','区块编号'),t('Circuit ID','电路编号')].map(label=>{
+    const n=node(form,'input');n.placeholder=label;n.setAttribute('aria-label',label);n.required=true;n.pattern='[1-9][0-9]{0,14}';n.inputMode='numeric';return n;
+  });
+  const replay=node(form,'button',t('Read past block','读取历史区块'));
+  const record=node(archive,'pre');record.setAttribute('role','status');
+  let ticket=0;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(auto||busy||replay.disabled)return;
+    const id=++ticket;
+    replay.disabled=true;
+    const [at,circuit]=fields.map(n=>Number(n.value));
+    record.textContent=t('Reading…','读取中…');
+    try{
+      const result=await readIndex(picker.selectedIndex,[circuit],null,globalThis.fetch,at);
+      const row=result.rows.find(x=>x.id===circuit);
+      if(!row?.digest||circuit>=result.nextId)throw Error();
+      if(id===ticket)record.textContent=JSON.stringify({...result,rows:[row]},null,2);
+    }catch{if(id===ticket)record.textContent=t('Historical read unavailable. Check the block, circuit and archive support.','历史读取不可用。请检查区块、电路和存档支持。')}
+    finally{if(id===ticket)replay.disabled=auto||busy}
+  };
   const view=node(root,'article');
   let auto=false,busy=false,timer,watched,events,baseline;
   const key=()=> 'tm.radar.v1.'+targets[picker.selectedIndex].processor;
@@ -96,6 +124,7 @@ export function mount(root,zh) {
     catch{persistence.textContent=t('Changes only retained in memory.','更改仅保留在内存中。')}
   }
   function start(){
+    ticket++;record.textContent="";replay.disabled=false;
     const {network,processor}=targets[picker.selectedIndex];
     source.textContent=network.defaultRpc+' · '+processor;
     digestId++;memo.textContent='';watched=[];events=[];baseline={};
@@ -111,6 +140,7 @@ export function mount(root,zh) {
     clearTimeout(timer);
     toggle.textContent=auto?t('Stop monitoring','停止监测'):t('Start monitoring','开始监测');
     toggle.disabled=busy&&!auto;
+    if(auto||busy){ticket++;record.textContent="";replay.disabled=true}else replay.disabled=false;
     refresh.disabled=query.disabled=picker.disabled=busy;
     chips.replaceChildren();
     if(!watched.length)chips.textContent=t('Select Watch on an indexed circuit.','在已索引的电路中选择关注。');
