@@ -41,7 +41,8 @@ async function infer(provider,prompt,mode,language){
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 async function handler(req){
   const path=new URL(req.url).pathname;
-  if(path==='/health'&&req.method==='GET')return json({alive:true});
+  if(path==='/health'&&req.method==='GET')return json({alive:true,
+    revision:/^[a-f0-9]{40}$/.test(env.RAILWAY_GIT_COMMIT_SHA||'')?env.RAILWAY_GIT_COMMIT_SHA:undefined});
   if(path!=='/generate'||req.method!=='POST')return json({},404);
   const token=req.headers.get('authorization')||'';
   if(!/^Bearer [a-f0-9]{64}$/.test(token)||new Bun.CryptoHasher('sha256').update(token.slice(7)).digest('hex')!==env.PROXY_SHA256)return json({},403);

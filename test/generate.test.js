@@ -60,6 +60,16 @@ test('production proxy checks origin, rate, secret handling and fixed destinatio
   assert.equal((await send('AND')).status,429);
   const qa={mode:'answer',language:'bn'};
   assert.equal((await send('প্রশ্ন',site,qa)).status,429);
+  assert.equal((await (await send('AND')).json()).error,'limit');
+  records.clear();
+  const daily={period:Math.floor(Date.now()/86400000),n:20};
+  for(const provider of ['groq','openrouter']){
+    records.set('daily-'+provider,daily);
+    const full=await send('AND',site,{provider});
+    assert.equal(full.status,429);
+    assert.equal((await full.json()).error,provider==='groq'?'capacity':'limit');
+    assert.equal(records.get('daily-'+provider).n,20);
+  }
   records.clear();
   assert.equal((await send('api key',site,qa)).status,400);
   assert.equal((await send('x '.repeat(251),site,qa)).status,400);

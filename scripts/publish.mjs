@@ -20,6 +20,7 @@ const rewrite=s=>s
   .replaceAll('可读取 BSC · 外部操作已禁用','沙盒 · 外部操作已禁用');
 const studio=rewrite(read('src/web/studio.html')).replace('<a href="/#wallet">View wallet release status ↗</a>','<p>Wallet connections and signing paused.</p>');
 const bench=rewrite(read('src/web/index.html')).replace('<main id="main">','<main id="main"><p>Public demo · Private OS workflows require the local workbench.</p>');
+if(/^[a-f0-9]{40}$/.test(process.env.COMMIT_REF||''))write('assets/revision.txt',process.env.COMMIT_REF);
 write('index.html',studio);
 write('workbench/index.html',bench);
 write('404.html','<!doctype html><title>Not found</title><h1>404</h1><a href="/">TapeMind</a>');

@@ -53,9 +53,11 @@ export default async function generate(req,context){
     const key=await credential(store);
     const minute=Math.floor(Date.now()/60000);
     const slot=createHmac('sha256',key).update(context.ip||'unknown').digest('hex').slice(0,3);
-    if(!await reserve(store,'bucket-'+slot,minute,4)||
-       !await reserve(store,'daily-'+provider,Math.floor(minute/1440),20))
-      return reply({error:'limit'},429);
+    if(!await reserve(store,'bucket-'+slot,minute,4))return reply({error:'limit'},429);
+    // A full Groq daily budget can use the normal free-provider fallback.
+    // The second request still needs its own IP and provider reservations.
+    if(!await reserve(store,'daily-'+provider,Math.floor(minute/1440),20))
+      return reply({error:provider==='groq'?'capacity':'limit'},429);
     const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(24500),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({prompt,provider,mode,language})});
