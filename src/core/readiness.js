@@ -1,6 +1,7 @@
 // Advisory release-readiness checklist. It is advice for a human, not a gate that runs anything.
 // Items are "met", "not met", "not checked" or "advice". Nothing here can approve a release.
 
+import { NETWORKS } from './networks.js';
 import { STATUS } from './verify.js';
 
 export const GUARDIAN_NOTE = [
@@ -33,12 +34,12 @@ export function readinessChecklist(report, watch = null) {
   else if (!report) add('spec_match', 'Circuit verified against the declared spec', 'not met', 'No verification has been run.');
   else if (report.mode === 'mock') add('spec_match', 'Circuit verified against the declared spec', 'not met', `Only mock data was checked (mock outcome: ${res.mockOutcomeLabel}). A release needs a live verification.`);
   else if (report.mode === 'local') add('spec_match', 'Circuit verified against the declared spec', 'not met', 'Only a pasted netlist was simulated locally. A release needs a live verification of the deployed circuit.');
-  else if (status === STATUS.VERIFIED) add('spec_match', 'Circuit verified against the declared spec', 'met', `Verified at block ${report.chain?.block?.number} on ${report.chain?.network}.`);
+  else if (live && status === STATUS.VERIFIED) add('spec_match', 'Circuit verified against the declared spec', 'met', `Verified at block ${report.chain?.block?.number} on ${report.chain?.network}.`);
   else add('spec_match', 'Circuit verified against the declared spec', 'not met', `Latest result is ${res.statusLabel}: ${res.reason}`);
 
   const cov = report?.method?.coverage;
   if (live && cov) {
-    const exhaustive = cov.method === 'exhaustive-onchain-eval' && cov.checked === cov.total;
+    const exhaustive = cov.method === 'exhaustive-onchain-eval' && Number.isSafeInteger(cov.total) && cov.total > 0 && cov.checked === cov.total;
     add('coverage', 'Coverage is exhaustive for the input space', exhaustive ? 'met' : 'not met', cov.description);
   } else add('coverage', 'Coverage is exhaustive for the input space', 'not met', 'No live coverage yet.');
 
@@ -49,17 +50,28 @@ export function readinessChecklist(report, watch = null) {
   add('assumptions', 'Spec assumptions reviewed by a person', 'advice', assumptions.length ? `Review each assumption: ${assumptions.join(' | ')}` : 'The spec lists no assumptions. Write down what the inputs mean and who supplies them.');
 
   const impl = report?.implementation;
-  if (impl) {
-    const same = impl.circuitImplementation === impl.circuitImplementationListed && impl.processorCodeHash === impl.processorCodeHashListed;
-    add('implementation', 'Implementation matches the pinned TapeOut deployment list', same ? 'met' : 'not met', same ? 'Circuit implementation and processor proxy code match the TAP list.' : 'The deployed code differs from the pinned TAP list. Review the change before relying on this result.');
-    add('upgradeability', 'Code cannot change after verification', impl.factorySealed ? 'met' : 'not met', impl.factorySealed ? 'The factory reports it is sealed.' : 'The factory is not sealed and no independent audit is published (TAP-10). The owner can upgrade circuit code, so re-verify and keep the watcher running.');
+  const pins = NETWORKS[report?.chain?.key];
+  if (live && impl) {
+    const same = pins?.live && report.chain.reportedChainId === pins.chainId &&
+      impl.factory === pins.factory && impl.circuitBeacon === pins.circuitBeacon &&
+      ['factoryImplementation','circuitImplementation','processorCodeHash'].every(k =>
+        Boolean(pins[k]) && impl[k] === pins[k] && impl[k+'Listed'] === pins[k]);
+    add('implementation', 'Implementation matches the pinned TapeOut deployment list', same ? 'met' : 'not met', same ? 'Factory, circuit implementation and processor proxy code match the TAP list.' : 'Factory, implementation, network or proxy evidence is missing or differs from the pinned TAP list. Review the change before relying on this result.');
+    add('upgradeability', 'Factory reports sealed at verification block', pins?.live && impl.factorySealed === true ? 'met' : 'not met', pins?.live && impl.factorySealed === true ? 'The factory reports it is sealed.' : 'Factory sealing was not established. The owner can upgrade circuit code, so re-verify and keep the watcher running.');
   } else {
     add('implementation', 'Implementation matches the pinned TapeOut deployment list', 'not checked', 'No live implementation state was read.');
-    add('upgradeability', 'Code cannot change after verification', 'not checked', 'No live implementation state was read.');
+    add('upgradeability', 'Factory reports sealed at verification block', 'not checked', 'No live implementation state was read.');
   }
 
   if (watch) {
-    const st = watch.overall;
+    const obs = watch.observed;
+    const bound = live && watch.mode === 'live' && watch.network === report.chain?.key &&
+      report.subject?.processor && watch.target?.processor === report.subject.processor &&
+      watch.target.circuitId === report.subject.circuitId &&
+      obs?.blockNumber >= report.chain?.block?.number && report.netlist?.sha256 &&
+      obs?.netlistSha256 === report.netlist.sha256 &&
+      ['factoryImplementation','circuitImplementation','processorCodeHash'].every(k=>impl?.[k] && obs[k]===impl[k]);
+    const st = bound ? watch.overall : 'UNKNOWN (no matching live baseline)';
     add('watcher', 'Watcher shows no drift since verification', st === 'OK' ? 'met' : 'not met', `Latest watch at ${watch.at}: ${st}.`);
   } else add('watcher', 'Watcher shows no drift since verification', 'not checked', 'Start the watcher with this report as the baseline.');
 
@@ -72,12 +84,13 @@ export function readinessChecklist(report, watch = null) {
   add('kill_switch', 'Humans can pause or revoke at any time', 'advice', GUARDIAN_NOTE.join(' '));
   add('formal_limits', 'Understand what verification does not prove', 'advice', FORMAL_LIMITS);
 
-  const blocking = items.filter((i) => ['spec_match', 'coverage', 'netlist_binding', 'implementation', 'watcher'].includes(i.id) && i.state !== 'met');
+  const blocking = items.filter((i) => ['spec_match', 'coverage', 'netlist_binding', 'implementation', 'upgradeability', 'watcher'].includes(i.id) && i.state !== 'met');
   return {
     advisoryOnly: true,
+    blockers: blocking.map(i=>i.id),
     summary: blocking.length === 0
       ? 'The checks TapeMind can run are met. Items marked "not checked" and "advice" still need a person. This is not an approval.'
-      : `${blocking.length} check(s) TapeMind can run are not met. Do not treat this circuit as release-ready.`,
+      : `${blocking.length} check(s) TapeMind can run are not met. This is not an approval. Do not treat this circuit as release-ready.`,
     items,
   };
 }

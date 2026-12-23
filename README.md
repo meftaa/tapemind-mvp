@@ -1,5 +1,11 @@
 # TapeMind — Local Sandbox OS & Read‑Only Circuit Verifier
 
+**23 December 2026 · Local review.** [Public circuit checks](docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
+ 
+[Live BSC review and local Guardian](docs/LIVE_REVIEW.md) · Local review candidate, 23 December 2026
+ 
+[Unified workspace guide and release checks](docs/UNIFIED.md) · Local review build
+
 **22 December 2026 · Review in progress.** Do not connect a wallet or sign on the demo. The [origin warning](docs/review/metamask/UPDATE.md) is unresolved. This revision pauses wallet discovery and controls on the demo hostname and its Netlify deploy aliases. The earlier hosted build was checked separately. A Git update alone does not establish what is served.
 
 The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fields. It cannot establish the exact wallet settings. See [factory history](docs/review/factory/UPDATE.md), [BEM bridge samples](docs/review/bem/UPDATE.md), [proposed limits](docs/LIMITS_DESIGN.md) and the [mainnet decision record](MAINNET_READINESS.md). Production remains disabled.
@@ -8,7 +14,7 @@ The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fiel
 TapeMind verifies TAP‑02 NAND logic circuits against a declared spec, watches them for drift, and runs a 73‑role safety-gated pipeline, all locally and read-only. Mainnet writes, signing and payments are disabled by design. A separate **BSC Testnet-only** wallet flow (test token TMTEST, **NOT BEM**) lets the owner send user-confirmed test transfers.
 
 [![Status](https://img.shields.io/badge/status-community%20prototype-1b49c9)](#1-project-overview)
-[![Tests](https://img.shields.io/badge/tests-1118%2F1118%20passing-15803d)](#9-testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-1146%2F1146%20passing-15803d)](#9-testing-instructions)
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-Netlify-00ad9f?logo=netlify&logoColor=white)](https://tapemind-demo.netlify.app)
 [![Live actions](https://img.shields.io/badge/live%20actions-DISABLED-b91c1c)](#10-safety-boundary--security)
@@ -38,7 +44,7 @@ Verify it yourself in under a minute:
 ```bash
 git clone https://github.com/meftaa/tapemind-mvp.git
 cd tapemind-mvp
-npm test        # 1118 tests, no network needed
+npm test        # 1146 tests, no network needed
 npm start       # http://127.0.0.1:5173
 ```
 
@@ -167,7 +173,7 @@ cd tapemind-mvp
 npm start
 ```
 
-Open http://127.0.0.1:5173. There is nothing to install: the project has no dependencies.
+Open http://127.0.0.1:5173. Local core tests use Node alone. The hosted community function uses @netlify/blobs. Use Node 22.12+ and npm ci for deployment.
 
 ---
 
@@ -314,3 +320,5 @@ Released under the [MIT License](LICENSE). Copyright © 2026 MEFTA (meftaa).
 ## Circuit Studio · 23 December 2026
 
 [Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
+
+[Studio workflows](docs/STUDIO.md) adds local circuit tools, bounded live indexing and a free community board. Independent review remains outstanding.

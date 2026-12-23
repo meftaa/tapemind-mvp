@@ -6,11 +6,13 @@ import { MOCK_SCENARIOS, MOCK_PROCESSOR } from '../core/mocknode.js';
 import { EXAMPLE_SPECS, exampleSpec } from '../core/examples.js';
 import { normalizeSpec, BUILTINS } from '../core/spec.js';
 import { createSession } from '../core/session.js';
-import { verifyCircuit, verifyNetlistLocally, APP, DISCLAIMER, STATUS_LABEL, VERIFY_LIMITS } from '../core/verify.js';
+import { verifyCircuit, verifyNetlistLocally, APP, DISCLAIMER, STATUS, STATUS_LABEL, VERIFY_LIMITS } from '../core/verify.js';
 import { buildReport, renderText, reportJson } from '../core/report.js';
-import { runWatchChecks, createWatcher, WATCH_LIMITS } from '../core/watcher.js';
+import { runWatchChecks, WATCH_LIMITS } from '../core/watcher.js';
 import { readinessChecklist, GUARDIAN_NOTE, FORMAL_LIMITS } from '../core/readiness.js';
-import { hexToBytes } from '../core/hex.js';
+import { validateRpcUrl } from '../core/rpc.js';
+import { checkedAddress, checkHeader } from '../core/public-inspector.js';
+import { hexToBytes, parseUint } from '../core/hex.js';
 import { initOsUi } from './os-ui.js';
 import { initI18n, tabMeta, onLangChange, t } from './i18n.js';
 
@@ -43,7 +45,9 @@ function selectTab(tEl) {
   activeTabId = tEl.id;
   for (const x of tabs) { const on = x === tEl; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; }
   applyTabHeader(tEl.id);
-  tEl.focus();
+  if(location.hash!=='#'+tEl.id) location.hash=tEl.id;
+  $('pageTitle').tabIndex=-1;
+  $('pageTitle').focus({preventScroll:true});
   if (tEl.id === 'tab-ready') renderReadiness();
   osUi?.onTabSelected(tEl.id);
 }
@@ -99,6 +103,7 @@ function presetFor(specRef) {
   setSpecText(key ? EXAMPLE_SPECS[key] : exampleSpec(specRef));
 }
 
+const initialRpc = n => n.key === 'bsc' ? 'https://bsc-rpc.publicnode.com' : n.defaultRpc;
 function applyNetwork() {
   const n = NETWORKS[$('network').value];
   const mock = !n.live;
@@ -107,7 +112,7 @@ function applyNetwork() {
   document.querySelectorAll('.chain-only').forEach((x) => { x.hidden = source() === 'local' || mock; });
   document.querySelectorAll('.local-only').forEach((x) => { x.hidden = source() !== 'local'; });
   $('network').disabled = source() === 'local';
-  if (n.live) $('rpc').value = n.defaultRpc;
+  if (n.live) $('rpc').value = initialRpc(n);
   $('networkHint').textContent = n.live ? `${n.evidence} Addresses: ${n.addressSource}.` : 'MOCK: an in-memory fake node with fixture circuits and fake addresses. Nothing is read from any blockchain.';
   const badge = $('modeBadge');
   const label = source() === 'local' ? t('badgeSandbox') : mock ? t('badgeMock') : t('badgeLiveReadOnly');
@@ -116,28 +121,129 @@ function applyNetwork() {
 }
 const source = () => document.querySelector('input[name=source]:checked').value;
 function applyScenario() { const sc = MOCK_SCENARIOS[$('scenario').value]; presetFor(sc.spec); if (sc.spec === 'parity12') $('sampleOn').checked = false; }
-$('network').addEventListener('change', applyNetwork);
-$('scenario').addEventListener('change', applyScenario);
-document.querySelectorAll('input[name=source]').forEach((r) => r.addEventListener('change', applyNetwork));
-$('example').addEventListener('change', () => {
-  const e = LIVE_EXAMPLES[Number($('example').value)];
-  if (!e) { $('exampleHint').textContent = ''; return; }
-  $('network').value = e.network; applyNetwork();
-  $('processor').value = e.processor; $('circuitId').value = String(e.circuitId);
+function clearPreset() {
+  $('example').value = '';
+  $('exampleHint').textContent = '';
+}
+function loadExample(index) {
+  const e = LIVE_EXAMPLES[index];
+  if (!e) { clearPreset(); return; }
+  document.querySelector('input[name=source][value=chain]').checked = true;
+  $('network').value = e.network;
+  applyNetwork();
+  $('example').value = String(index);
+  $('processor').value = e.processor;
+  $('circuitId').value = String(e.circuitId);
   presetFor(e.spec);
   $('exampleHint').textContent = e.note;
+}
+$('network').addEventListener('change', () => {
+  clearPreset();
+  $('processor').value = $('circuitId').value = '';
+  applyNetwork();
 });
-$('network').value = 'bsc';
-applyNetwork();
-presetFor('NAND2');
+$('scenario').addEventListener('change', applyScenario);
+document.querySelectorAll('input[name=source]').forEach((r) => r.addEventListener('change', () => {
+  clearPreset();
+  applyNetwork();
+}));
+$('example').addEventListener('change', () => loadExample($('example').value));
+const bscIndex = LIVE_EXAMPLES.findIndex(e => e.network === 'bsc' && e.circuitId === 3151 && e.spec === 'POPCOUNT8');
+$('load3151').onclick = () => {
+  invalidateVerification();
+  loadExample(bscIndex);
+  $('maxInputs').value = String(VERIFY_LIMITS.defaultMaxInputs);
+  $('sampleOn').checked = false;
+  $('processor').focus();
+};
+loadExample(bscIndex);
+$('reviewTarget').onclick = () => selectTab($('tab-verify'));
+
+function clearIssue() {
+  $('targetIssue').hidden = true;
+  $('targetIssue').textContent = '';
+  for (const id of ['processor','circuitId','rpc']) {
+    $(id).removeAttribute('aria-invalid');
+    $(id).removeAttribute('aria-describedby');
+  }
+}
+function emit(type, detail) {
+  window.dispatchEvent(new CustomEvent(type, { detail: structuredClone(detail) }));
+}
+function publicRpc(raw) {
+  try {
+    const rpc = new URL(validateRpcUrl(raw));
+    return ['https:', 'http:'].includes(rpc.protocol) && !rpc.username && !rpc.password && !rpc.search && !rpc.hash && rpc.pathname === '/' && (raw === rpc.origin || raw === rpc.origin+'/');
+  } catch { return false; }
+}
+// Reject a mismatched height, malformed header or changing hash before displaying a match.
+function webSession(options) {
+  const s = createSession(options);
+  if (!s.network.live) return s;
+  const { adapter, network } = s;
+  const url = options.rpcUrl;
+  const rpcSource = url === network.defaultRpc ? network.rpcSource
+    : url === 'https://bsc-rpc.publicnode.com' ? 'PublicNode (BSC browser preset)' : 'User-selected endpoint';
+  const block = async n => checkHeader(await adapter.block(n),n);
+  return {
+    ...s, network:{...network,rpcSource}, adapter:{...adapter,block},
+    async confirmHeader(first) {
+      const second = await block(first.number);
+      if (second.hash !== first.hash || second.timestamp !== first.timestamp)
+        throw Error('Block changed during the check. Result discarded.');
+    }
+  };
+}
+function preflight() {
+  if (source() !== 'chain' || !NETWORKS[$('network').value].live) return true;
+  const issue = (id, key) => {
+    $(id).setAttribute('aria-invalid','true');
+    $(id).setAttribute('aria-describedby','targetIssue');
+    $('targetIssue').textContent = t(key);
+    $('targetIssue').hidden = false;
+    $(id).focus();
+    $('targetIssue').scrollIntoView({ block: 'nearest' });
+    return false;
+  };
+  try { checkedAddress($('processor').value); } catch { return issue('processor', 'vBadProcessor'); }
+  try { parseUint($('circuitId').value, { min: 1 }); } catch { return issue('circuitId', 'vBadId'); }
+  if (!publicRpc($('rpc').value.trim())) return issue('rpc','vBadRpc');
+  return true;
+}
+function updateReadiness() {
+  if (activeTabId === 'tab-ready') renderReadiness();
+}
+function invalidateVerification(message = t('vNoCurrent')) {
+  state.ctrl?.abort();
+  state.ctrl = null;
+  state.report = null;
+  $('wUseVerified').disabled = true;
+  emit('tm-verification', null);
+  setBusy(false);
+  clearIssue();
+  $('result').replaceChildren();
+  $('result').hidden = true;
+  $('resultEmpty').hidden = false;
+  $('resultEmpty').textContent = message;
+  if (state.baseline) resetWatch();
+  updateReadiness();
+}
+function editVerification(e) {
+  if (['processor','circuitId','specPreset','specText'].includes(e.target.id)) clearPreset();
+  invalidateVerification();
+}
+for (const type of ['input','change']) $('verifyForm').addEventListener(type, editVerification);
 
 // ---------- run verification ----------
 $('verifyForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  invalidateVerification();
+  if (!preflight()) return;
   const parsed = checkSpec();
   if (!parsed) { $('specText').focus(); return; }
   const ctrl = new AbortController(); state.ctrl = ctrl;
   setBusy(true);
+  $('resultEmpty').textContent = t('vRunning');
   try {
     let result, scenario = null;
     if (source() === 'local') {
@@ -146,7 +252,7 @@ $('verifyForm').addEventListener('submit', async (ev) => {
     } else {
       const net = NETWORKS[$('network').value];
       scenario = net.live ? null : $('scenario').value;
-      const s = createSession({ network: net.key, rpcUrl: net.live ? $('rpc').value.trim() : undefined, scenario, signal: ctrl.signal });
+      const s = webSession({ network: net.key, rpcUrl: net.live ? $('rpc').value.trim() : undefined, scenario, signal: ctrl.signal });
       const sampleOn = $('sampleOn').checked;
       result = await verifyCircuit({
         adapter: s.adapter, network: s.network,
@@ -156,19 +262,29 @@ $('verifyForm').addEventListener('submit', async (ev) => {
         options: {
           maxInputs: Math.min(Number($('maxInputs').value) || VERIFY_LIMITS.defaultMaxInputs, VERIFY_LIMITS.hardMaxInputs),
           sample: sampleOn ? { count: Number($('sampleCount').value), seed: Number($('sampleSeed').value) } : null,
-          signal: ctrl.signal, onProgress: progress,
+          signal: ctrl.signal, onProgress: p => { if (state.ctrl === ctrl) progress(p); },
         },
       });
+      if (net.live && result.status === STATUS.VERIFIED) await s.confirmHeader(result.block);
     }
+    if (state.ctrl !== ctrl) return;
     const pv = $('specPreset').value;
     const specRef = pv.startsWith('ex:') ? `examples/specs/${pv.slice(3)}.json` : pv.startsWith('b:') ? pv.slice(2) : null;
-    state.report = await buildReport(result, { scenario, specRef });
-    renderResult(state.report);
+    const report = await buildReport(result, { scenario, specRef });
+    if (state.ctrl !== ctrl) return;
+    renderResult(report);
+    state.report = report;
+    if (report.mode === 'live' && report.result.status === STATUS.VERIFIED) {
+      $('wUseVerified').disabled = false;
+      emit('tm-verification',report);
+    }
   } catch (e) {
-    renderError(e);
-  } finally { setBusy(false); state.ctrl = null; }
+    if (state.ctrl === ctrl) renderError(e);
+  } finally {
+    if (state.ctrl === ctrl) { setBusy(false); state.ctrl = null; updateReadiness(); }
+  }
 });
-$('cancelBtn').addEventListener('click', () => state.ctrl?.abort());
+$('cancelBtn').addEventListener('click', () => invalidateVerification(t('vCancelled')));
 function setBusy(b) { $('verifyBtn').disabled = b; $('cancelBtn').disabled = !b; $('progress').hidden = !b; if (!b) $('progressText').textContent = ''; }
 function progress(p) {
   $('progressText').textContent = p.message;
@@ -182,7 +298,7 @@ function renderError(e) {
   $('resultEmpty').hidden = true;
   const r = $('result'); r.hidden = false; r.replaceChildren(
     el('span', { class: 'status s-UNKNOWN', text: 'NOT RUN' }),
-    el('p', { class: 'reason', text: `The check could not start: ${e.message}` }),
+    el('p', { class: 'reason', text: `The check could not finish: ${e.message}` }),
   );
 }
 function renderResult(rep) {
@@ -200,7 +316,7 @@ function renderResult(rep) {
     el('button', { type: 'button', class: 'secondary', id: 'copyJson', text: 'Copy JSON' }),
     el('button', { type: 'button', class: 'secondary', id: 'dlJson', text: 'Download JSON' }),
     el('button', { type: 'button', class: 'secondary', id: 'dlText', text: 'Download text' }),
-    rep.mode !== 'local' && rep.subject?.processor ? el('button', { type: 'button', class: 'secondary', id: 'useBaseline', text: 'Use as watch baseline' }) : null,
+    rep.subject?.processor && (res.status === STATUS.VERIFIED || (rep.mode === 'mock' && res.mockOutcome === STATUS.VERIFIED)) ? el('button', { type: 'button', class: 'secondary', id: 'useBaseline', text: t('wUseVerified') }) : null,
   ));
   if (rep.counterexamples.length) {
     parts.push(el('h3', { text: `Counterexamples (${rep.counterexamples.length} shown of ${rep.mismatchCount})` }));
@@ -240,7 +356,7 @@ function renderResult(rep) {
   $('dlJson').onclick = () => download(`tapemind-report-${rep.reportSha256.slice(2, 14)}.json`, reportJson(rep), 'application/json');
   $('dlText').onclick = () => download(`tapemind-report-${rep.reportSha256.slice(2, 14)}.txt`, renderText(rep), 'text/plain');
   if ($('useBaseline')) $('useBaseline').onclick = () => useBaseline(rep);
-  r.querySelector('.status').scrollIntoView({ block: 'nearest' });
+  if (activeTabId === 'tab-verify') r.querySelector('.status').scrollIntoView({ block: 'nearest' });
 }
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -249,41 +365,174 @@ function download(name, text, type) {
 }
 
 // ---------- watcher ----------
+// Keep the interval preference only. Never persist endpoint, report or polling permission.
+const intervalKey = 'tapemind.watch.interval';
+let watchTimer = null, nextAt = 0, priorObservation = null;
+function watchInterval(value) {
+  return parseUint(value, { min: WATCH_LIMITS.minIntervalSec, max: WATCH_LIMITS.maxBackoffSec });
+}
+try { $('wInterval').value = String(watchInterval(localStorage.getItem(intervalKey))); } catch { /* default */ }
+function clearObservation() {
+  state.watch = null;
+  emit('tm-observation', null);
+  $('watchResult').replaceChildren();
+  $('watchResult').hidden = true;
+  $('watchEmpty').hidden = false;
+  updateReadiness();
+}
+function stopWatch(message = '', retain = false) {
+  clearTimeout(watchTimer);
+  state.watcher?.ctrl?.abort();
+  state.watcher = null;
+  $('wOnce').disabled = $('wStart').disabled = $('wInterval').disabled = false;
+  $('wStop').disabled = true;
+  $('wState').textContent = message;
+  if (!retain) clearObservation();
+}
+function resetWatch() {
+  state.baseline = priorObservation = null;
+  stopWatch();
+  $('baselineInfo').textContent = t('vNoBase');
+  $('wHistory').replaceChildren();
+  $('wLog').hidden = true;
+}
+for (const id of ['wProcessor','wCircuit','wRpc','wNetwork']) {
+  for (const type of ['input','change']) $(id).addEventListener(type, resetWatch);
+}
 function useBaseline(rep) {
+  if (!rep || rep !== state.report || (rep.result.status !== STATUS.VERIFIED &&
+      !(rep.mode === 'mock' && rep.result.mockOutcome === STATUS.VERIFIED))) return;
+  resetWatch();
   state.baseline = { report: rep, netlistSha256: rep.netlist?.sha256, circuitInfo: rep.circuit, circuitImplementation: rep.implementation?.circuitImplementation, factoryImplementation: rep.implementation?.factoryImplementation, processorCodeHash: rep.implementation?.processorCodeHash };
   $('wNetwork').value = rep.chain.key; applyWatchNetwork();
-  if (rep.mode === 'live') $('wRpc').value = $('rpc').value;
+  if (rep.mode === 'live') {
+    $('wRpc').value = $('rpc').value;
+    priorObservation = {blockNumber:rep.chain.block.number};
+  }
   $('wProcessor').value = rep.subject.processor; $('wCircuit').value = String(rep.subject.circuitId);
-  $('baselineInfo').textContent = `Baseline: report ${rep.reportSha256.slice(0, 18)}… at block ${rep.chain.block?.number ?? 'n/a'} (${rep.result.statusLabel}).`;
+  $('baselineInfo').textContent = t('wBound',{hash: rep.reportSha256.slice(0,18),block:rep.chain.block?.number ?? 'n/a'}) + ' · ' + rep.result.statusLabel;
   selectTab($('tab-watch'));
+  $('wOnce').focus();
 }
-function applyWatchNetwork() { const n = NETWORKS[$('wNetwork').value]; document.querySelector('.live-w').hidden = !n.live; if (n.live && !$('wRpc').value) $('wRpc').value = n.defaultRpc; if (!n.live) { $('wProcessor').value = MOCK_PROCESSOR; if (!$('wCircuit').value) $('wCircuit').value = '1'; } }
-$('wNetwork').addEventListener('change', () => { $('wRpc').value = ''; applyWatchNetwork(); });
-$('wNetwork').value = 'bsc'; applyWatchNetwork();
+function applyWatchNetwork() {
+  const n = NETWORKS[$('wNetwork').value];
+  document.querySelector('.live-w').hidden = !n.live;
+  $('wRpc').value = n.live ? initialRpc(n) : '';
+  const e = LIVE_EXAMPLES.find(item => item.network === n.key);
+  $('wProcessor').value = n.live ? (e?.processor ?? '') : MOCK_PROCESSOR;
+  $('wCircuit').value = n.live ? String(e?.circuitId ?? '') : '1';
+}
+$('wNetwork').addEventListener('change', applyWatchNetwork);
+$('wNetwork').value = 'bsc'; applyWatchNetwork(); resetWatch();
+$('wOpenVerify').onclick = () => selectTab($('tab-verify'));
+$('wUseVerified').onclick = () => useBaseline(state.report);
+$('wReady').onclick = () => selectTab($('tab-ready'));
+$('watchForm').onsubmit = e => e.preventDefault();
 
-function watchRunOnce(previous) {
-  const net = NETWORKS[$('wNetwork').value];
-  const s = createSession({ network: net.key, rpcUrl: net.live ? $('wRpc').value.trim() : undefined, scenario: net.live ? null : (state.baseline?.report?.scenario ?? null) });
-  return runWatchChecks({ adapter: s.adapter, network: s.network, target: { processor: $('wProcessor').value.trim(), circuitId: $('wCircuit').value.trim() }, baseline: state.baseline, previous });
-}
 function renderWatch(r) {
   state.watch = r;
+  emit('tm-observation', r.mode === 'live' && state.baseline?.report === state.report ? r : null);
+  updateReadiness();
   $('watchEmpty').hidden = true;
   const box = $('watchResult'); box.hidden = false;
+  const n = NETWORKS[r.network];
+  const label = n.name + ' · #' + r.target.circuitId + ' · ' + t('wBlock') + ' ' + (r.observed.blockNumber ?? '—');
+  const line = el('li', {class:'mono', text: r.at + ' · ' + label + ' · ' + r.overall});
+  $('wLog').hidden = false;
+  $('wHistory').prepend(line);
+  if ($('wHistory').childElementCount > 20) $('wHistory').lastElementChild.remove();
   box.replaceChildren(
     r.mode === 'mock' ? el('p', { class: 'mock-banner', text: 'MOCK DATA: the watcher is reading the fake node.' }) : '',
-    el('span', { class: `status w-${r.overall}`, text: `Overall: ${r.overall}` }),
-    el('p', { class: 'hint', text: `Checked at ${r.at}${r.nextDelaySec ? `; next check in ${r.nextDelaySec}s` : ''}.` }),
-    el('div', { class: 'tablewrap' }, el('table', {}, el('tbody', {}, r.checks.map((c) => el('tr', {}, el('td', {}, el('span', { class: `pill w-${c.state}`, text: c.state.replace('_', ' ') })), el('th', { scope: 'row', text: c.label }), el('td', { class: 'mono', text: c.detail })))))),
+    el('span', { class: 'status w-' + r.overall, text: r.overall }),
+    el('p', { class: 'reason', text: label }),
+    el('p', { class: 'hint', text: r.at }),
+    el('div', { class: 'tablewrap' }, el('table', {}, el('tbody', {}, r.checks.map((c) => el('tr', {}, el('td', {}, el('span', { class: 'pill w-' + c.state, text: c.state.replace('_', ' ') })), el('th', { scope: 'row', text: c.label }), el('td', { class: 'mono', text: c.detail })))))),
   );
 }
-$('wOnce').addEventListener('click', async () => { $('wOnce').disabled = true; try { renderWatch(await watchRunOnce(state.watch?.observed ?? null)); } catch (e) { $('wState').textContent = e.message; } finally { $('wOnce').disabled = false; } });
-$('wStart').addEventListener('click', () => {
-  const w = createWatcher({ runOnce: watchRunOnce, intervalSec: Number($('wInterval').value) || WATCH_LIMITS.defaultIntervalSec, onResult: renderWatch,
-    onState: (s) => { $('wState').textContent = `Watcher ${s.state}${s.reason ? ': ' + s.reason : ''}`; $('wStart').disabled = s.state === 'running'; $('wStop').disabled = s.state !== 'running'; } });
-  state.watcher = w; $('wInterval').value = String(w.intervalSec); w.start();
+function startWatch(auto) {
+  if (state.watcher || document.hidden) return;
+  const net = NETWORKS[$('wNetwork').value];
+  let processor, circuitId, seconds;
+  function issue(id,key) { $('wState').textContent = t(key); $(id).focus(); }
+  try { processor = checkedAddress($('wProcessor').value); } catch { return issue('wProcessor','vBadProcessor'); }
+  try { circuitId = parseUint($('wCircuit').value,{min:1}); } catch { return issue('wCircuit','vBadId'); }
+  const rpcUrl = net.live ? $('wRpc').value.trim() : undefined;
+  if (net.live && !publicRpc(rpcUrl)) return issue('wRpc','vBadRpc');
+  if (auto) {
+    try { seconds = watchInterval($('wInterval').value); } catch { return issue('wInterval','wRange'); }
+    try { localStorage.setItem(intervalKey, String(seconds)); } catch { /* no persistent storage */ }
+  }
+  const current = {auto,ctrl:null};
+  state.watcher = current;
+  $('wOnce').disabled = $('wStart').disabled = $('wInterval').disabled = true;
+  $('wStop').disabled = false;
+  current.tick = async () => {
+    if (state.watcher !== current || current.ctrl || document.hidden) return;
+    const ctrl = current.ctrl = new AbortController();
+    clearObservation();
+    $('wState').textContent = t('vRunning');
+    try {
+      const s = webSession({network:net.key,rpcUrl,signal:ctrl.signal,scenario:net.live?null:state.baseline?.report?.scenario});
+      let header;
+      const adapter = {...s.adapter, block: async n => (header = await s.adapter.block(n))};
+      const result = await runWatchChecks({adapter,network:s.network,target:{processor,circuitId},baseline:state.baseline,previous:priorObservation});
+      if (ctrl.signal.aborted || state.watcher !== current) return;
+      if (net.live && header && ['OK','WARNING'].includes(result.overall)) {
+        try {
+          await s.confirmHeader(header);
+          const anchor = state.baseline?.report?.chain.block;
+          if (anchor && anchor.number !== header.number) await s.confirmHeader(anchor);
+          if (anchor && anchor.number === header.number && anchor.hash !== header.hash)
+            throw Error('Baseline block hash changed.');
+          result.observed.blockHash = header.hash;
+          result.checks.push({id:'block_hash',label:'Pinned block hash',state:'OK',detail:header.hash});
+        } catch (e) {
+          result.overall = 'UNKNOWN';
+          result.rateLimited = e.kind === 'rate_limited';
+          result.checks.push({id:'block_hash',label:'Pinned block hash',state:'UNKNOWN',detail:e.message});
+        }
+        if (ctrl.signal.aborted || state.watcher !== current) return;
+        result.rpcStats = {...s.adapter.rpc.stats};
+      }
+      if (result.observed.blockNumber !== undefined && ['OK','WARNING'].includes(result.overall)) priorObservation = result.observed;
+      renderWatch(result);
+      if (!auto || result.rateLimited || !['OK','WARNING'].includes(result.overall)) {
+        stopWatch(result.rateLimited ? t('wRate') : auto ? t('wFailed') : '',true);
+        return;
+      }
+      $('wState').textContent = t('wNext',{seconds});
+      nextAt = Date.now() + seconds * 1000;
+      watchTimer = setTimeout(current.tick,seconds*1000);
+    } catch {
+      if (!ctrl.signal.aborted && state.watcher === current) stopWatch(t('wFailed'));
+    } finally { if (current.ctrl === ctrl) current.ctrl = null; }
+  };
+  nextAt = 0;
+  current.tick();
+}
+$('wOnce').onclick = () => startWatch(false);
+$('wStart').onclick = () => startWatch(true);
+$('wStop').onclick = () => stopWatch(t('wStopped'));
+document.addEventListener('visibilitychange', () => {
+  const current = state.watcher;
+  if (!current) return;
+  clearTimeout(watchTimer);
+  if (document.hidden) {
+    if (!current.auto) return stopWatch(t('wStopped'));
+    current.ctrl?.abort();
+    current.ctrl = null;
+    clearObservation();
+    $('wState').textContent = t('wPaused');
+  } else {
+    const gap = Math.max(0, nextAt-Date.now());
+    $('wState').textContent = t('wNext',{ seconds: Math.ceil(gap/1000) });
+    watchTimer = setTimeout(current.tick,gap);
+  }
 });
-$('wStop').addEventListener('click', () => state.watcher?.stop());
+window.addEventListener('pagehide', () => {
+  stopWatch(t('wStopped'));
+  if(state.ctrl) invalidateVerification(t('vCancelled'));
+});
 
 // ---------- local candidate (src/candidate, loaded on demand; local only) ----------
 $('candBtn').addEventListener('click', async () => {
@@ -336,9 +585,13 @@ function renderCandidate(a, mod) {
 
 // ---------- readiness ----------
 function renderReadiness() {
-  const c = readinessChecklist(state.report, state.watch);
+  const watch = state.report?.mode === 'live' && state.baseline?.report === state.report ? state.watch : null;
+  const c = readinessChecklist(state.report, watch);
   $('readiness').replaceChildren(
-    el('p', { class: 'reason', text: c.summary }),
+    el('strong', {text: document.documentElement.lang.startsWith('zh')?'独立验证器结果':document.documentElement.lang.startsWith('bn')?'আলাদা ভেরিফায়ারের ফলাফল':'Separate single-verifier result'}),
+    el('p', { class: 'reason', text: state.ctrl ? t('vRunning') : c.summary }),
+    ...(state.report?.implementation && state.report.implementation.factoryImplementation !== state.report.implementation.factoryImplementationListed ?
+      [el('p', { class: 'hint err', text: t('vFactoryRisk') })] : []),
     el('div', { class: 'tablewrap' }, el('table', {}, el('tbody', {}, c.items.map((i) => el('tr', {}, el('td', {}, el('span', { class: `pill r-${i.state.replace(' ', '-')}`, text: i.state.toUpperCase() })), el('th', { scope: 'row', text: i.label }), el('td', { text: i.detail })))))),
     el('h3', { text: 'Blocking policy vs emergency stop' }), ...GUARDIAN_NOTE.map((t) => el('p', { text: t })),
     el('h3', { text: 'What verification does not prove' }), el('p', { text: FORMAL_LIMITS }),
@@ -374,7 +627,8 @@ function renderReadiness() {
 // Direct links from the studio only select existing tabs.
 function openStudioLink() {
   const tab = tabs.find(item => item.id === location.hash.slice(1));
-  if (tab) selectTab(tab);
+  if (tab && activeTabId!==tab.id) selectTab(tab);
+  if(!location.hash&&activeTabId!=='tab-overview')selectTab($('tab-overview'));
 }
 window.addEventListener('hashchange', openStudioLink);
 openStudioLink();

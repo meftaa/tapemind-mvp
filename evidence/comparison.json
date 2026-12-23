@@ -1,0 +1,52 @@
+{
+  "scope": "Offline comparison only. Self-hashes do not prove origin or continuous monitoring.",
+  "blocks": [
+    140977849,
+    140978002
+  ],
+  "changes": [],
+  "observations": [
+    {
+      "digest": "0x105a06197643e268b2bf7bb44b882f367e50693e32951e3474daf924154d3c7d",
+      "block": 140977849,
+      "watch": "WARNING",
+      "subject": {
+        "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+        "circuitId": 3151
+      },
+      "decision": "BLOCKED",
+      "proposal": {
+        "action": "REVIEW_BLOCKERS",
+        "detail": "A later clean watcher observation with matching baseline is required. Factory, beacon, implementation or processor pin missing or different. Factory seal is absent or unverified. Missing checks or unresolved verifier warnings.",
+        "failedChecks": [
+          "G1.watch",
+          "G3.pins",
+          "G3.seal",
+          "G3.clean"
+        ],
+        "automaticChanges": false
+      }
+    },
+    {
+      "digest": "0x4bf74d764b4ec18c50e635b8047c5943f92fbcf5b607e0c3cb798c6a19815c74",
+      "block": 140978002,
+      "watch": "WARNING",
+      "subject": {
+        "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+        "circuitId": 3151
+      },
+      "decision": "BLOCKED",
+      "proposal": {
+        "action": "REVIEW_BLOCKERS",
+        "detail": "A later clean watcher observation with matching baseline is required. Factory, beacon, implementation or processor pin missing or different. Factory seal is absent or unverified. Missing checks or unresolved verifier warnings.",
+        "failedChecks": [
+          "G1.watch",
+          "G3.pins",
+          "G3.seal",
+          "G3.clean"
+        ],
+        "automaticChanges": false
+      }
+    }
+  ]
+}

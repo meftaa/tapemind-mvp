@@ -11,3 +11,4 @@ node_modules/
 
 # Local records for the receipt CLI
 /tools/receipt/observed.json
+/public/

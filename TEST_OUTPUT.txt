@@ -1,3 +1,8 @@
+Public checks · 23 December 2026 · local candidate
+Debian GNU/Linux 13.7 x86_64 | Node v24.24.0 | npm 11.21.3
+npm test 1146 passed, 0 failed, 0 skipped. Live observations in evidence/public-*.json.
+
+Historical runs
 TapeMind wallet evidence review | 22 Dec 2026 Dhaka | based on 0bd5102
 Debian GNU/Linux 13.7 x86_64 | Linux 6.18.64 | fresh ZIP extractions
 Node v20.20.2 / npm 10.8.2    1118 pass, 0 fail, 0 cancelled, 0 skipped
@@ -13277,3 +13282,7 @@ $ npm run wallet:tools -- check-allowlist allowlist/pending/bsc-testnet-allowlis
 exit 0 (expected 0)
 
 Studio checks, 23 December 2026. Node v24.24.0, npm 11.21.3, Debian 13.7 x86_64. 1118 passed, 0 failed. Arena, manifests, matrix and Netlify adapter passed. Production configuration exit 3. Local Chromium viewport checks at 360 and 1366 px covered map, exports, offline simulation, history, language switch and role navigation. Physical devices untested.
+
+23 December 2026 · Studio workflows. Node v24.24.0, npm 11.21.3, Debian 13.7 x86_64. 1118 core tests passed. Node studio checks passed. Chromium 360 and 1366 px integrated workflows passed. External adoption and physical phone QA unknown.
+
+Local inference revision · Debian 13.7 x86_64, Node v24.24.0 npm 11.21.3. Local Blobs restart and browser exchange checks passed. Downloaded SmolLM2 inference and a BSC monitoring summary ran in Chromium. Initial model-only XOR explanation was incorrect. Named gate definitions now use evaluated vectors. Open-ended text is unverified.

@@ -9,7 +9,7 @@ import { handleOsApi } from '../src/os/web-api.js';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ALLOWED = [join(ROOT, 'src') + sep, join(ROOT, 'examples') + sep];
 const PORT = Number(process.env.PORT ?? 5173);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export function resolvePath(urlPath) {
@@ -37,6 +37,11 @@ export function createAppServer() {
     // Browsers may omit Origin on normal navigation and same-origin reads.
     if (req.headers.origin !== undefined && req.headers.origin !== new URL('http://' + req.headers.host).origin) {
       res.writeHead(403, headers); return res.end('Same origin required.');
+    }
+    if ((req.url ?? '').split('?')[0] === '/api/chain-head') {
+      const {default:head}=await import('../netlify/functions/chain-head.mjs');
+      const reply=await head(new Request('http://localhost'+req.url,{method:req.method}));
+      res.writeHead(reply.status,{...headers,'Content-Type':TYPES['.json']});res.end(await reply.text());return;
     }
     if ((req.url ?? '').startsWith('/api/os/')) {
       try {

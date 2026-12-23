@@ -1,0 +1,11 @@
+.tm-radar article{overflow-wrap:anywhere}
+.tm-radar select{display:block;width:100%;margin:.5rem 0 1rem;background:#fff;color:inherit;font:inherit;border:1px solid #ccd9d1;border-radius:10px;min-height:46px;padding:.55rem}
+.tm-radar form,.tm-radar .radar-item{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+.tm-radar form input{flex:1 1 155px}
+.tm-radar .radar-item{border-top:1px solid #dae7e0;padding:14px 0;font-size:14px}
+.tm-radar .radar-item span{flex:auto}
+.tm-radar .radar-item code{width:100%;letter-spacing:0}
+.tm-radar .radar-warn,.tm-radar li{color:#93480a;background:#fff5dd;padding:.6rem .85rem;border-radius:10px}
+.tm-radar ol{display:grid;gap:.4rem;list-style:none;padding:0;font-size:14px}
+.tm-radar [role=status]{margin:16px 0}
+@media(max-width:540px){.tm-radar form button{width:100%}.tm-radar .radar-item button{padding:8px}.tm-radar .radar-item span{min-width:110px}}

@@ -1,0 +1,16 @@
+{
+  "chainId": 56,
+  "blockNumber": 140980283,
+  "blockHash": "0x88e1a416f0011a011127691f829ad288aca975f7090c71734f79d0bf3286e810",
+  "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+  "circuitId": 3151,
+  "input": 255,
+  "output": "8",
+  "rpc": "https://bsc-rpc.publicnode.com",
+  "quotedAt": "2026-12-23T06:55:14.219Z",
+  "gasUnits": "176258",
+  "gasPriceWei": "50000000",
+  "estimatedFeeWei": "8812900000000",
+  "estimatedFeeBnb": "0.0000088129",
+  "notice": "Estimate for one direct eval call at the verified block using a current gas price and the node’s default caller. Read-only checks paid no on-chain fee. No transaction was sent."
+}

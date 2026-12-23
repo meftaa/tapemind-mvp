@@ -1,0 +1,25 @@
+.builder .b-tools,.builder #b-bits{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.builder .b-tools{margin:12px 0}
+.builder label{margin:0}
+.builder select{min-height:44px;max-width:100%;font:inherit;color:#123d36;background:white;border:1px solid #ccd9d1;border-radius:10px;padding:6px}
+.builder button[aria-pressed=true]{background:#c1f3d2}
+.builder .b-plane{overflow:auto;max-height:410px;background-color:#113b34;background-image:radial-gradient(#2a524a 1px,transparent 1px);background-size:20px 20px;border-radius:16px}
+.builder #b-graph{display:block;user-select:none}
+.builder #b-graph path{fill:none;stroke-width:3;pointer-events:none}
+.builder #b-graph .b-1{stroke:#a3f4b9;fill:#a3f4b9}
+.builder #b-graph .b-0{stroke:#82a9a0;fill:#82a9a0}
+.builder #b-graph path.b-1,.builder #b-graph path.b-0{fill:none}
+.builder #b-graph .b-wire{stroke:#ffc184;stroke-dasharray:6 4}
+.builder #b-graph rect{fill:#23564e;stroke:#66968b;stroke-width:1.5}
+.builder #b-graph [data-gate]{cursor:move;touch-action:none}
+.builder #b-graph .chosen{stroke:#ffba80;stroke-width:3}
+.builder #b-graph circle{cursor:crosshair;touch-action:none;stroke-width:2}
+.builder #b-graph circle:hover{stroke:#fff}
+.builder #b-graph text{font:600 13px monospace;fill:white;text-anchor:middle;pointer-events:none}
+.builder #b-info{color:#87390f}
+.builder #b-score{font-weight:650;background:#e4f7ed;padding:12px;border-radius:12px;margin:14px 0}
+.builder #b-rows{max-height:370px;overflow:auto}
+.builder table{font:14px monospace;text-align:center;width:100%}
+.builder th{position:sticky;top:0;background:white;padding:10px 0}
+.builder #b-rows button{font-family:monospace}
+@media(max-width:480px){.builder article{padding:12px}.builder .b-tools button{padding:9px}.builder .b-plane{max-height:330px}}

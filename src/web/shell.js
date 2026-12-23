@@ -1,0 +1,427 @@
+import { chainBar, mountInspector } from './public-inspector.js';
+import { icon } from './icons.js';
+// Shared navigation. Keep the two runtimes isolated and preserve their public URLs.
+const $ = (s) => document.querySelector(s);
+const os = !!$('.app-shell');
+const read = (k) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const save = (k, v) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {}
+};
+const language =
+  new URLSearchParams(location.search).get('lang') || read('tapemind_lang');
+const lang = ['zh', 'bn'].includes(language) ? language : 'en';
+save('tapemind_lang', lang);
+const t = (en, zh, bn) => (lang === 'zh' ? zh : lang === 'bn' ? bn : en);
+const groups = [
+  t('Workspace', '工作区', 'কর্মস্থান'),
+  t('System', '系统', 'সিস্টেম'),
+  t('Account', '账户', 'অ্যাকাউন্ট'),
+];
+const routes = [
+  ['home', 'Overview', '总览', 'সারাংশ'],
+  ['studio', 'Circuit Studio', '电路工作室', 'সার্কিট স্টুডিও'],
+  ['copilot', 'Copilot', '智能助手', 'কোপাইলট'],
+  ['builder', 'Builder', '构建器', 'বিল্ডার'],
+  ['radar', 'Radar', '雷达', 'রাডার'],
+  ['explore', 'Explore', '探索', 'অনুসন্ধান'],
+  ['community', 'Community', '社区', 'কমিউনিটি'],
+  ['activity', 'Activity', '活动', 'কার্যক্রম'],
+  ['tab-overview', 'TapeMind OS', '操作系统', 'TapeMind OS'],
+  ['tab-demo', 'Gate control', '关卡控制', 'গেট নিয়ন্ত্রণ'],
+  ['tab-gate3', 'Guardian', '守护', 'গার্ডিয়ান'],
+  ['tab-gate4', 'Execution', '模拟执行', 'সিমুলেশন'],
+  ['tab-gate5', 'Learning', '学习', 'শিক্ষণ'],
+  ['tab-workflow', 'Workflow', '工作流', 'কর্মপ্রবাহ'],
+  ['tab-roles', 'Role units', '角色单元', 'ভূমিকা'],
+  ['tab-arena', 'Arena', '擂台', 'এরিনা'],
+  ['tab-qualify', 'Qualification', '资格验证', 'যোগ্যতা'],
+  ['tab-verify', 'Verification', '验证', 'যাচাই'],
+  ['tab-watch', 'Watch', '监测', 'নজরদারি'],
+  ['tab-candidate', 'Candidate', '候选电路', 'প্রার্থী'],
+  ['tab-ready', 'Release readiness', '发布准备', 'প্রকাশ প্রস্তুতি'],
+  ['tab-limits', 'Limits & sources', '限制和来源', 'সীমা ও উৎস'],
+  ['wallet', 'Wallet', '钱包', 'ওয়ালেট'],
+  ['settings', 'Settings', '设置', 'সেটিংস'],
+];
+const entries = routes.map(([id, ...names], i) => ({
+  id,
+  label: t(...names),
+  group: i < 8 ? 0 : i < 22 ? 1 : 2,
+}));
+function node(parent, tag, cls = '', label = '') {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = label;
+  parent.append(e);
+  return e;
+}
+function button(parent, label, fn) {
+  const b = node(parent, 'button', '', label);
+  b.type = 'button';
+  b.onclick = fn;
+  return b;
+}
+function link(parent, id, label, cls = '') {
+  const a = node(
+    parent,
+    'a',
+    cls,
+    label || entries.find((r) => r.id === id).label,
+  );
+  const target = id.startsWith('tab-');
+  a.href =
+    (target === os
+      ? ''
+      : '/src/web/' + (target ? 'index' : 'studio') + '.html?lang=' + lang) +
+    '#' +
+    id;
+  a.dataset.dest = id;
+  if (cls !== 'tm-brand') a.prepend(icon(id));
+  return a;
+}
+const shell = node(document.body, 'div', 'tm-ui');
+document.body.prepend(shell);
+const rail = node(shell, 'aside', 'tm-rail');
+const brand = link(rail, 'home', 'TapeMind', 'tm-brand');
+const bar = node(shell, 'div', 'tm-bar');
+const fold = button(bar, '', () => {
+  document.body.classList.toggle('tm-slim');
+  save('tm.slim', String(document.body.classList.contains('tm-slim')));
+});
+fold.append(icon('panel'));
+fold.setAttribute('aria-label', t('Toggle sidebar', '切换侧栏', 'সাইডবার'));
+document.body.classList.toggle('tm-slim', read('tm.slim') === 'true');
+const crumb = node(bar, 'strong');
+const search = button(bar, t('Search', '搜索', 'খুঁজুন') + '  ⌘ K', () =>
+  open(true),
+);
+search.setAttribute('aria-label', t('Search', '搜索', 'খুঁজুন'));
+search.prepend(icon('search'));
+const locale = node(bar, 'select');
+locale.setAttribute('aria-label', 'Language');
+for (const [v, s] of [
+  ['en', 'EN'],
+  ['zh', '中文'],
+  ['bn', 'বাংলা'],
+])
+  locale.add(new Option(s, v));
+locale.value = lang;
+locale.onchange = () => {
+  save('tapemind_lang', locale.value);
+  location.search = '?lang=' + locale.value;
+};
+const theme = button(bar, '', () =>
+  paint(document.documentElement.dataset.theme !== 'dark'),
+);
+function paint(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  theme.replaceChildren(icon(dark ? 'sun' : 'moon'));
+  theme.title = t('Switch theme', '切换主题', 'থিম বদলান');
+  theme.setAttribute('aria-label', theme.title);
+  save('tm.theme', dark ? 'dark' : 'light');
+}
+paint(read('tm.theme') === 'dark');
+const dock = node(shell, 'div', 'tm-dock');
+for (const [id, name] of [
+  ['home', t('Home', '首页', 'হোম')],
+  ['studio', t('Studio', '工作室', 'স্টুডিও')],
+  ['copilot'],
+  ['tab-overview', 'OS'],
+])
+  link(dock, id, name);
+button(dock, t('More', '更多', 'আরও'), () => open(false)).prepend(icon('more'));
+const dialog = node(shell, 'dialog', 'tm-dialog');
+dialog.setAttribute('aria-label', search.textContent);
+const row = node(dialog, 'div', 'tm-row');
+const input = node(row, 'input');
+input.type = 'search';
+input.placeholder = t(
+  'Find tools, roles or saved cases',
+  '搜索工具、角色或记录',
+  'টুল, ভূমিকা বা রেকর্ড খুঁজুন',
+);
+input.setAttribute('aria-label', input.placeholder);
+button(row, t('Close', '关闭', 'বন্ধ'), () => dialog.close()).prepend(
+  icon('close'),
+);
+chainBar(dialog, t);
+const hits = node(dialog, 'div', 'tm-hits');
+let roles = [];
+function saved() {
+  try {
+    return JSON.parse(read('tm.studio.v1'))
+      .filter(
+        (c) =>
+          c &&
+          [c.x, c.y].every((x) => Number.isInteger(x) && x >= 0 && x <= 15) &&
+          ['mux-chain', 'borrow-ripple'].includes(c.id),
+      )
+      .slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+function links(parent, q = '') {
+  parent.replaceChildren();
+  for (const [i, r] of entries.entries()) {
+    if (!q && [0, 8, 22].includes(i))
+      node(parent, 'div', 'tm-label', groups[r.group]);
+    if (![r.label, r.id, ...routes[i]].join(' ').toLowerCase().includes(q))
+      continue;
+    const a = link(parent, r.id, r.label);
+    a.title = r.label;
+    a.setAttribute('aria-label', r.label);
+  }
+  if (!q) return;
+  for (const r of roles) {
+    if (![r.key, r.name, r.id].join(' ').toLowerCase().includes(q)) continue;
+    const a = link(parent, 'tab-roles', r.id + ' · ' + r.name);
+    a.href =
+      '/src/web/index.html?lang=' +
+      lang +
+      '&role=' +
+      encodeURIComponent(r.key) +
+      '#tab-roles';
+  }
+  for (const [i, c] of saved().entries()) {
+    const label = c.id + ' · ' + c.x + ' / ' + c.y;
+    if (label.includes(q))
+      link(parent, 'activity', label).href =
+        '/src/web/studio.html?lang=' + lang + '&case=' + i + '#activity';
+  }
+  if (!parent.childElementCount)
+    node(parent, 'p', '', t('No matches', '无结果', 'কিছু পাওয়া যায়নি'));
+}
+links(rail.appendChild(document.createElement('div')));
+function open(query) {
+  input.value = '';
+  links(hits);
+  dialog.showModal();
+  if (query) input.focus();
+  else hits.querySelector('a').focus();
+  if (!roles.length)
+    fetch('/api/os/roles')
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.roles)) {
+          roles = d.roles;
+          if (input.value) input.oninput();
+        }
+      })
+      .catch(() => {});
+}
+hits.onclick = (e) => {
+  if (e.target.closest('a')) dialog.close();
+};
+input.oninput = () => links(hits, input.value.trim().toLowerCase());
+input.onkeydown = (e) => {
+  if (e.key === 'Enter') hits.querySelector('a')?.click();
+};
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    open(true);
+  }
+});
+function sync() {
+  const active =
+    entries.find((r) => r.id === location.hash.slice(1)) || entries[os ? 8 : 0];
+  crumb.textContent = active.label;
+  document.title = active.label + ' · TapeMind';
+  for (const a of shell.querySelectorAll('[data-dest]')) {
+    if (a.dataset.dest === active.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  rail
+    .querySelector('div a[aria-current]')
+    ?.scrollIntoView({ block: 'nearest' });
+}
+window.addEventListener('hashchange', sync);
+if (os) {
+  if (document.documentElement.lang.split('-')[0] !== lang)
+    document.querySelector('.lang-btn[data-lang="' + lang + '"]')?.click();
+  const role = new URLSearchParams(location.search).get('role');
+  if (role && location.hash === '#tab-roles') {
+    $('#roleSearch').value = role;
+    $('#roleSearch').dispatchEvent(new Event('input'));
+  }
+} else {
+  for (const [id, key] of Object.entries({
+    build: 'verify',
+    report: 'download',
+    app: 'download',
+    save: 'save',
+    'edit-design': 'builder',
+  })) {
+    $('#' + id)?.prepend(icon(key));
+  }
+  for (const a of document.querySelectorAll('#tools a'))
+    a.prepend(icon(a.hash.slice(1)));
+  const home = $('#home'),
+    settings = $('#settings');
+  const hero = node(home, 'div', 'tm-hero');
+  node(
+    hero,
+    'small',
+    '',
+    'TAPEMIND   /   ' + t('LOCAL WORKSPACE', '本地工作区', 'স্থানীয় কর্মস্থান'),
+  );
+  node(hero, 'h1', '', t('Circuit workspace', '电路工作区', 'সার্কিট কর্মস্থান'));
+  node(
+    hero,
+    'p',
+    '',
+    t(
+      'Build a rule, test every input and inspect the evidence.',
+      '构建规则，测试每个输入并检查证据。',
+      'নিয়ম তৈরি করুন, প্রতিটি ইনপুট পরীক্ষা করুন ও প্রমাণ দেখুন।',
+    ),
+  );
+  link(hero, 'studio', t('Open Studio  →', '打开工作室  →', 'স্টুডিও খুলুন  →'));
+  link(hero, 'builder');
+  link(hero, 'tab-verify', t('Check a circuit', '验证电路', 'সার্কিট যাচাই'));
+  const grid = node(home, 'div', 'tm-grid');
+  const status = node(grid, 'article'),
+    runs = node(grid, 'article');
+  node(status, 'h2', '', t('System status', '系统状态', 'সিস্টেমের অবস্থা'));
+  const state = node(status, 'p');
+  state.setAttribute('role', 'status');
+  const counts = node(status, 'div', 'tm-counts');
+  const gates = node(home, 'article');
+  node(gates, 'h2', '', t('Gate control', '关卡控制', 'গেট নিয়ন্ত্রণ'));
+  const gateGrid = node(gates, 'div', 'tm-gates');
+  const ids = [
+    'tab-demo',
+    'tab-verify',
+    'tab-arena',
+    'tab-gate3',
+    'tab-gate4',
+    'tab-gate5',
+  ];
+  for (const [i, id] of ids.entries()) {
+    const a = link(gateGrid, id);
+    a.prepend(
+      node(document.createDocumentFragment(), 'small', '', 'G' + i + ' ↗'),
+    );
+  }
+  node(
+    gates,
+    'p',
+    '',
+    t(
+      'Sandbox tools · Release decisions require review.',
+      '沙盒工具 · 发布决策需要审核。',
+      'স্যান্ডবক্স টুল · প্রকাশের আগে পর্যালোচনা প্রয়োজন।',
+    ),
+  );
+  link(gates, 'tab-ready');
+  const refresh = button(status, t('Refresh', '刷新', 'রিফ্রেশ'), async () => {
+    refresh.disabled = true;
+    counts.replaceChildren();
+    state.textContent = '…';
+    try {
+      const res = await fetch('/api/os/overview', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (
+        data.environment !== 'sandbox' ||
+        data.liveActions !== 'DISABLED' ||
+        !Number.isInteger(data.counts.roles)
+      )
+        throw Error();
+      state.textContent =
+        t(
+          'Sandbox · Live actions disabled',
+          '沙盒 · 实时操作已禁用',
+          'স্যান্ডবক্স · লাইভ কাজ বন্ধ',
+        ) +
+        ' · ' +
+        new Date().toLocaleTimeString(lang);
+      link(counts, 'tab-roles', data.counts.roles + ' ' + entries[14].label);
+      for (const [name, count] of Object.entries(data.counts.byMode))
+        node(counts, 'div', '', name + ' · ' + count);
+    } catch {
+      state.textContent = t('Status unavailable', '状态不可用', 'অবস্থা অজানা');
+    } finally {
+      refresh.disabled = false;
+    }
+  });
+  refresh.prepend(icon('refresh'));
+  refresh.click();
+  chainBar(status, t);
+  function recent() {
+    runs.replaceChildren();
+    node(runs, 'h2', '', entries[7].label);
+    const list = saved();
+    if (!list.length)
+      node(
+        runs,
+        'p',
+        '',
+        t(
+          'No saved simulations yet.',
+          '尚无保存的模拟。',
+          'এখনও কোনো সিমুলেশন সংরক্ষিত নেই।',
+        ),
+      );
+    for (const [i, c] of list.slice(0, 3).entries()) {
+      const a = link(
+        runs,
+        'activity',
+        c.id + '  ·  ' + c.x + ' / ' + c.y,
+        'tm-case',
+      );
+      a.onclick = (e) => {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent('tm-case', { detail: i }));
+      };
+    }
+    link(runs, 'activity', entries[7].label + ' →');
+  }
+  recent();
+  window.addEventListener('hashchange', recent);
+  node(settings, 'h1', '', entries[23].label);
+  if (lang === 'bn')
+    node(settings, 'p', '', 'স্টুডিওর কিছু টুল ইংরেজিতে দেখানো হয়।');
+  node(
+    settings,
+    'p',
+    '',
+    t(
+      'Theme and language are stored in this browser. Saved simulations stay on this device.',
+      '主题、语言和模拟保存在此浏览器中。',
+      'থিম, ভাষা এবং সিমুলেশন এই ব্রাউজারে থাকে।',
+    ),
+  );
+  button(settings, theme.title, () => theme.click());
+  link(settings, 'tab-limits');
+  link(settings, 'activity');
+  if (lang === 'bn') node(bar, 'span', 'tm-fallback', 'EN');
+}
+sync();
+
+if (os) {
+  import('./live-review.js')
+    .then((m) => m.mountReview(t))
+    .catch(() => {
+      const note = document.createElement('p');
+      note.textContent = t(
+        'Live review unavailable. Reference locked.',
+        '核查不可用。',
+        'যাচাই অনুপলব্ধ।',
+      );
+      $('#main').prepend(note);
+    });
+}
+if (os) mountInspector(t);

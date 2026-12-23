@@ -1,7 +1,7 @@
 # Netlify deploy for the TapeMind web workbench (read-only local-sandbox demo).
 [build]
-  publish = "."
-  command = ""
+  publish = "public"
+  command = "node scripts/publish.mjs"
 
 [functions]
   directory = "netlify/functions"

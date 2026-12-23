@@ -39,5 +39,11 @@
     "wallet:tools": "node scripts/wallet-tools.js",
     "receipt:replay": "node tools/receipt/receipt.mjs --replay",
     "test:receipt": "node --test tools/receipt/receipt.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "3.8.1"
   }
 }

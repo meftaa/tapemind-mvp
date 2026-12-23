@@ -1,5 +1,7 @@
 # Implementation summary
 
+**23 December 2026 · Local review.** [Public circuit checks](docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
+
 **22 December 2026 · Review in progress.** Do not connect a wallet or sign on the demo. The [origin warning](docs/review/metamask/UPDATE.md) is unresolved. This revision pauses wallet discovery and controls on the demo hostname and its Netlify deploy aliases. The earlier hosted build was checked separately. A Git update alone does not establish what is served.
 
 The [type-2 receipt replay](tools/receipt/README.md) matches the public fee fields. It cannot establish the exact wallet settings. See [factory history](docs/review/factory/UPDATE.md), [BEM bridge samples](docs/review/bem/UPDATE.md), [proposed limits](docs/LIMITS_DESIGN.md) and the [mainnet decision record](MAINNET_READINESS.md). Production remains disabled.
@@ -236,3 +238,9 @@ See the layout in `README.md`. Core logic is in `src/core/` (about 2,000 lines),
 ## Circuit Studio · 23 December 2026
 
 [Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
+
+[Studio workflows](docs/STUDIO.md) adds local circuit tools, bounded live indexing and a free community board. Independent review remains outstanding.
+
+## BSC review · 23 December 2026
+
+See [the inspection guide](docs/LIVE_REVIEW.md) and bundled evidence for the local review candidate. Historical test counts refer to earlier packages.

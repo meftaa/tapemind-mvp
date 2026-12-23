@@ -1,5 +1,7 @@
 # Defect ledger (TapeMind OS local build)
 
+**23 December 2026 · Local review.** [Public circuit checks](../docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
+
 ## Current disposition · 22 December 2026, Dhaka
 
 | Reference | Change and evidence | Remaining limit |
@@ -85,3 +87,9 @@ See [`WALLET.md`](WALLET.md) and [`WALLET_TESTNET.md`](WALLET_TESTNET.md). Statu
 ## Circuit Studio · 23 December 2026
 
 [Studio guide](STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
+
+[Studio workflows](STUDIO.md) adds local circuit tools, bounded live indexing and a free community board. Independent review remains outstanding.
+
+## 23 December 2026 · Local evidence update
+
+[Live inspection scope and limits](LIVE_REVIEW.md). Two BSC observations matched #3151. The factory pin mismatch and unsealed status still block the local reference. No external release.

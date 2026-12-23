@@ -1,4 +1,4 @@
-export const translations={
+export const translations={'Copilot':'助手','Builder':'编辑器','Radar':'雷达','Community':'社区',
  'Studio':'工作室','Explore':'探索','Activity':'记录','Wallet':'钱包',
  '01 / CIRCUIT LAB':'01 / 电路实验室','Payment rule studio':'支付规则工作室',
  'Set a limit, test the circuit and export a working simulator.':'设置上限，测试电路并导出可运行的模拟器。',

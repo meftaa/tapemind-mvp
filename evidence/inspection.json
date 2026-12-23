@@ -1,0 +1,1026 @@
+{
+  "format": "tapemind-inspection/1",
+  "createdAt": "2026-12-23T06:36:59.780Z",
+  "review": {
+    "format": "tapemind-bsc-review/1",
+    "status": "MATCH",
+    "startedAt": "2026-12-23T06:36:22.721Z",
+    "endpoints": [
+      "https://bsc-dataseed.bnbchain.org",
+      "https://bsc-rpc.publicnode.com"
+    ],
+    "block": {
+      "number": 140977849,
+      "timestamp": 1798007782,
+      "hash": "0x1812e06f4847341364d0f18e54b491deaca9ec94ab2ab9426f4eae1fcff9d5d0"
+    },
+    "reports": [
+      {
+        "format": "tapemind-report/1",
+        "tool": {
+          "name": "TapeMind Verifier",
+          "version": "0.1.0"
+        },
+        "createdAt": "2026-12-23T06:36:51.249Z",
+        "banner": null,
+        "disclaimer": "This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.",
+        "result": {
+          "status": "VERIFIED_AGAINST_SPEC",
+          "statusLabel": "VERIFIED AGAINST SPEC",
+          "reason": "All 256 input combinations match the spec on-chain at block 140977849, and a local TAP-02 simulation of the netlist (sha256 0x37527bf7d0d74e51…) reproduces every output."
+        },
+        "mode": "live",
+        "scenario": null,
+        "chain": {
+          "network": "BNB Smart Chain",
+          "key": "bsc",
+          "expectedChainId": 56,
+          "reportedChainId": 56,
+          "block": {
+            "number": 140977849,
+            "timestamp": 1798007782,
+            "time": "2026-12-23T06:36:22.000Z",
+            "hash": "0x1812e06f4847341364d0f18e54b491deaca9ec94ab2ab9426f4eae1fcff9d5d0",
+            "tag": "0x86726b9",
+            "ageSeconds": 8
+          },
+          "rpc": "https://bsc-dataseed.bnbchain.org",
+          "rpcSource": "https://bsc-dataseed.bnbchain.org",
+          "addressSource": "https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)",
+          "evidence": "TAP-02 states its encoding, evaluation semantics and read-only functions were confirmed read-only against this chain on 2026-09-29."
+        },
+        "subject": {
+          "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+          "circuitId": 3151
+        },
+        "circuit": {
+          "nIn": 8,
+          "nOut": 4,
+          "nState": 0,
+          "gateCount": 55,
+          "processorName": "TapeOut",
+          "owner": "0x0c03188fe395fffc27dd2c13ba7c91a03faade7d"
+        },
+        "implementation": {
+          "factory": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "factoryImplementation": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "factoryImplementationListed": "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422",
+          "factorySealed": false,
+          "circuitBeacon": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+          "circuitImplementation": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "circuitImplementationListed": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "processorCodeHash": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992",
+          "processorCodeHashListed": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992",
+          "source": "https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)"
+        },
+        "netlist": {
+          "bytes": 385,
+          "sha256": "0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6",
+          "hex": "0x000000020000030000000200000a0000000300000a0000000b00000c0000000d0000040000000d00000e0000000400000e0000000f0000100000000a00000e000000050000060000000500001300000006000013000000140000150000001600000700000016000017000000070000170000001800001900000013000017000000080000090000000800001c0000000900001c0000001d00001e0000001c00001c0000001100001a000000110000210000001a000021000000220000230000002400001f000000240000250000001f00002500000026000027000000210000250000001200001b0000001200002a0000001b00002a0000002b00002c0000002d0000200000002d00002e0000002000002e0000002f0000300000002a00002e00000029000031000000290000330000003100003300000034000035000000330000330000003200003700000032000038000000370000380000003900003a0000003800003800000026000027000000340000350000003900003a00000038000038",
+          "hashNote": "SHA-256 of the raw bytes returned by netlist(id) at the pinned block. REF sub-circuits are hashed separately under refs.",
+          "decoded": {
+            "nand": 55,
+            "latch": 0,
+            "ref": 0,
+            "nState": 0,
+            "gatesIncludingRefs": 55,
+            "tap02": "TAP-02 Draft (2026-10-04)"
+          },
+          "refs": []
+        },
+        "spec": {
+          "name": "POPCOUNT8",
+          "sha256": "0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0",
+          "document": {
+            "format": "tapemind-spec/1",
+            "name": "POPCOUNT8",
+            "description": "Counts the 1 bits among 8 inputs; 4-bit result, LSB first.",
+            "kind": "combinational",
+            "inputs": [
+              "in0",
+              "in1",
+              "in2",
+              "in3",
+              "in4",
+              "in5",
+              "in6",
+              "in7"
+            ],
+            "outputs": [
+              "count0",
+              "count1",
+              "count2",
+              "count3"
+            ],
+            "definition": {
+              "type": "builtin",
+              "id": "POPCOUNT8"
+            },
+            "inputSemantics": {
+              "in0": "input bit 0",
+              "count0": "least significant output bit"
+            },
+            "assumptions": []
+          }
+        },
+        "method": {
+          "coverage": {
+            "method": "exhaustive-onchain-eval",
+            "checked": 256,
+            "total": 256,
+            "description": "Exhaustive: all 256 input combinations evaluated on-chain at block 140977849."
+          },
+          "differential": {
+            "status": "agree",
+            "checked": 256,
+            "agreed": 256,
+            "disagreements": []
+          },
+          "evaluation": "eth_call eval(id, inputs) at the pinned block, read-only; outputs compared bit by bit with the spec; netlist(id) decoded and simulated locally with TAP-02 rules for cross-check"
+        },
+        "checks": [
+          {
+            "id": "chain_id",
+            "label": "Chain ID",
+            "status": "pass",
+            "detail": "eth_chainId = 56"
+          },
+          {
+            "id": "freshness",
+            "label": "Block freshness",
+            "status": "pass",
+            "detail": "pinned block 140977849, 8s old"
+          },
+          {
+            "id": "registered",
+            "label": "Processor registered with factory",
+            "status": "pass",
+            "detail": "factory 0x68224f668083c29e9800be2a646d42d18cedf7e2.isCPU(0xb1024b89886b9a34aa4ff5f31c411d708b20a14c) = true",
+            "source": "TapeKit SPEC B.1"
+          },
+          {
+            "id": "circuit_impl",
+            "label": "Circuit implementation matches pinned list",
+            "status": "pass",
+            "detail": "beacon.implementation() = 0x8e1d125def6d3826c278299273a0760d47626068; listed 0x8e1d125def6d3826c278299273a0760d47626068"
+          },
+          {
+            "id": "proxy_code",
+            "label": "Processor proxy code hash matches pinned list",
+            "status": "pass",
+            "detail": "keccak256(code) = 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992; listed 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992"
+          },
+          {
+            "id": "factory_impl",
+            "label": "Factory implementation matches pinned list",
+            "status": "warn",
+            "detail": "ERC-1967 slot = 0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4; listed 0xa68ccf4931d98ad0a4be15ee40542edc0dec6422"
+          },
+          {
+            "id": "factory_sealed",
+            "label": "Factory sealed (no further upgrades)",
+            "status": "warn",
+            "detail": "isSealed() = false: the factory owner can still upgrade circuit code"
+          },
+          {
+            "id": "netlist_decode",
+            "label": "Netlist decodes and is well-formed (TAP-02 §3)",
+            "status": "pass",
+            "detail": "55 NAND, 0 LATCH, 0 REF"
+          },
+          {
+            "id": "metadata_consistency",
+            "label": "circuitInfo matches decoded netlist",
+            "status": "pass",
+            "detail": "circuitInfo nState=0, gateCount=55; decoded nState=0, gates=55"
+          },
+          {
+            "id": "dimensions",
+            "label": "Spec dimensions match circuit",
+            "status": "pass",
+            "detail": "8 in / 4 out"
+          },
+          {
+            "id": "spec_match",
+            "label": "On-chain outputs match spec",
+            "status": "pass",
+            "detail": "256 of 256 checked inputs match"
+          },
+          {
+            "id": "differential",
+            "label": "Local TAP-02 simulation of fetched netlist agrees with on-chain eval()",
+            "status": "pass",
+            "detail": "256/256 agree"
+          }
+        ],
+        "counterexamples": [],
+        "mismatchCount": 0,
+        "warnings": [
+          "The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).",
+          "The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only."
+        ],
+        "errors": [],
+        "rpcStats": {
+          "requests": 45,
+          "calls": 269,
+          "batches": 32,
+          "retries": 0,
+          "errors": 0,
+          "rateLimited": false
+        },
+        "timing": {
+          "startedAt": "2026-12-23T06:36:30.411Z",
+          "finishedAt": "2026-12-23T06:36:51.249Z"
+        },
+        "reproduce": "node bin/tapemind.js verify --network bsc --processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c --circuit 3151 --spec examples/specs/popcount8.json",
+        "reproduceNote": "Run in the project folder. The spec file must hash to 0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0. A re-run reads the latest block, not block 140977849.",
+        "notPublished": "This report was not published on-chain or anywhere else by TapeMind.",
+        "reportSha256": "0x3cab223270f40921b5c9d5cd8d6ecfa8fbbb8d7568557239256ad3310fb62c48"
+      },
+      {
+        "format": "tapemind-report/1",
+        "tool": {
+          "name": "TapeMind Verifier",
+          "version": "0.1.0"
+        },
+        "createdAt": "2026-12-23T06:36:36.848Z",
+        "banner": null,
+        "disclaimer": "This tool checks stated properties under stated assumptions. It does not guarantee that a policy is correct, external data is true, or an application/wallet is secure.",
+        "result": {
+          "status": "VERIFIED_AGAINST_SPEC",
+          "statusLabel": "VERIFIED AGAINST SPEC",
+          "reason": "All 256 input combinations match the spec on-chain at block 140977849, and a local TAP-02 simulation of the netlist (sha256 0x37527bf7d0d74e51…) reproduces every output."
+        },
+        "mode": "live",
+        "scenario": null,
+        "chain": {
+          "network": "BNB Smart Chain",
+          "key": "bsc",
+          "expectedChainId": 56,
+          "reportedChainId": 56,
+          "block": {
+            "number": 140977849,
+            "timestamp": 1798007782,
+            "time": "2026-12-23T06:36:22.000Z",
+            "hash": "0x1812e06f4847341364d0f18e54b491deaca9ec94ab2ab9426f4eae1fcff9d5d0",
+            "tag": "0x86726b9",
+            "ageSeconds": 8
+          },
+          "rpc": "https://bsc-rpc.publicnode.com",
+          "rpcSource": "https://bsc-rpc.publicnode.com",
+          "addressSource": "https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)",
+          "evidence": "TAP-02 states its encoding, evaluation semantics and read-only functions were confirmed read-only against this chain on 2026-09-29."
+        },
+        "subject": {
+          "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+          "circuitId": 3151
+        },
+        "circuit": {
+          "nIn": 8,
+          "nOut": 4,
+          "nState": 0,
+          "gateCount": 55,
+          "processorName": "TapeOut",
+          "owner": "0x0c03188fe395fffc27dd2c13ba7c91a03faade7d"
+        },
+        "implementation": {
+          "factory": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "factoryImplementation": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "factoryImplementationListed": "0xa68ccf4931d98ad0a4be15ee40542edc0dec6422",
+          "factorySealed": false,
+          "circuitBeacon": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+          "circuitImplementation": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "circuitImplementationListed": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "processorCodeHash": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992",
+          "processorCodeHashListed": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992",
+          "source": "https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md (Deployments) and https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md (Deployments)"
+        },
+        "netlist": {
+          "bytes": 385,
+          "sha256": "0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6",
+          "hex": "0x000000020000030000000200000a0000000300000a0000000b00000c0000000d0000040000000d00000e0000000400000e0000000f0000100000000a00000e000000050000060000000500001300000006000013000000140000150000001600000700000016000017000000070000170000001800001900000013000017000000080000090000000800001c0000000900001c0000001d00001e0000001c00001c0000001100001a000000110000210000001a000021000000220000230000002400001f000000240000250000001f00002500000026000027000000210000250000001200001b0000001200002a0000001b00002a0000002b00002c0000002d0000200000002d00002e0000002000002e0000002f0000300000002a00002e00000029000031000000290000330000003100003300000034000035000000330000330000003200003700000032000038000000370000380000003900003a0000003800003800000026000027000000340000350000003900003a00000038000038",
+          "hashNote": "SHA-256 of the raw bytes returned by netlist(id) at the pinned block. REF sub-circuits are hashed separately under refs.",
+          "decoded": {
+            "nand": 55,
+            "latch": 0,
+            "ref": 0,
+            "nState": 0,
+            "gatesIncludingRefs": 55,
+            "tap02": "TAP-02 Draft (2026-10-04)"
+          },
+          "refs": []
+        },
+        "spec": {
+          "name": "POPCOUNT8",
+          "sha256": "0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0",
+          "document": {
+            "format": "tapemind-spec/1",
+            "name": "POPCOUNT8",
+            "description": "Counts the 1 bits among 8 inputs; 4-bit result, LSB first.",
+            "kind": "combinational",
+            "inputs": [
+              "in0",
+              "in1",
+              "in2",
+              "in3",
+              "in4",
+              "in5",
+              "in6",
+              "in7"
+            ],
+            "outputs": [
+              "count0",
+              "count1",
+              "count2",
+              "count3"
+            ],
+            "definition": {
+              "type": "builtin",
+              "id": "POPCOUNT8"
+            },
+            "inputSemantics": {
+              "in0": "input bit 0",
+              "count0": "least significant output bit"
+            },
+            "assumptions": []
+          }
+        },
+        "method": {
+          "coverage": {
+            "method": "exhaustive-onchain-eval",
+            "checked": 256,
+            "total": 256,
+            "description": "Exhaustive: all 256 input combinations evaluated on-chain at block 140977849."
+          },
+          "differential": {
+            "status": "agree",
+            "checked": 256,
+            "agreed": 256,
+            "disagreements": []
+          },
+          "evaluation": "eth_call eval(id, inputs) at the pinned block, read-only; outputs compared bit by bit with the spec; netlist(id) decoded and simulated locally with TAP-02 rules for cross-check"
+        },
+        "checks": [
+          {
+            "id": "chain_id",
+            "label": "Chain ID",
+            "status": "pass",
+            "detail": "eth_chainId = 56"
+          },
+          {
+            "id": "freshness",
+            "label": "Block freshness",
+            "status": "pass",
+            "detail": "pinned block 140977849, 8s old"
+          },
+          {
+            "id": "registered",
+            "label": "Processor registered with factory",
+            "status": "pass",
+            "detail": "factory 0x68224f668083c29e9800be2a646d42d18cedf7e2.isCPU(0xb1024b89886b9a34aa4ff5f31c411d708b20a14c) = true",
+            "source": "TapeKit SPEC B.1"
+          },
+          {
+            "id": "circuit_impl",
+            "label": "Circuit implementation matches pinned list",
+            "status": "pass",
+            "detail": "beacon.implementation() = 0x8e1d125def6d3826c278299273a0760d47626068; listed 0x8e1d125def6d3826c278299273a0760d47626068"
+          },
+          {
+            "id": "proxy_code",
+            "label": "Processor proxy code hash matches pinned list",
+            "status": "pass",
+            "detail": "keccak256(code) = 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992; listed 0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992"
+          },
+          {
+            "id": "factory_impl",
+            "label": "Factory implementation matches pinned list",
+            "status": "warn",
+            "detail": "ERC-1967 slot = 0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4; listed 0xa68ccf4931d98ad0a4be15ee40542edc0dec6422"
+          },
+          {
+            "id": "factory_sealed",
+            "label": "Factory sealed (no further upgrades)",
+            "status": "warn",
+            "detail": "isSealed() = false: the factory owner can still upgrade circuit code"
+          },
+          {
+            "id": "netlist_decode",
+            "label": "Netlist decodes and is well-formed (TAP-02 §3)",
+            "status": "pass",
+            "detail": "55 NAND, 0 LATCH, 0 REF"
+          },
+          {
+            "id": "metadata_consistency",
+            "label": "circuitInfo matches decoded netlist",
+            "status": "pass",
+            "detail": "circuitInfo nState=0, gateCount=55; decoded nState=0, gates=55"
+          },
+          {
+            "id": "dimensions",
+            "label": "Spec dimensions match circuit",
+            "status": "pass",
+            "detail": "8 in / 4 out"
+          },
+          {
+            "id": "spec_match",
+            "label": "On-chain outputs match spec",
+            "status": "pass",
+            "detail": "256 of 256 checked inputs match"
+          },
+          {
+            "id": "differential",
+            "label": "Local TAP-02 simulation of fetched netlist agrees with on-chain eval()",
+            "status": "pass",
+            "detail": "256/256 agree"
+          }
+        ],
+        "counterexamples": [],
+        "mismatchCount": 0,
+        "warnings": [
+          "The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).",
+          "The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only."
+        ],
+        "errors": [],
+        "rpcStats": {
+          "requests": 45,
+          "calls": 269,
+          "batches": 32,
+          "retries": 0,
+          "errors": 0,
+          "rateLimited": false
+        },
+        "timing": {
+          "startedAt": "2026-12-23T06:36:30.412Z",
+          "finishedAt": "2026-12-23T06:36:36.847Z"
+        },
+        "reproduce": "node bin/tapemind.js verify --network bsc --processor 0xb1024b89886b9a34aa4ff5f31c411d708b20a14c --circuit 3151 --spec examples/specs/popcount8.json",
+        "reproduceNote": "Run in the project folder. The spec file must hash to 0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0. A re-run reads the latest block, not block 140977849.",
+        "notPublished": "This report was not published on-chain or anywhere else by TapeMind.",
+        "reportSha256": "0x2c1054f829ad3a36f94ee2ab45a1498fbe291badb4d4aa7c61ad0dc73ebe5084"
+      }
+    ],
+    "runtime": [
+      {
+        "processor": {
+          "address": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+          "bytes": 295,
+          "sha256": "0x3b9b3f2c98b6afa15ee58d4deb7f7fe254fa5fd3ff7d55b3c3eb58e146f9cc7f"
+        },
+        "factory": {
+          "address": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "bytes": 130,
+          "sha256": "0x2b4a92bfcca681453c1a4edc4ba1aebccc3fc8208cf6c61377f92e45108db1e9"
+        },
+        "factoryImplementation": {
+          "address": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "bytes": 9376,
+          "sha256": "0x6450096259d0e246234f837fd95c4bdaa5a6ad8bc91253246b6e209df6e4f5b7"
+        },
+        "beacon": {
+          "address": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+          "bytes": 619,
+          "sha256": "0xdf6452f1943a39d069c72b8f4f37ef20d8478f108073b3d6eed0c136ffddeb54"
+        },
+        "circuitImplementation": {
+          "address": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "bytes": 12560,
+          "sha256": "0x41d47e5917f83ff0918f52ed3f73250554584e531a11b82d6e978b96bf7ddd21"
+        }
+      },
+      {
+        "processor": {
+          "address": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+          "bytes": 295,
+          "sha256": "0x3b9b3f2c98b6afa15ee58d4deb7f7fe254fa5fd3ff7d55b3c3eb58e146f9cc7f"
+        },
+        "factory": {
+          "address": "0x68224f668083c29e9800be2a646d42d18cedf7e2",
+          "bytes": 130,
+          "sha256": "0x2b4a92bfcca681453c1a4edc4ba1aebccc3fc8208cf6c61377f92e45108db1e9"
+        },
+        "factoryImplementation": {
+          "address": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+          "bytes": 9376,
+          "sha256": "0x6450096259d0e246234f837fd95c4bdaa5a6ad8bc91253246b6e209df6e4f5b7"
+        },
+        "beacon": {
+          "address": "0xf8d6d8eb894d6971c8976ad8b4971cbefe028156",
+          "bytes": 619,
+          "sha256": "0xdf6452f1943a39d069c72b8f4f37ef20d8478f108073b3d6eed0c136ffddeb54"
+        },
+        "circuitImplementation": {
+          "address": "0x8e1d125def6d3826c278299273a0760d47626068",
+          "bytes": 12560,
+          "sha256": "0x41d47e5917f83ff0918f52ed3f73250554584e531a11b82d6e978b96bf7ddd21"
+        }
+      }
+    ],
+    "watch": {
+      "mode": "live",
+      "network": "bsc",
+      "target": {
+        "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+        "circuitId": 3151
+      },
+      "at": "2026-12-23T06:36:52.283Z",
+      "overall": "WARNING",
+      "checks": [
+        {
+          "id": "rpc_health",
+          "label": "RPC health and chain ID",
+          "state": "OK",
+          "detail": "chain 56, responded in 476 ms"
+        },
+        {
+          "id": "block_freshness",
+          "label": "Block freshness",
+          "state": "OK",
+          "detail": "latest block 140977916 is 0s old (limit 120s)"
+        },
+        {
+          "id": "block_progress",
+          "label": "Block height advancing",
+          "state": "OK",
+          "detail": "advanced from 140977849 to 140977916"
+        },
+        {
+          "id": "factory_registration",
+          "label": "Processor registered with the factory",
+          "state": "OK",
+          "detail": "isCPU = true"
+        },
+        {
+          "id": "factory_seal",
+          "label": "Factory sealed",
+          "state": "WARNING",
+          "detail": "not sealed: the factory owner can upgrade processor code at any time"
+        },
+        {
+          "id": "factoryImplementation",
+          "label": "Factory implementation",
+          "state": "OK",
+          "detail": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4 (matches baseline)"
+        },
+        {
+          "id": "circuitImplementation",
+          "label": "Circuit implementation (beacon)",
+          "state": "OK",
+          "detail": "0x8e1d125def6d3826c278299273a0760d47626068 (matches baseline)"
+        },
+        {
+          "id": "processorCodeHash",
+          "label": "Processor proxy code hash",
+          "state": "OK",
+          "detail": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992 (matches baseline)"
+        },
+        {
+          "id": "circuit_info",
+          "label": "Circuit dimensions",
+          "state": "OK",
+          "detail": "8 in / 4 out / 0 state / 55 gates (matches baseline)"
+        },
+        {
+          "id": "netlist_hash",
+          "label": "Netlist hash",
+          "state": "OK",
+          "detail": "0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6 (matches baseline)"
+        },
+        {
+          "id": "reverify_available",
+          "label": "Re-verification available",
+          "state": "OK",
+          "detail": "combinational circuit: re-run Verify to re-check behaviour at the latest block"
+        },
+        {
+          "id": "wallet_permissions",
+          "label": "Agent wallet permissions and token approvals",
+          "state": "NOT_OBSERVABLE",
+          "detail": "Not checked. TapeMind does not know which wallet or contracts your agent uses."
+        },
+        {
+          "id": "spending_limits",
+          "label": "Spending limits actually enforced on-chain",
+          "state": "NOT_OBSERVABLE",
+          "detail": "Not checked. A circuit that computes a cap does not prove any wallet enforces it."
+        },
+        {
+          "id": "input_feeds",
+          "label": "Freshness and truth of the data fed into the circuit (oracles, relays, agents)",
+          "state": "NOT_OBSERVABLE",
+          "detail": "Not observable from the circuit. The circuit only sees the bits it is given."
+        },
+        {
+          "id": "tx_outcomes",
+          "label": "Outcomes of transactions that used this circuit",
+          "state": "NOT_OBSERVABLE",
+          "detail": "Not checked. eth_getLogs history scanning is not part of this MVP (and is disabled on the default BNB Chain endpoints)."
+        }
+      ],
+      "observed": {
+        "at": "2026-12-23T06:36:52.283Z",
+        "blockNumber": 140977916,
+        "blockTimestamp": 1798007812,
+        "factoryImplementation": "0x51535d8e41fe8e9b26134ed6deeee71a66b33fc4",
+        "circuitImplementation": "0x8e1d125def6d3826c278299273a0760d47626068",
+        "processorCodeHash": "0xd8c4b0216e0aadd615fbd134465b6af060a11769edc7c844d8f14d1b8a783992",
+        "circuitInfo": {
+          "nIn": 8,
+          "nOut": 4,
+          "nState": 0,
+          "gateCount": 55
+        },
+        "netlistSha256": "0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6"
+      },
+      "rateLimited": false,
+      "rpcStats": {
+        "requests": 57,
+        "calls": 285,
+        "batches": 33,
+        "retries": 0,
+        "errors": 0,
+        "rateLimited": false
+      }
+    },
+    "errors": [],
+    "heads": [
+      140977859,
+      140977865
+    ],
+    "watchBlock": {
+      "number": 140977916,
+      "timestamp": 1798007812,
+      "hash": "0x1c28b9453d8afc03f842ab61a830956219f4acf07df2c3df4b959aff253f6a12"
+    },
+    "finishedAt": "2026-12-23T06:36:59.744Z"
+  },
+  "arena": {
+    "format": "tapemind-arena-report/2",
+    "stage": "LOCAL ONLY — NOT TAPED OUT",
+    "advisoryOnly": true,
+    "onChain": false,
+    "tapedOut": false,
+    "promoted": false,
+    "selected": null,
+    "networkAccess": "none",
+    "arena": {
+      "name": "tapemind-local-arena",
+      "version": "0.2.0"
+    },
+    "comparisonSemantics": "tapemind-arena-comparison/2",
+    "status": "ARENA_COMPARISON_COMPLETE",
+    "label": "LOCAL ARENA COMPARISON COMPLETE — ADVISORY ONLY — NOT ON-CHAIN",
+    "errors": [],
+    "spec": {
+      "name": "Spending cap (4-bit)",
+      "sha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+      "policy": "amount-le-cap-4bit",
+      "document": {
+        "format": "tapemind-spec/1",
+        "name": "Spending cap (4-bit)",
+        "description": "Allow a payment only when amount <= cap. Both are unsigned 4-bit values, LSB first.",
+        "kind": "combinational",
+        "inputs": [
+          "amount0",
+          "amount1",
+          "amount2",
+          "amount3",
+          "cap0",
+          "cap1",
+          "cap2",
+          "cap3"
+        ],
+        "outputs": [
+          "allow"
+        ],
+        "definition": {
+          "type": "compare",
+          "op": "<=",
+          "left": {
+            "lsb": 0,
+            "width": 4
+          },
+          "right": {
+            "lsb": 4,
+            "width": 4
+          }
+        },
+        "inputSemantics": {
+          "amount0": "requested amount, least significant bit (inputs 0-3)",
+          "cap0": "cap, least significant bit (inputs 4-7)",
+          "allow": "1 = payment allowed"
+        },
+        "assumptions": [
+          "Amount and cap are in the same units.",
+          "Whoever feeds these inputs (an agent, an oracle, a relay) reports them truthfully; this spec says nothing about that.",
+          "Amounts above 15 units must be rejected before reaching this circuit."
+        ]
+      }
+    },
+    "coverageRequired": "256/256 (every amount 0-15 x cap 0-15)",
+    "rules": {
+      "correctnessFirst": "A candidate counts as passing only if the full deterministic local check passed on exactly 256/256 input pairs, every declared hash recomputed, and it was declared for this exact spec hash.",
+      "costOnlyAfterPass": "Local structural metrics (NAND count and NAND logic depth) are reported only for passing candidates. Logic depth is computed by the Arena from the validated netlist; any depth or metric a candidate file declares is ignored.",
+      "comparisonRequiresAllPass": "Candidates are compared only when every submitted candidate passed (at least 2). If any candidate fails, the Arena fails closed and reports no comparison outcome.",
+      "comparison": "Two dimensions, NAND count and NAND logic depth, compared by Pareto dominance: a candidate dominates another if it is no worse on both and better on at least one. If one candidate dominates every other, that is reported. Candidates with equal metrics that nothing else beats are a tie. If the Pareto front holds different (NAND count, depth) points, the result is a trade-off with no overall winner. No weighted score is computed.",
+      "netlistBytes": "Netlist byte length is exactly 7 x NAND count in this format. It is shown for reference only, is not compared and never breaks a tie.",
+      "promotion": "never automatic"
+    },
+    "metricsLabel": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie.",
+    "candidates": [
+      {
+        "id": "borrow-ripple",
+        "sourceFormat": "tapemind-arena-candidate/1",
+        "declaredSpecSha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+        "candidateSha256": "0xfcb81fa013319bb3e951f69d759ffdb46b81364f83cc8d340f95975328f73c03",
+        "netlistSha256": "0x20c7a1919175dcc2d08c559fb09a549a272e0213b52a5955f85d36ccb40f4723",
+        "status": "PASSED_FULL_LOCAL_CHECK",
+        "passed": true,
+        "check": {
+          "status": "LOCAL_CHECK_PASSED",
+          "label": "VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN",
+          "coverage": "256/256",
+          "exhaustive": true,
+          "witnesses": [
+            "reference",
+            "tap02-simulator",
+            "declared-spec"
+          ],
+          "mismatchCount": 0,
+          "counterexamples": []
+        },
+        "reasons": [],
+        "metrics": {
+          "kind": "local-structural",
+          "nandCount": 20,
+          "logicDepth": 8,
+          "netlistBytes": 140
+        },
+        "metricsNote": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie."
+      },
+      {
+        "id": "mux-chain",
+        "sourceFormat": "tapemind-arena-candidate/1",
+        "declaredSpecSha256": "0x35e886567d97245ec4e07b6c02c9b4de1b0c1c2523534b1243bf1bab9f9affde",
+        "candidateSha256": "0xfa1fbf0e08bbaacb6caabd68016808d6ebf75ab77a2baf64e29893c6c5b15c76",
+        "netlistSha256": "0x6b735f8f18b83f312caa543b021b2178d4cb54e5b63659f514ef97d880e79b8a",
+        "status": "PASSED_FULL_LOCAL_CHECK",
+        "passed": true,
+        "check": {
+          "status": "LOCAL_CHECK_PASSED",
+          "label": "VERIFIED LOCALLY AGAINST SPEC — NOT ON-CHAIN",
+          "coverage": "256/256",
+          "exhaustive": true,
+          "witnesses": [
+            "reference",
+            "tap02-simulator",
+            "declared-spec"
+          ],
+          "mismatchCount": 0,
+          "counterexamples": []
+        },
+        "reasons": [],
+        "metrics": {
+          "kind": "local-structural",
+          "nandCount": 30,
+          "logicDepth": 11,
+          "netlistBytes": 210
+        },
+        "metricsNote": "Local structural metrics, computed deterministically by the Arena from the validated netlist bytes: NAND gate count and NAND logic depth (gate levels), where inputs are level 0, each NAND is one level more than its deeper input, and the circuit depth is the deepest output. They are not latency, not timing, not gas, not tape-out cost and not financial savings. Netlist byte length is always 7 x NAND count in this format; it is shown for reference only, is not an independent cost metric and is never compared or used to break a tie."
+      }
+    ],
+    "comparison": {
+      "semantics": "tapemind-arena-comparison/2",
+      "dimensions": [
+        "nandCount",
+        "logicDepth"
+      ],
+      "paretoFront": [
+        "borrow-ripple"
+      ],
+      "dominantCandidate": "borrow-ripple",
+      "tiedCandidates": [],
+      "lowestNandCount": {
+        "value": 20,
+        "candidates": [
+          "borrow-ripple"
+        ]
+      },
+      "lowestLogicDepth": {
+        "value": 8,
+        "candidates": [
+          "borrow-ripple"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "borrow-ripple",
+          "nandCount": 20,
+          "logicDepth": 8,
+          "dominatedBy": [],
+          "paretoOptimal": true
+        },
+        {
+          "id": "mux-chain",
+          "nandCount": 30,
+          "logicDepth": 11,
+          "dominatedBy": [
+            "borrow-ripple"
+          ],
+          "paretoOptimal": false
+        }
+      ],
+      "outcome": "DOMINATES_ALL_OTHERS",
+      "note": "borrow-ripple dominates every other candidate: no worse on NAND count or NAND logic depth (gate levels), and better on at least one, than each of them. This is advisory only: it is not selected, approved or promoted."
+    },
+    "identicalNetlists": [],
+    "limitations": [
+      "Advisory evidence only. The Arena never selects, promotes, rewrites, tapes out or deploys a candidate, and a lower cost is not an approval.",
+      "An Arena result does not prove that the specification is appropriate for any purpose.",
+      "It does not protect a wallet, enforce a spending limit or move or hold funds.",
+      "It does not establish on-chain behaviour: nothing was read from or written to any chain.",
+      "It does not make any candidate fit for real-world use. Release would still need a live read-only verification, the Guardian/release gate (not built) and a named human approval.",
+      "Supported scope: only the 4-bit \"amount <= cap\" policy and its 256 input pairs. Callers must reject values outside 0-15 before the circuit.",
+      "NAND logic depth only counts gate levels in the netlist graph. Nothing in this project shows that it predicts execution time, timing, gas or cost on TapeOut, so a shallower candidate is not shown to be faster or cheaper."
+    ],
+    "reproduce": "node bin/tapemind.js arena --spec <spec.json> <candidate.json> <candidate.json> [...]",
+    "reportSha256": "0x4c04ebdec0f1e7c8c513e1496511e41a8033027c202433fa38cf9cddefce4079"
+  },
+  "readiness": {
+    "advisoryOnly": true,
+    "blockers": [
+      "implementation",
+      "upgradeability",
+      "watcher"
+    ],
+    "summary": "3 check(s) TapeMind can run are not met. This is not an approval. Do not treat this circuit as release-ready.",
+    "items": [
+      {
+        "id": "spec_match",
+        "label": "Circuit verified against the declared spec",
+        "state": "met",
+        "detail": "Verified at block 140977849 on BNB Smart Chain."
+      },
+      {
+        "id": "coverage",
+        "label": "Coverage is exhaustive for the input space",
+        "state": "met",
+        "detail": "Exhaustive: all 256 input combinations evaluated on-chain at block 140977849."
+      },
+      {
+        "id": "netlist_binding",
+        "label": "Fetched netlist reproduces the on-chain behaviour",
+        "state": "met",
+        "detail": "Local TAP-02 cross-check: agree."
+      },
+      {
+        "id": "assumptions",
+        "label": "Spec assumptions reviewed by a person",
+        "state": "advice",
+        "detail": "The spec lists no assumptions. Write down what the inputs mean and who supplies them."
+      },
+      {
+        "id": "implementation",
+        "label": "Implementation matches the pinned TapeOut deployment list",
+        "state": "not met",
+        "detail": "Factory, implementation, network or proxy evidence is missing or differs from the pinned TAP list. Review the change before relying on this result."
+      },
+      {
+        "id": "upgradeability",
+        "label": "Factory reports sealed at verification block",
+        "state": "not met",
+        "detail": "Factory sealing was not established. The owner can upgrade circuit code, so re-verify and keep the watcher running."
+      },
+      {
+        "id": "watcher",
+        "label": "Watcher shows no drift since verification",
+        "state": "not met",
+        "detail": "Latest watch at 2026-12-23T06:36:52.283Z: WARNING."
+      },
+      {
+        "id": "data_sources",
+        "label": "Inputs to the circuit come from trustworthy, fresh sources",
+        "state": "not checked",
+        "detail": "TapeMind cannot see what feeds the circuit (agents, oracles, relays). Document each source and what happens when it is stale or wrong."
+      },
+      {
+        "id": "wallet_permissions",
+        "label": "Wallet permissions and token approvals are minimal",
+        "state": "not checked",
+        "detail": "Not checked by TapeMind. Review approvals and signer permissions separately."
+      },
+      {
+        "id": "spending_limits",
+        "label": "Spending limits are enforced where funds move",
+        "state": "not checked",
+        "detail": "Not checked by TapeMind. A circuit that computes a cap does not enforce it unless the wallet or contract actually consults it."
+      },
+      {
+        "id": "shadow",
+        "label": "Run in shadow mode first",
+        "state": "advice",
+        "detail": "Let the agent compute decisions with this circuit while a human or the old system still acts, and compare results before switching."
+      },
+      {
+        "id": "canary",
+        "label": "Start with a small canary",
+        "state": "advice",
+        "detail": "Release to a small budget or a small share of traffic, with a low spending cap, before widening."
+      },
+      {
+        "id": "human_approval",
+        "label": "A named person approves the release",
+        "state": "advice",
+        "detail": "Promotion should need an accountable human sign-off. TapeMind never promotes, deploys or signs anything."
+      },
+      {
+        "id": "kill_switch",
+        "label": "Humans can pause or revoke at any time",
+        "state": "advice",
+        "detail": "A release gate should be a blocking policy: an agent or automated process must not be able to bypass it, switch it off, or promote around it. That is different from an emergency pause or permission revocation. Humans who own the system must always be able to stop an agent, revoke its wallet permissions, or pause a policy, even when the gate itself is wrong or unavailable. So \"the guardian can never be overridden\" is the wrong design goal. The goal is: automation cannot override the gate; accountable humans can always stop the system."
+      },
+      {
+        "id": "formal_limits",
+        "label": "Understand what verification does not prove",
+        "state": "advice",
+        "detail": "A match between a circuit and a spec shows the circuit computes what the spec says, for the inputs checked, at the block checked. It does not show the spec is the right policy, that the data fed into the circuit is true, or that the wallet or application using the result is secure."
+      }
+    ]
+  },
+  "guardian": {
+    "outcome": "BLOCKED",
+    "liveActions": "DISABLED",
+    "checks": [
+      {
+        "id": "G0.sources",
+        "passed": true
+      },
+      {
+        "id": "G1.popcount",
+        "passed": true
+      },
+      {
+        "id": "G1.watch",
+        "passed": false
+      },
+      {
+        "id": "G2.arena",
+        "passed": true
+      },
+      {
+        "id": "G3.pins",
+        "passed": false
+      },
+      {
+        "id": "G3.seal",
+        "passed": false
+      },
+      {
+        "id": "G3.clean",
+        "passed": false
+      },
+      {
+        "id": "G3.time",
+        "passed": true
+      },
+      {
+        "id": "G3.stop",
+        "passed": true
+      }
+    ],
+    "reasons": [
+      "A later clean watcher observation with matching baseline is required.",
+      "Factory, beacon, implementation or processor pin missing or different.",
+      "Factory seal is absent or unverified.",
+      "Missing checks or unresolved verifier warnings."
+    ],
+    "proposal": {
+      "action": "REVIEW_BLOCKERS",
+      "detail": "A later clean watcher observation with matching baseline is required. Factory, beacon, implementation or processor pin missing or different. Factory seal is absent or unverified. Missing checks or unresolved verifier warnings.",
+      "failedChecks": [
+        "G1.watch",
+        "G3.pins",
+        "G3.seal",
+        "G3.clean"
+      ],
+      "automaticChanges": false
+    }
+  },
+  "blockers": [
+    "A later clean watcher observation with matching baseline is required.",
+    "Factory, beacon, implementation or processor pin missing or different.",
+    "Factory seal is absent or unverified.",
+    "Missing checks or unresolved verifier warnings.",
+    "implementation",
+    "upgradeability",
+    "watcher",
+    "Guardian denied the local reference table"
+  ],
+  "replay": {
+    "checked": 256,
+    "mismatches": []
+  },
+  "referenceEligible": false,
+  "liveActions": "DISABLED",
+  "digest": "0x105a06197643e268b2bf7bb44b882f367e50693e32951e3474daf924154d3c7d"
+}

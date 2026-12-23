@@ -3,7 +3,8 @@ import {normalizeSpec,specHash} from '../core/spec.js';
 import {builtinArenaCandidates,runArena} from '../arena/arena.js';
 import {translations} from './studio-zh.js';
 const $=id=>document.getElementById(id);
-const zh=new URLSearchParams(location.search).get('lang')==='zh';
+let pref;try{pref=localStorage.getItem('tapemind_lang')}catch{}
+const zh=(new URLSearchParams(location.search).get('lang')||pref)==='zh';
 const tr=(en,cn)=>zh?cn:en;
 if(zh){
   document.documentElement.lang='zh-CN';
@@ -16,9 +17,9 @@ if(zh){
   $('lang').textContent='English';
 }
 $('lang').onclick=()=>{location.search=zh?'':'?lang=zh'};
-const pages=['studio','explore','activity','wallet'];
+const pages=['home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
 function route(){
-  const id=pages.includes(location.hash.slice(1))?location.hash.slice(1):'studio';
+  const id=pages.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   for(const key of pages)$(key).hidden=key!==id;
   for(const a of $('tabs').children){
     if(a.hash==='#'+id)a.setAttribute('aria-current','page');
@@ -32,7 +33,7 @@ for(const [key,en,cn] of [
   ['verify','Verify a circuit','验证电路'],['watch','Watch for changes','监测变化'],['candidate','Compile a candidate','编译候选电路'],['arena','Optimization arena','优化擂台'],['roles','73 specialist roles','73 个专业角色'],['workflow','Run a local workflow','运行本地流程'],['gate3','Guardian review','守护审核'],['gate4','Simulated execution','模拟执行'],['gate5','Learning proposals','学习提案'],['ready','Release readiness','发布准备情况']
 ]){
   const a=document.createElement('a');
-  a.href='/src/web/index.html#tab-'+key;
+  a.href='/src/web/index.html?lang='+(zh?'zh':pref==='bn'?'bn':'en')+'#tab-'+key;
   a.textContent=tr(en,cn)+' ↗';
   $('tools').append(a);
 }
@@ -95,7 +96,7 @@ $('rule').onsubmit=e=>{
 async function verify(){
   $('build').disabled=true;
   report=ir=null;
-  for(const id of ['save','app','report'])$(id).disabled=true;
+  for(const id of ['save','app','report','edit-design'])$(id).disabled=true;
   for(const id of ['map','signals','designs','verdict','notice'])$(id).replaceChildren();
   try{
     const response=await fetch('/examples/specs/spend-cap.json');
@@ -113,12 +114,18 @@ async function verify(){
     choose(design);
     report=result;
     $('summary').textContent=tr('Both designs passed all 256 input pairs. Select one to inspect or export.','两种设计均通过全部 256 组输入。请选择并查看或导出。')+' · '+(++runs);
-    for(const id of ['save','app','report'])$(id).disabled=false;
+    for(const id of ['save','app','report','edit-design'])$(id).disabled=false;
   }catch{
     $('summary').textContent=$('verdict').textContent=tr('Verification unavailable. Export disabled.','验证不可用，已禁止导出。');
   }finally{$('build').disabled=false}
 }
 $('build').onclick=verify;
+$('edit-design').textContent=tr('Replace Builder design with this circuit →','用此电路替换编辑器设计 →');
+$('edit-design').onclick=()=>{
+ if(!report||!ir||!$('b-template'))return;
+ const [x,y]=read();
+ window.dispatchEvent(new CustomEvent('tm-load',{detail:{inputs:8,gates:ir.gates.map(({a,b})=>[a,b]),sample:x+16*y}}));
+};
 function download(filename,type,content){
   const a=document.createElement('a');
   a.download=filename;a.href=URL.createObjectURL(new Blob([content],{type}));
@@ -192,3 +199,23 @@ $('balance').onsubmit=async e=>{
   }catch{if(current===epoch)$('funds').textContent=tr('Balance unavailable. Network or response check failed.','无法获取余额，网络或响应检查失败。')}
 };
 route();refresh();verify();
+function restore(i){
+  if(!Number.isInteger(i)||i<0||i>=20)return;
+  historyView();$('history').children[i]?.click();
+}
+window.addEventListener('tm-case',e=>restore(e.detail));
+const selected=new URLSearchParams(location.search).get('case');
+if(location.hash==='#activity'&&selected!==null)restore(Number(selected));
+
+window.addEventListener('tm-load',()=>{location.hash='builder'});
+async function start(id){
+  try{
+    const {mount}=await import('./'+id+'.js');
+    await mount($(id),zh);
+  }catch(error){
+    $(id).textContent=tr('Tool unavailable. Refresh to reload.','工具暂不可用，请刷新。');
+    console.error(id,error.message);
+  }
+}
+await Promise.all(['copilot','community','radar'].map(start));
+await start('builder');

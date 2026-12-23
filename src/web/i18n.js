@@ -60,7 +60,7 @@ const DICT = {
     statRolesLabel: '角色单元',
     statRolesDelta: '42 确定性，27 模板，4 人工控制',
     statTestsLabel: '自动化测试',
-    statTestsDelta: '本地版本测试 · Debian 13.7',
+    statTestsDelta: '本地检查 · Debian 13.7',
     statGate2Label: '门控 2 状态',
     statGate2Value: '限定范围完成',
     statGate2Delta: '仅针对 4 位 amount <= cap 范围完成',
@@ -252,12 +252,35 @@ const DICT = {
 
     // Verify
     vSec1: '1. 电路',
+    wUseVerified: "用作监测基线",
+    wPolicy: "仅在开启后轮询。隐藏浏览器标签页时暂停，返回后恢复。失败、未知或限流时停止。只记住间隔。",
+    wLogTitle: "此目标最近 20 次检查",
+    wBound: "基线 {hash}… · 区块 {block}",
+    wBlock: "区块",
+    wRange: "间隔应为 30–900 秒。",
+    wRate: "已触发限流，轮询停止。",
+    wFailed: "检查未通过，轮询停止。",
+    wNext: "{seconds} 秒后再次读取",
+    wStopped: "已停止",
+    wPaused: "标签页隐藏时暂停",
+    vRpcHint: "BSC 默认使用 PublicNode。仅输入公开的 HTTPS 域名，不含路径或密钥。报告会显示域名。出错时不会切换节点。",
+    vBadRpc: "请输入公开的 HTTPS RPC 域名，不含路径、凭据或查询参数。",
+    wHint: "只读检查链状态。导入已验证的基线以检测变化。OK 不代表安全。",
+    vLoad3151: "载入 BSC #3151 · POPCOUNT8",
+    vPresetNotice: "载入 BSC 56 的处理器、电路编号、规格和公共 RPC。请先核对。仅点击验证后才读取链上数据。",
+    vBadProcessor: "请输入 TapeOut 处理器合约地址（0x 加 40 位十六进制数）或载入预设。仅填写编号不够。",
+    vBadId: "请输入正整数电路编号，最大值为 9007199254740991。",
+    vOpen: "打开验证器",
+    vNoBase: "无基线。请在验证器中选择已验证的报告。",
+    vNoCurrent: "当前表单尚无验证结果。",
+    vRunning: "验证中…",
+    vCancelled: "验证已取消。",
+    vFactoryRisk: "工厂实现与固定列表不符。逻辑匹配不能消除此警告。",
     vNetwork: '网络',
     vLegendSource: '检查对象',
     vSourceChain: '已部署电路（eth_call）',
     vSourceLocal: '粘贴网表（仅本地模拟）',
     vRpc: 'RPC 端点',
-    vRpcHint: '默认为链官方公共端点。请勿粘贴含 API 密钥的 URL：所有数据留在浏览器中，但 URL 会写入报告（TapeMind 会剥离凭据与查询参数）。仅使用单一端点，绝不自动切换以绕过限流。',
     vScenario: '模拟场景',
     vScenarioHint: '由内存模拟节点提供的基准数据，结果标记为 MOCK DATA。',
     vExample: '从示例填充（可选）',
@@ -283,12 +306,11 @@ const DICT = {
 
     // Watch
     wTitle: '只读监控器',
-    wHint: '轮询少量只读状态并与上次验证基线对比。绝不切换节点、暂停或发送任何交易。状态仅为 OK、WARNING、FAIL 或 UNKNOWN，绝不宣称“安全”。',
     wNetwork: '网络',
     wRpc: 'RPC 端点',
     wProcessor: '处理器',
     wCircuit: '电路 ID',
-    wInterval: '轮询间隔（秒，至少 30）',
+    wInterval: '轮询间隔（30–900 秒）',
     wBaselineNone: '暂无基线：请先运行一次验证，然后点击“设为监控基线”。',
     wOnceBtn: '单次检查',
     wStartBtn: '开始监控',
@@ -495,7 +517,7 @@ const DICT = {
     statRolesLabel: 'Role units',
     statRolesDelta: '42 deterministic, 27 template, 4 human',
     statTestsLabel: 'Automated tests',
-    statTestsDelta: 'Local package checks · Debian 13.7',
+    statTestsDelta: 'Local checks · Debian 13.7',
     statGate2Label: 'Gate 2 status',
     statGate2Value: 'Scoped',
     statGate2Delta: 'Complete for 4-bit amount <= cap only',
@@ -681,12 +703,35 @@ const DICT = {
     prodShNone: 'No failover or rollback proposals.',
 
     vSec1: '1. Circuit',
+    wUseVerified: "Use as watch baseline",
+    wPolicy: "Polling starts only on request. It pauses in hidden browser tabs and resumes on return. FAIL, UNKNOWN or rate limits stop it. Only the interval is remembered.",
+    wLogTitle: "Last 20 checks for this target",
+    wBound: "Baseline {hash}… · block {block}",
+    wBlock: "Block",
+    wRange: "Choose an interval of 30–900 seconds.",
+    wRate: "Rate limit reached. Polling stopped.",
+    wFailed: "Check failed or incomplete. Polling stopped.",
+    wNext: "Next read in {seconds}s",
+    wStopped: "Stopped",
+    wPaused: "Paused while hidden",
+    vRpcHint: "BSC defaults to PublicNode. Use a public HTTPS origin only, without paths or keys. Reports include the host. Errors never trigger a provider switch.",
+    vBadRpc: "Use a public HTTPS RPC origin with no path, credentials or query parameters.",
+    wHint: "Read chain state once or at intervals. Load a verified baseline to detect drift. OK does not establish safety.",
+    vLoad3151: "Load BSC #3151 · POPCOUNT8",
+    vPresetNotice: "Loads a processor, circuit ID, spec and public RPC on BSC 56. Review before submitting. Verification reads the chain only when you press Verify circuit.",
+    vBadProcessor: "Enter the TapeOut processor contract (0x and 40 hex digits), or load the preset above. A circuit number alone is insufficient.",
+    vBadId: "Enter a positive decimal circuit ID up to 9007199254740991.",
+    vOpen: "Open verifier",
+    vNoBase: "No baseline. Choose a verified report in the verifier.",
+    vNoCurrent: "No verification result for the current form.",
+    vRunning: "Verification running…",
+    vCancelled: "Verification cancelled.",
+    vFactoryRisk: "Factory implementation differs from the pinned list. A logic match does not resolve this warning.",
     vNetwork: 'Network',
     vLegendSource: 'What to check',
     vSourceChain: 'Deployed circuit (eth_call)',
     vSourceLocal: 'Pasted netlist (local simulation only)',
     vRpc: 'RPC endpoint',
-    vRpcHint: "Default is the chain's official public endpoint. Do not paste URLs that contain API keys: this page keeps everything in your browser, but URLs end up in reports (TapeMind strips credentials and query strings from them). One endpoint is used; TapeMind never switches endpoints to get around rate limits.",
     vScenario: 'Mock scenario',
     vScenarioHint: 'Fixtures served by an in-memory fake node. Results are labelled MOCK DATA.',
     vExample: 'Fill from an example (optional)',
@@ -711,12 +756,11 @@ const DICT = {
     vResultEmpty: 'No verification yet. Pick a circuit and a spec, then press Verify circuit.',
 
     wTitle: 'Read-only watcher',
-    wHint: 'Polls a few read-only values and compares them with the last verification. It never reroutes, pauses or sends anything. States are OK, WARNING, FAIL or UNKNOWN, never safe.',
     wNetwork: 'Network',
     wRpc: 'RPC endpoint',
     wProcessor: 'Processor',
     wCircuit: 'Circuit ID',
-    wInterval: 'Interval (seconds, at least 30)',
+    wInterval: 'Interval (30–900 seconds)',
     wBaselineNone: 'No baseline: run a verification first, then press Use as watch baseline.',
     wOnceBtn: 'Check once',
     wStartBtn: 'Start watching',
@@ -864,6 +908,40 @@ const DICT = {
   },
 
   bn: {
+    wTitle: 'শুধু-পঠন পর্যবেক্ষণ',
+    wNetwork: 'নেটওয়ার্ক',
+    wProcessor: 'প্রসেসর',
+    wCircuit: 'সার্কিট আইডি',
+    wInterval: 'বিরতি (৩০–৯০০ সেকেন্ড)',
+    wOnceBtn: 'একবার পরীক্ষা করুন',
+    wStartBtn: 'পর্যবেক্ষণ শুরু',
+    wStopBtn: 'থামান',
+    wHeading: 'সর্বশেষ পর্যবেক্ষণ',
+    wEmpty: 'এখনও শুরু হয়নি।',
+    wUseVerified: "পর্যবেক্ষণের ভিত্তি বানান",
+    wPolicy: "শুরু চাপলে পর্যবেক্ষণ চলবে। ট্যাব আড়ালে গেলে থামবে, ফিরলে আবার চলবে। FAIL, UNKNOWN বা সীমা অতিক্রম করলে বন্ধ হবে। শুধু বিরতি মনে রাখা হয়।",
+    wLogTitle: "এই লক্ষ্যের শেষ ২০টি পরীক্ষা",
+    wBound: "ভিত্তি {hash}… · ব্লক {block}",
+    wBlock: "ব্লক",
+    wRange: "৩০–৯০০ সেকেন্ড বেছে নিন।",
+    wRate: "হারসীমা অতিক্রম করায় পর্যবেক্ষণ বন্ধ।",
+    wFailed: "পরীক্ষা ব্যর্থ বা অসম্পূর্ণ, পর্যবেক্ষণ বন্ধ।",
+    wNext: "{seconds} সেকেন্ড পরে পরের পরীক্ষা",
+    wStopped: "বন্ধ",
+    wPaused: "ট্যাব আড়ালে থাকায় স্থগিত",
+    vRpcHint: "BSC-তে প্রথমে PublicNode ব্যবহৃত হয়। শুধু সার্বজনীন HTTPS ডোমেইন দিন, পাথ বা কী নয়। ডোমেইন রিপোর্টে থাকবে। ত্রুটিতে নোড বদলাবে না।",
+    vBadRpc: "পাথ, কী বা কোয়েরি ছাড়া সার্বজনীন HTTPS RPC ডোমেইন দিন।",
+    wHint: "চেইন একবার বা নির্দিষ্ট বিরতিতে পরীক্ষা করুন। পরিবর্তন ধরতে যাচাই করা ভিত্তি দিন। OK নিরাপত্তার প্রমাণ নয়।",
+    vLoad3151: "BSC #3151 · POPCOUNT8 লোড করুন",
+    vPresetNotice: "BSC 56 এর প্রসেসর, সার্কিট নম্বর, স্পেক এবং পাবলিক RPC লোড হবে। যাচাই বাটন চাপলেই চেইন থেকে তথ্য পড়া হবে।",
+    vBadProcessor: "TapeOut প্রসেসর কন্ট্রাক্টের ঠিকানা দিন (0x ও ৪০টি হেক্স অঙ্ক) অথবা উপরের প্রিসেট নিন। শুধু সার্কিট নম্বর যথেষ্ট নয়।",
+    vBadId: "সার্কিট আইডি 1 থেকে 9007199254740991 এর মধ্যে পূর্ণ সংখ্যা হতে হবে।",
+    vOpen: "ভেরিফায়ার খুলুন",
+    vNoBase: "বেসলাইন নেই। যাচাই করা রিপোর্ট বেছে নিন।",
+    vNoCurrent: "বর্তমান ফর্মের জন্য কোনো ফল নেই।",
+    vRunning: "যাচাই চলছে…",
+    vCancelled: "যাচাই বাতিল হয়েছে।",
+    vFactoryRisk: "ফ্যাক্টরির বাস্তবায়ন নির্ধারিত তালিকার সঙ্গে মেলেনি। লজিক মিললেও এই সতর্কতা বহাল থাকবে।",
     htmlLang: 'bn',
     docTitle: 'TapeMind OS এবং ভেরিফায়ার',
     skip: 'মূল বিষয়বস্তুতে যান',
@@ -917,7 +995,7 @@ const DICT = {
     statRolesLabel: 'রোল ইউনিট',
     statRolesDelta: '৪২ নির্ধারিত, ২৭ টেমপ্লেট, ৪ মানব-নিয়ন্ত্রিত',
     statTestsLabel: 'স্বয়ংক্রিয় পরীক্ষা',
-    statTestsDelta: 'স্থানীয় প্যাকেজ পরীক্ষা · Debian 13.7',
+    statTestsDelta: 'স্থানীয় পরীক্ষা · Debian 13.7',
     statGate2Label: 'গেট ২ অবস্থা',
     statGate2Value: 'সীমিত পরিসরে সম্পূর্ণ',
     statGate2Delta: 'শুধুমাত্র ৪-বিট amount <= cap এর জন্য সম্পূর্ণ',
@@ -1364,6 +1442,9 @@ export function applyStaticTranslations() {
   const vH2s = document.querySelectorAll('#verifyForm > h2');
   if (vH2s[0]) vH2s[0].textContent = t('vSec1');
   if (vH2s[1]) vH2s[1].textContent = t('vSec2');
+  setText('load3151', 'vLoad3151');
+  setText('presetNotice', 'vPresetNotice');
+  setText('reviewTarget', 'vOpen');
   setLabelFor('network', 'vNetwork');
   setSelText('#sourceSet > legend', 'vLegendSource');
   const srcLabels = document.querySelectorAll('#sourceSet label.inline');
@@ -1410,6 +1491,11 @@ export function applyStaticTranslations() {
   setText('wOnce', 'wOnceBtn');
   setText('wStart', 'wStartBtn');
   setText('wStop', 'wStopBtn');
+  setText('wOpenVerify', 'vOpen');
+  setText('wUseVerified', 'wUseVerified');
+  setText('wLogTitle', 'wLogTitle');
+  setText('wPolicy', 'wPolicy');
+  setText('wReady', 'navReady');
   setText('watchHeading', 'wHeading');
   setText('watchEmpty', 'wEmpty');
 

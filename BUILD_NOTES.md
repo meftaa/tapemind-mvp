@@ -1,5 +1,7 @@
 # TapeMind MVP build notes
 
+**23 December 2026 · Local review.** [Public circuit checks](docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
+
 ## Wallet and evidence review · 22 December 2026, Dhaka
 
 Based on `0bd5102`. Added the standalone receipt checker to the offline suite, two endpoint checks and four demo hold checks. The full run includes all 77 receipt tests. See [current output](TEST_OUTPUT.txt). No wallet config, token, production switch, signed list or Netlify deployment was changed in this review. The demo hold applies when the new UI is served. [Review details](MAINNET_READINESS.md).
@@ -240,3 +242,9 @@ Outcome:
 ## Circuit Studio · 23 December 2026
 
 [Studio guide](docs/STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
+
+[Studio workflows](docs/STUDIO.md) adds local circuit tools, bounded live indexing and a free community board. Independent review remains outstanding.
+
+## BSC review · 23 December 2026
+
+See [the inspection guide](docs/LIVE_REVIEW.md) and bundled evidence for the local review candidate. Historical test counts refer to earlier packages.

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="TapeMind OS local sandbox workbench and read-only circuit verifier for 73 role units, Gate 2 Arena and TAP-02 circuits.">
   <title>TapeMind OS and Verifier</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231b49c9'/%3E%3Crect x='6' y='6' width='12' height='12' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='9.5' y='9.5' width='5' height='5' fill='%23fff'/%3E%3C/svg%3E">
+  
   <link rel="stylesheet" href="/src/web/styles.css">
   <script type="module" src="/src/web/app.js"></script>
-</head>
+<link rel="stylesheet" href="/src/web/shell.css"><script type="module" src="/src/web/shell.js"></script><link rel="icon" type="image/svg+xml" href="/src/web/mark.svg"></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
@@ -145,8 +145,8 @@
             </div>
             <div class="stat-card">
               <div class="stat-label">Automated tests</div>
-              <div class="stat-value" id="statTests">1118 / 1118</div>
-              <div class="stat-delta">Local package checks · Debian 13.7</div>
+              <div class="stat-value" id="statTests">1146 / 1146</div>
+              <div class="stat-delta">Local checks · Debian 13.7</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Gate 2 status</div>
@@ -603,6 +603,9 @@
           <div class="grid">
             <form id="verifyForm" class="card" novalidate>
               <h2>1. Circuit</h2>
+              <button type="button" class="secondary" id="load3151">Load BSC #3151 · POPCOUNT8</button>
+              <p id="presetNotice" class="hint"></p>
+              <p id="targetIssue" class="hint err" role="alert" hidden></p>
               <div class="row">
                 <label for="network">Network</label>
                 <select id="network" name="network"></select>
@@ -616,7 +619,7 @@
               <div class="row live-only">
                 <label for="rpc">RPC endpoint</label>
                 <input id="rpc" name="rpc" type="url" autocomplete="off" spellcheck="false">
-                <p class="hint">Default is the chain's official public endpoint. Do not paste URLs that contain API keys: this page keeps everything in your browser, but URLs end up in reports (TapeMind strips credentials and query strings from them). One endpoint is used; TapeMind never switches endpoints to get around rate limits.</p>
+                <p class="hint">BSC defaults to PublicNode. Use a public HTTPS origin only, without paths or keys. Reports include the host. Errors never trigger a provider switch.</p>
               </div>
               <div class="row mock-only">
                 <label for="scenario">Mock scenario</label>
@@ -701,7 +704,11 @@
           <div class="grid">
             <form id="watchForm" class="card" novalidate>
               <h2>Read-only watcher</h2>
-              <p class="hint mb-12">Polls a few read-only values and compares them with the last verification. It never reroutes, pauses or sends anything. States are OK, WARNING, FAIL or UNKNOWN, never safe.</p>
+              <p class="hint mb-12">Read chain state once or at intervals. Load a verified baseline to detect drift. OK does not establish safety.</p>
+              <div class="actions">
+                <button type="button" class="secondary" id="wOpenVerify">Open verifier</button>
+                <button type="button" class="secondary" id="wUseVerified" disabled>Use verified baseline</button>
+              </div>
               <div class="row"><label for="wNetwork">Network</label><select id="wNetwork"></select></div>
               <div class="row live-w"><label for="wRpc">RPC endpoint</label><input id="wRpc" type="url" spellcheck="false" autocomplete="off"></div>
               <div class="row2">
@@ -709,6 +716,7 @@
                 <div><label for="wCircuit">Circuit ID</label><input id="wCircuit" inputmode="numeric"></div>
               </div>
               <div class="row"><label for="wInterval">Interval (seconds, at least 30)</label><input id="wInterval" inputmode="numeric" value="60"></div>
+              <p class="hint" id="wPolicy"></p>
               <p class="hint" id="baselineInfo">No baseline: run a verification first, then press Use as watch baseline.</p>
               <div class="actions">
                 <button type="button" id="wOnce" class="secondary">Check once</button>
@@ -721,6 +729,8 @@
               <h2 id="watchHeading">Latest watch</h2>
               <p class="empty" id="watchEmpty">Not started.</p>
               <div id="watchResult" hidden></div>
+              <button type="button" class="secondary" id="wReady">Release readiness</button>
+              <details id="wLog" hidden><summary id="wLogTitle">Recent observations</summary><ol id="wHistory"></ol></details>
             </section>
           </div>
         </section>
@@ -784,6 +794,7 @@
           <div class="card wide">
             <h2>Release readiness (advisory only)</h2>
             <p class="hint mb-12">This checklist is advice for the people who own the release. It cannot approve, promote or deploy anything.</p>
+            <button type="button" id="reviewTarget" class="secondary">Open verifier</button>
             <div id="readiness"></div>
           </div>
         </section>

@@ -1,0 +1,11 @@
+.tm-exchange .exchange-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tm-exchange button[aria-pressed=true]{background:#103c35;color:white}
+.tm-exchange .exchange-status{margin:14px 0 0;color:#12624f}
+.tm-exchange select{display:block;width:100%;max-width:100%;margin:4px 0 12px;padding:10px;border-radius:10px;border:1px solid #ccd9d1;font:inherit;background:white;color:#153a33;min-height:44px}
+.tm-exchange label{min-width:0;margin:12px 0}
+.tm-exchange input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0 10px 0 0;vertical-align:middle;accent-color:#12624f}
+.tm-exchange .exchange-fields,.tm-exchange .exchange-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:14px}
+.tm-exchange .exchange-cards code{display:block;margin-bottom:15px}
+.tm-exchange .exchange-cards article{overflow-wrap:anywhere}
+.tm-exchange .exchange-note{margin-top:20px;font-size:12px}
+@media(max-width:540px){.tm-exchange .exchange-actions button{font-size:13px;padding:10px;flex-grow:1}.tm-exchange .exchange-fields{gap:0}}

@@ -1,5 +1,7 @@
 # Roadmap
 
+**23 December 2026 · Local review.** [Public circuit checks](../docs/PUBLIC_CHECKS.md) add address lookup, header confirmation, BSC gas estimates, G1 polling and local RSI proposals. 1146 / 1146 tests passing on Node 24.24.0, npm 11.21.3 and Debian 13.7 x86_64. Guardian blocks the #3151 reference. Earlier results below are historical.
+
 TapeMind OS is a long-term vision: a human-governed lifecycle in which AI may propose circuits, deterministic tools verify exact behaviour, permissions bound execution, watchers record outcomes, and learning systems may propose (never self-approve) updates. This project is the first, read-only part of it, plus a local sandbox runtime (`src/os/`, added 2026-12-16 by the container clock) in which all 73 catalog roles exist as separately deployable units. Every live action in that runtime is disabled. Nothing below is built for live use unless a gate says so. All 73 TapeMind OS catalog roles (the 71 original role ideas plus the Verifier and the Watcher) are listed with their status, mode, permissions, restrictions and acceptance criteria in `docs/ROLE_CATALOG.md`, and placed on these gates, with cross-gate roles and dependencies, in `docs/ROLE_GATE_MAP.md`.
 
 **Core principle: AI may propose. Deterministic checks must verify. Humans set the limits and keep the emergency stop.**
@@ -153,3 +155,9 @@ TMTEST is separate from BEM. The owner's BNB Smart Chain preference remains inte
 ## Circuit Studio · 23 December 2026
 
 [Studio guide](STUDIO.md) covers the Netlify entry point, 4-bit simulations, local exports and public balance lookup. Wallet connection remains paused on the demo.
+
+[Studio workflows](STUDIO.md) adds local circuit tools, bounded live indexing and a free community board. Independent review remains outstanding.
+
+## 23 December 2026 · Local evidence update
+
+[Live inspection scope and limits](LIVE_REVIEW.md). Two BSC observations matched #3151. The factory pin mismatch and unsealed status still block the local reference. No external release.

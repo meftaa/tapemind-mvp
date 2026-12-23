@@ -158,6 +158,17 @@ export function initOsUi({ selectTabById }) {
   $('pgPresetOod')?.addEventListener('click', () => { $('pgAmount').value = '16'; $('pgCap').value = '10'; evalSpendCapUi(); });
 
   // Roles filters
+  const label=(en,zh,bn)=>getLang()==='bn'?bn:getLang()==='zh'?zh:en;
+  function filter(id,title,choices){
+    const select=document.createElement('select');
+    select.id=id;select.setAttribute('aria-label',title);
+    for(const [key,name] of choices)select.add(new Option(name,key));
+    select.onchange=renderRolesTable;
+    $('roleSearch').parentNode.append(select);
+  }
+  filter('roleSort',label('Sort','排序','সাজান'),[['id','ID'],['name',label('Name','名称','নাম')],['priority',label('Priority','优先级','অগ্রাধিকার')]]);
+  filter('roleStatus',label('Session','本次会话','এই সেশন'),[['',label('All runs','全部','সব')],['new',label('Not run','未运行','চালানো হয়নি')],['ok',label('Succeeded','成功','সফল')],['blocked',label('Refused or error','拒绝或错误','প্রত্যাখ্যাত বা ত্রুটি')]]);
+
   $('roleSearch')?.addEventListener('input', renderRolesTable);
   $('roleModeFilter')?.addEventListener('change', renderRolesTable);
   $('roleGateFilter')?.addEventListener('change', renderRolesTable);
@@ -386,6 +397,7 @@ async function runOsWorkflow() {
 }
 
 // ---------- 73 Role Units ----------
+const runsByRole=new Map();
 async function loadRoles() {
   try {
     const data = await fetchJson('/api/os/roles');
@@ -393,7 +405,8 @@ async function loadRoles() {
     osState.rolesLoaded = true;
     renderRolesTable();
     if (osState.roles.length && !osState.selectedRoleKey) {
-      selectRole(osState.roles[0]);
+      const requested = new URLSearchParams(location.search).get('role');
+      selectRole(osState.roles.find(r=>r.key===requested)??osState.roles[0]);
     }
   } catch (e) {
     $('roleCountHint').textContent = `${t('roleLoadErr')}${e.message}`;
@@ -406,6 +419,8 @@ function renderRolesTable() {
   const gate = $('roleGateFilter')?.value || '';
 
   const filtered = osState.roles.filter((r) => {
+    const wanted=$('roleStatus')?.value;
+    if(wanted&&(runsByRole.get(r.key)?.[0].status??'new')!==wanted)return false;
     if (mode && r.mode !== mode) return false;
     if (gate && String(r.gate.home) !== gate) return false;
     if (q) {
@@ -415,6 +430,8 @@ function renderRolesTable() {
     return true;
   });
 
+  const by=$('roleSort')?.value;
+  if(by==='name'||by==='priority')filtered.sort((a,b)=>a[by].localeCompare(b[by]));
   $('roleCountHint').textContent = t('roleCountHint', { shown: filtered.length, total: osState.roles.length });
   const tbody = $('rolesTableBody');
   tbody.replaceChildren(...filtered.map((r) => {
@@ -447,6 +464,16 @@ function selectRole(role) {
     ? el('input', { id: 'roleHumanInput', value: 'Local Operator', autocomplete: 'off', placeholder: t('roleHumanPlaceholder') })
     : null;
   const runOutput = el('div', { id: 'roleRunOut', class: 'mt-16' });
+  const history=el('pre',{class:'code-block'});
+  const showHistory=()=>{
+    history.textContent=(runsByRole.get(role.key)??[]).map(x=>x.at+' · '+x.status).join('\n');
+    history.hidden=!history.textContent;
+  };
+  showHistory();
+  const record=status=>{
+    runsByRole.set(role.key,[{at:new Date().toISOString(),status},...(runsByRole.get(role.key)??[])].slice(0,10));
+    showHistory();renderRolesTable();
+  };
   const runBtn = el('button', { type: 'button', class: 'primary', text: t('roleRunBtn', { key: role.key }) });
   runBtn.addEventListener('click', async () => {
     runBtn.disabled = true;
@@ -458,6 +485,7 @@ function selectRole(role) {
         if (who) qs.set('human', who);
       }
       const res = await fetchJson(`/api/os/role?${qs.toString()}`);
+      record(res.ok?'ok':'blocked');
       runOutput.replaceChildren(
         el('div', { class: 'mb-10' },
           el('span', { class: `pill ${res.ok ? 'tag-ok' : 'tag-warn'}`, text: res.ok ? t('roleRunOk') : t('roleRunRefused', { code: res.error?.code ?? 'ERROR' }) }),
@@ -467,6 +495,7 @@ function selectRole(role) {
         el('pre', { class: 'code-block', text: JSON.stringify(res.ok ? res.output : res.error, null, 2) }),
       );
     } catch (e) {
+      record('blocked');
       runOutput.replaceChildren(el('p', { class: 'hint err', text: e.message }));
     } finally {
       runBtn.disabled = false;
@@ -490,9 +519,9 @@ function selectRole(role) {
     isHuman ? el('div', { class: 'row mt-16' },
       el('label', { for: 'roleHumanInput', text: t('roleHumanLabel') }),
       humanInput,
-    ) : null,
+    ) : '',
     el('div', { class: 'actions' }, runBtn),
-    runOutput,
+    runOutput,history,
   );
 }
 

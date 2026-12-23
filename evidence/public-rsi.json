@@ -1,0 +1,50 @@
+{
+  "format": "tapemind-circuit-rsi/1",
+  "stage": "LOCAL ONLY — NOT TAPED OUT",
+  "target": "generator",
+  "status": "PROPOSED",
+  "checked": 256,
+  "before": {
+    "gates": 55,
+    "depth": 16
+  },
+  "after": {
+    "gates": 51,
+    "depth": 16
+  },
+  "candidate": {
+    "nIn": 8,
+    "nOut": 4,
+    "hex": "0x000000020000030000000200000a0000000300000a0000000b00000c0000000d0000040000000d00000e0000000400000e0000000f0000100000000a00000e000000050000060000000500001300000006000013000000140000150000001600000700000016000017000000070000170000001800001900000013000017000000080000090000000800001c0000000900001c0000001d00001e0000001c00001c0000001100001a000000110000210000001a000021000000220000230000002400001f000000240000250000001f000025000000210000250000001200001b000000120000290000001b0000290000002a00002b0000002c0000200000002c00002d0000002000002d0000002e00002f0000002900002d0000002800003000000028000032000000300000320000003200003200000031000035000000310000360000003500003600000026000027000000330000340000003700003800000036000036",
+    "sha256": "0xd321a13ee8a7d4437ff285931c4c4917e86d28f929984ecdb191c9514b443b88"
+  },
+  "warnings": [
+    "The factory implementation differs from the pinned TAP list (the factory has been upgraded or the list is out of date).",
+    "The TapeOut factory is not sealed. Processor code can be upgraded after this check, so this result is valid for the pinned block only.",
+    "Factory sealed: not sealed: the factory owner can upgrade processor code at any time"
+  ],
+  "automaticChanges": false,
+  "selfApproved": false,
+  "requires": [
+    "red-team",
+    "guardian",
+    "named-human-approval"
+  ],
+  "scope": "Structural NAND count and depth only. No cost, performance or deployment claim.",
+  "basis": {
+    "reportSha256": "0xc6707de325d0aaa665a81525c9f733f45c5a3857f7a03befd68077a1dd1607d0",
+    "chainId": 56,
+    "block": 140980283,
+    "blockHash": "0x88e1a416f0011a011127691f829ad288aca975f7090c71734f79d0bf3286e810",
+    "processor": "0xb1024b89886b9a34aa4ff5f31c411d708b20a14c",
+    "circuitId": 3151,
+    "netlistSha256": "0x37527bf7d0d74e51bb6708202ec10a208029fdd9c3c7af8104fcebaea106a8b6",
+    "specSha256": "0x2b335a11f381081eb88c884a0efa5d5e6846b7dd8907cda79fc85ff0d02049a0",
+    "watcher": {
+      "block": 140980349,
+      "overall": "WARNING"
+    }
+  },
+  "summary": "Remove redundant NAND gates. All 256 input combinations match the original and the specification.",
+  "proposalSha256": "0x30a3b2ff52b2c3e5f4c37941110972907ee09bb9bbb93469b83d5bac91f95905"
+}

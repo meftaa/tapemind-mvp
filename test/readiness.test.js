@@ -38,3 +38,14 @@ test('guardian note distinguishes blocking policy from human emergency stop', ()
   assert.match(t, /humans can always stop/);
   assert.ok(!/can never be overridden\./.test(t.replace('"the guardian can never be overridden"', '')));
 });
+
+test('a matching truth table cannot clear an unsealed or substituted factory, or unrelated watcher', async () => {
+ const { r } = await runLiveShaped('popcount8');
+ const rep=await buildReport(r);
+ rep.mode='live';
+ rep.implementation.factorySealed=false;
+ rep.implementation.factoryImplementationListed=rep.implementation.factoryImplementation='0x'+'9'.repeat(40);
+ const result=readinessChecklist(rep,{overall:'OK',mode:'live',target:{processor:'other'}});
+ for(const id of ['implementation','upgradeability','watcher']) assert.ok(result.blockers.includes(id));
+ assert.match(result.summary,/not met/);
+});
