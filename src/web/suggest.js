@@ -45,14 +45,14 @@ async function localReply(prompt,language,signal){
 }
 
 // Retry only service failures. A refused request or conflicting proposal must stay refused.
-export async function generateCircuit(prompt,t,signal,cloud,ask=suggest,language='en',mode=studioMode(prompt,t)){
+export async function generateCircuit(prompt,t,signal,cloud,ask=suggest,language='en',mode=studioMode(prompt,t),retryInstalled=true){
   signal.throwIfAborted();
   if(mode==='build')return {route:describeCircuit(prompt,t)};
   if(!cloud)return localReply(prompt,language,signal);
   try{
     return await ask(prompt,'qwen',t,signal,mode,language);
   }catch(error){
-    if(signal.aborted||!globalThis.LanguageModel||['request','invalid','conflict','unsupported'].includes(error.message))throw error;
+    if(!retryInstalled||signal.aborted||!globalThis.LanguageModel||['request','invalid','conflict','unsupported'].includes(error.message))throw error;
     return localReply(prompt,language,signal).catch(()=>{throw error});
   }
 }

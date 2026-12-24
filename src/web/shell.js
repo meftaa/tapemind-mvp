@@ -465,7 +465,9 @@ if (os) {
         guide=relatedGuide(prompt,replyLang)||notes;
         if(guide)tip.textContent=guideLabel+' · '+guide+'\n'+thinking;
       }
-      const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,replyLang,mode);
+      // Studio already has a synchronous guide. Don't wait for a second
+      // inference runtime after an API failure.
+      const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,replyLang,mode,false);
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(answer){

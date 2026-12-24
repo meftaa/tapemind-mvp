@@ -50,7 +50,12 @@ def question(prompt):
     start=time.monotonic()
     page.locator('.tm-create').tap()
     reply=page.locator('#compose-tip.tm-reply')
-    reply.wait_for(timeout=40000)
+    try:
+        reply.wait_for(timeout=40000)
+    except Exception:
+        tip=page.locator('#compose-tip')
+        print('::error::Reply state '+str(tip.get_attribute('class'))+' '+tip.inner_text()[:90]+' busy '+str(page.locator('.tm-create').is_disabled())+' hash '+page.evaluate('location.hash'),flush=True)
+        raise
     visible=reply.inner_text()
     timings.append(round((time.monotonic()-start)*1000))
     return visible

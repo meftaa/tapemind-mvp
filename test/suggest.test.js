@@ -113,6 +113,9 @@ test('automatic selection preserves rejections and falls back only on availabili
     const result=await generateCircuit(q,undefined,signal,true,async()=>{throw Error('limit')});
     assert.equal(result.answer,'Local '+q);
     assert.ok(destroyed);
+    destroyed=false;
+    await assert.rejects(generateCircuit(q,undefined,signal,true,async()=>{throw Error('limit')},'en','answer',false),{message:'limit'});
+    assert.equal(destroyed,false);
     await assert.rejects(generateCircuit(q,undefined,signal,true,async()=>{throw Error('request')}),{message:'request'});
   }finally{
     if(original)globalThis.LanguageModel=original;
