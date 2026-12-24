@@ -23,7 +23,7 @@ const deps={open:()=>store,accounts:()=>store,env:{GOOGLE_CLIENT_ID:'fixture',GO
   request:async (url,options)=>{
     if(url.endsWith('/token'))return Response.json({access_token:options.body.get('code')});
     const second=options.headers.Authorization==='Bearer second';
-    return Response.json({sub:second?'second':'example',email:second?'second@example.com':'alex@example.com',email_verified:true});
+    return Response.json({name:'Alex Chen',picture:'https://example.invalid/not-loaded',sub:second?'second':'example',email:second?'second@example.com':'alex@example.com',email_verified:true});
   }};
 const server=createServer(async(req,res)=>{
   try{
@@ -42,7 +42,7 @@ const server=createServer(async(req,res)=>{
     if(path==='/api/community')return res.end('{"items":[]}');
     if(path!=='/'&&!/^\/assets\/[a-zA-Z0-9_.-]+$/.test(path))throw Error();
     const file=path==='/'?'/index.html':path;
-    const data=await readFile('public'+file);
+    const data=await readFile(path==='/' && req.headers.cookie?.includes('qaSource=1')?'src/web/studio.html':'public'+file);
     res.writeHead(200,{'Content-Type':{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.webm':'video/webm'}[extname(file)]||'application/octet-stream'});
     res.end(data);
   }catch{res.writeHead(404);res.end()}

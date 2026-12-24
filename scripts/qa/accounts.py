@@ -13,9 +13,11 @@ def intercept(route,code="fixture"):
         return route.continue_()
     if url.hostname=='accounts.google.com':
         params=parse_qs(url.query)
+        assert params['scope']==['openid email profile']
         redirect=params['redirect_uri'][0]+'?code='+code+'&state='+params['state'][0]
         assert redirect.startswith(base+'/api/auth/callback?')
         return route.fulfill(status=302,headers={'location':redirect})
+    if url.hostname=='example.invalid': errors.append('Unexpected photo request')
     route.abort()
 
 def picture(p,key):
@@ -40,24 +42,27 @@ def exercise(browser,device,width,height,language='en'):
     page.click('.ac-guest')
     expect(page.locator('.tm-account-dialog')).not_to_be_visible()
     trigger.click()
-    page.locator('.ac-option').last.click()
-    expect(page.locator('.ac-empty')).to_be_visible()
-    expect(page.locator('.ac-qr')).to_be_visible()
-    picture(page,device+'-wallet')
-    if device=='desktop':
-        page.click('.ac-qr')
-        expect(page.locator('.ac-message')).to_contain_text('not configured')
-        expect(page.locator('.ac-code')).to_be_hidden()
-    page.click('.ac-back')
+    expect(page.locator('.ac-option')).to_have_count(1)
+    expect(page.locator('#wallet,[data-dest="wallet"]')).to_have_count(0)
     page.locator('.ac-option').first.click()
     name=page.locator('.ac-content input')
     expect(name).to_be_enabled(timeout=10000)
     page.wait_for_selector('#welcome',state='detached')
     if device=='desktop':
-        name.fill('Alex Chen')
-        page.fill('.ac-content textarea','Exploring digital logic, one NAND gate at a time.')
-        page.click('.ac-guest')
-        expect(page.locator('.ac-message')).to_contain_text('Profile saved')
+        expect(name).to_have_value('')
+        picture(page,'desktop-optional')
+        page.click('.ac-close')
+        trigger.click()
+        expect(name).to_be_enabled()
+        name.fill('a-')
+        page.click('.ac-save')
+        expect(page.locator('.ac-hint')).to_contain_text('3–20')
+        name.fill('ADMIN')
+        page.click('.ac-save')
+        expect(page.locator('.ac-hint')).to_contain_text('reserved')
+        name.fill('Alex_12')
+        page.click('.ac-save')
+        expect(name).to_have_value('alex_12')
         page.click('.ac-close')
         page.evaluate("location.hash='builder'")
         page.click('#b-add')
@@ -67,7 +72,14 @@ def exercise(browser,device,width,height,language='en'):
         trigger.click()
     else:
         expect(trigger).to_have_attribute('data-state','saved')
-    expect(name).to_have_value('Alex Chen')
+    expect(name).to_have_value('alex_12')
+    expect(page.locator('.ac-avatar')).to_have_text('AC')
+    expect(page.locator('#account-title')).to_have_text('Alex Chen')
+    expect(page.locator('.ac-sub')).to_have_text('alex@example.com')
+    expect(page.locator('.ac-profile input')).to_have_count(1)
+    expect(page.locator('.ac-profile textarea,.ac-wallet,.ac-profile img')).to_have_count(0)
+    expect(name).to_have_js_property('readOnly',True)
+    expect(page.locator('.ac-sync')).to_have_text({'en':'Projects saved','zh':'项目已保存','bn':'প্রকল্প সংরক্ষিত'}[language])
     picture(page,device+'-profile')
     page.click('.ac-close')
     page.evaluate("location.hash='builder'")
@@ -86,7 +98,18 @@ def wallet_login(browser,mode):
     reverse=mode=='wallet-first'
     page=browser.new_page(reduced_motion='reduce',viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     page.set_default_timeout(10000)
-    page.route('**/*',lambda route:intercept(route,'second' if reverse else 'fixture'))
+    # Use local source modules for the loopback-only wallet exercise.
+    page.context.add_cookies([dict(name='qaSource',value='1',url=base)])
+    def source(route):
+        path=urlsplit(route.request.url).path
+        if path=='/':
+            return route.fulfill(path='src/web/studio.html')
+        if path.startswith('/src/'):
+            file=Path(path[1:]).resolve()
+            assert file.is_relative_to(Path('src').resolve())
+            return route.fulfill(path=file)
+        return intercept(route,'second' if reverse else 'fixture')
+    page.route('**/*',source)
     page.on('pageerror',lambda e:errors.append(str(e)))
     trigger=page.locator('.tm-account')
     name=page.locator('.ac-content input')
@@ -103,7 +126,7 @@ def wallet_login(browser,mode):
     def via_google():
         trigger.click()
         page.locator('.ac-option').first.click()
-        expect(name).to_have_value('Alex Chen')
+        expect(name).to_have_value('alex_12')
         expect(trigger).to_have_attribute('data-state','saved')
         assert session()['email']=='alex@example.com'
 
@@ -201,7 +224,7 @@ def wallet_login(browser,mode):
                 linked=session()
                 assert linked['id']==owner['id'] and linked['email']==owner['email']
                 assert linked['provider']=='wallet'
-                expect(name).to_have_value('Alex Chen')
+                expect(name).to_have_value('alex_12')
                 expect(trigger).to_have_attribute('data-state','saved')
                 expect(page.locator('.ac-sub')).to_contain_text(owner['email'])
                 expect(page.locator('.ac-address')).to_contain_text(address[:8])

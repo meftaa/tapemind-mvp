@@ -1,3 +1,4 @@
+import {walletPreview} from './profile.js';
 import {parseLimit,limitHint} from './rules.js';
 import {compileConstruction,evalIr} from '../candidate/compiler.js';
 import {normalizeSpec,specHash} from '../core/spec.js';
@@ -19,6 +20,11 @@ if(zh){
 }
 $('lang').onclick=()=>{location.search=zh?'?lang=en':'?lang=zh'};
 const pages=['templates','projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
+if(!walletPreview){
+  pages.splice(pages.indexOf('wallet'),1);
+  $('tabs').querySelector('[href="#wallet"]')?.remove();
+  $('wallet')?.remove();
+}
 function route(){
   const id=pages.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'home';
   for(const key of pages)$(key).hidden=key!==id;
@@ -185,24 +191,26 @@ function historyView(){
   }catch{h.textContent=tr('Storage unavailable','存储不可用')}
 }
 $('clear').onclick=()=>{try{localStorage.removeItem(key)}finally{historyView()}};
-let epoch=0;
-$('address').oninput=()=>{epoch++;$('funds').textContent=''};
-$('balance').onsubmit=async e=>{
-  e.preventDefault();
-  const address=$('address').value;
-  if(!/^0x[0-9a-fA-F]{40}$/.test(address))return;
-  const current=++epoch;
-  $('funds').textContent=tr('Checking…','检查中…');
-  try{
-    const res=await fetch('https://bsc-testnet-rpc.publicnode.com',{method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000),headers:{'Content-Type':'application/json'},body:JSON.stringify([['eth_chainId',[]],['eth_getBalance',[address,'latest']]].map(([method,params],id)=>({method,params,id,jsonrpc:'2.0'})))});
-    const rows=await res.json();
-    if(!res.ok||!Array.isArray(rows)||rows.length!==2||!rows.every(r=>r.jsonrpc==='2.0'&&!r.error)||rows.find(r=>r.id===0)?.result!=='0x61')throw Error();
-    const hex=rows.find(r=>r.id===1)?.result;
-    if(typeof hex!=='string'||!/^0x(?:0|[1-9a-f][0-9a-f]{0,63})$/.test(hex))throw Error();
-    const digits=BigInt(hex).toString().padStart(19,'0');
-    if(current===epoch)$('funds').textContent=digits.slice(0,-18)+'.'+digits.slice(-18)+' tBNB';
-  }catch{if(current===epoch)$('funds').textContent=tr('Balance unavailable. Network or response check failed.','无法获取余额，网络或响应检查失败。')}
-};
+if(walletPreview){
+  let epoch=0;
+  $('address').oninput=()=>{epoch++;$('funds').textContent=''};
+  $('balance').onsubmit=async e=>{
+    e.preventDefault();
+    const address=$('address').value;
+    if(!/^0x[0-9a-fA-F]{40}$/.test(address))return;
+    const current=++epoch;
+    $('funds').textContent=tr('Checking…','检查中…');
+    try{
+      const res=await fetch('https://bsc-testnet-rpc.publicnode.com',{method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000),headers:{'Content-Type':'application/json'},body:JSON.stringify([['eth_chainId',[]],['eth_getBalance',[address,'latest']]].map(([method,params],id)=>({method,params,id,jsonrpc:'2.0'})))});
+      const rows=await res.json();
+      if(!res.ok||!Array.isArray(rows)||rows.length!==2||!rows.every(r=>r.jsonrpc==='2.0'&&!r.error)||rows.find(r=>r.id===0)?.result!=='0x61')throw Error();
+      const hex=rows.find(r=>r.id===1)?.result;
+      if(typeof hex!=='string'||!/^0x(?:0|[1-9a-f][0-9a-f]{0,63})$/.test(hex))throw Error();
+      const digits=BigInt(hex).toString().padStart(19,'0');
+      if(current===epoch)$('funds').textContent=digits.slice(0,-18)+'.'+digits.slice(-18)+' tBNB';
+    }catch{if(current===epoch)$('funds').textContent=tr('Balance unavailable. Network or response check failed.','无法获取余额，网络或响应检查失败。')}
+  };
+}
 route();refresh();verify();
 function restore(i){
   if(!Number.isInteger(i)||i<0||i>=20)return;

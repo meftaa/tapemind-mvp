@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { getAddress, verifyMessage } from 'viem';
 import { createSiweMessage } from 'viem/siwe';
-import { accountStore, resolveIdentity, authStore, cookie, digest, getUser, issue, readCookie, revoke, token, trustedOrigin } from '../lib/session.mjs';
+import { accountStore, resolveIdentity, authStore, cookie, digest, getUser, issue, readCookie, revoke, token, trustedOrigin, isLoopback } from '../lib/session.mjs';
 
 export const config = {
   path: '/api/auth/*',
@@ -100,7 +100,7 @@ async function google(req, store, clientId, link = false) {
   const state = token();
   const params = new URLSearchParams({
     client_id: clientId, redirect_uri: new URL(req.url).origin + callback,
-    response_type: 'code', scope: 'openid email', prompt: 'select_account', state,
+    response_type: 'code', scope: 'openid email profile', prompt: 'select_account', state,
     code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url')
   });
   const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
@@ -108,12 +108,12 @@ async function google(req, store, clientId, link = false) {
     link ? reply({ url }) : redirect(url));
 }
 
-async function complete(req, store, env, request, accounts) {
+async function complete(req, store, env, request, accounts, walletEnabled) {
   const url = new URL(req.url);
   const failure = redirect('/?account=error');
   const code = url.searchParams.get('code');
   const flow = await consume(req, store, 'google', url.searchParams.get('state'));
-  if (!flow || !code || code.length > 2048 || url.searchParams.has('error')) return failure;
+  if (!flow || (flow.link && !walletEnabled) || !code || code.length > 2048 || url.searchParams.has('error')) return failure;
   const options = { redirect: 'error', signal: AbortSignal.timeout(9000) };
   const exchange = await request('https://oauth2.googleapis.com/token', {
     ...options, method: 'POST',
@@ -132,9 +132,11 @@ async function complete(req, store, env, request, accounts) {
     ...options, headers: { Authorization: 'Bearer ' + access_token }
   });
   if (!profile.ok) return failure;
-  const { sub, email, email_verified } = await profile.json();
+  const { sub, email, email_verified, name } = await profile.json();
   if (typeof sub !== 'string' || !sub || typeof email !== 'string' || !email || email_verified !== true) return failure;
-  const user = { id: digest('google:' + sub), provider: 'google', email };
+  // Retain only the verified email and text needed for initials, never Google's picture.
+  const googleName = typeof name === 'string' ? name.replace(/[\p{Cc}\s]+/gu, ' ').trim() : '';
+  const user = { id: digest('google:' + sub), provider: 'google', email, googleName };
   return finish(req, store, flow, user, accounts);
 }
 
@@ -143,11 +145,21 @@ export async function handleAuth(req, { open = authStore, accounts = accountStor
   if (!trustedOrigin(url)) return reply({ error: 'origin' }, 403);
   const googleConfigured = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
   const route = req.method + ' ' + url.pathname;
+  // docs/review/metamask/UPDATE.md is open. No production setting can lift this hold.
+  const walletEnabled = isLoopback(url) && !env.NETLIFY;
+  if (!walletEnabled && ['POST /api/auth/challenge', 'POST /api/auth/verify', 'POST /api/auth/link-google'].includes(route)) {
+    return reply({ error: 'wallet_paused' }, 403);
+  }
   try {
     if (route === 'GET /api/auth/session') {
+      const user = await getUser(req, open());
+      if (!walletEnabled) {
+        if (user) delete user.address;
+        return reply({ user, googleConfigured });
+      }
       const project = env.WALLETCONNECT_PROJECT_ID;
       const walletConnectProjectId = /^[a-f0-9]{32}$/i.test(project ?? '') ? project : null;
-      return reply({ user: await getUser(req, open()), googleConfigured, walletConnectProjectId });
+      return reply({ user, googleConfigured, walletConnectProjectId });
     }
     if (route === 'GET /api/auth/google') {
       if (!googleConfigured) return redirect('/?account=error');
@@ -155,7 +167,7 @@ export async function handleAuth(req, { open = authStore, accounts = accountStor
     }
     if (route === 'GET ' + callback) {
       if (!googleConfigured) return redirect('/?account=error');
-      return await complete(req, open(), env, request, accounts);
+      return await complete(req, open(), env, request, accounts, walletEnabled);
     }
     if (req.method !== 'POST') return reply({ error: 'method' }, 405);
     if (req.headers.get('origin') !== url.origin) return reply({ error: 'origin' }, 403);

@@ -49,23 +49,15 @@ def accounts():
     session = page.request.get(site+'api/auth/session')
     assert session.ok and session.json()['user'] is None
     state = session.json()
-    print('::notice::Google OAuth configured '+str(state['googleConfigured'])+
-          ', WalletConnect project configured '+str(bool(state['walletConnectProjectId'])), flush=True)
+    assert not state.get('walletConnectProjectId')
     for part in ('profile','workspace'):
         assert page.request.get(site+'api/account/'+part).status == 401
     page.locator('.tm-account').tap()
-    expect(page.locator('.ac-option')).to_have_count(2)
-    page.locator('.ac-option').last.tap()
-    expect(page.locator('.ac-qr')).to_be_visible()
-    if state['walletConnectProjectId']:
-        page.locator('.ac-qr').tap()
-        page.wait_for_function("document.querySelector('.ac-code')?.width===280",timeout=25000)
-        print('::notice::WalletConnect QR rendered on live site',flush=True)
-    page.locator('.ac-back').tap()
+    expect(page.locator('.ac-option')).to_have_count(1)
+    expect(page.locator('.ac-qr,#wallet,[data-dest="wallet"]')).to_have_count(0)
     page.locator('.ac-guest').tap()
     expect(page.locator('.tm-account-dialog')).to_be_hidden()
-    print('::notice::Guest mode, sign-in dialog and anonymous data protections verified',flush=True)
-    assert state['walletConnectProjectId'], 'Missing WalletConnect project ID'
+    print('::notice::Guest mode, wallet hold and anonymous data protections verified',flush=True)
 
 
 def google_login():
@@ -82,6 +74,7 @@ def google_login():
         target=urlsplit(start.headers.get('location',''))
         params=parse_qs(target.query)
         assert start.status==303 and target.scheme=='https' and target.hostname=='accounts.google.com'
+        assert params.get('scope')==['openid email profile']
         assert params.get('redirect_uri')==[origin+'/api/auth/callback']
         assert params.get('code_challenge_method')==['S256'] and params.get('state')
         print('::notice::Live Google button, OAuth redirect, HTTPS callback address and PKCE verified',flush=True)
@@ -268,7 +261,7 @@ with sync_playwright() as driver:
     print('::notice::Testing '+site,flush=True)
     check('Language selection and persistence', language)
     check('Google sign-in handoff', google_login)
-    check('Guest and WalletConnect readiness', accounts)
+    check('Guest access and production wallet hold', accounts)
     check('Bilingual local solver', wiring)
     check('Fast bilingual answers', fast_questions)
     check('Chinese server answer', lambda: server_question('zh','电容器两块极板之间的能量存储在哪种场里？请用一句话回答。','电场'))

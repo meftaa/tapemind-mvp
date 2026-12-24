@@ -1,3 +1,4 @@
+import {initials,walletPreview} from './profile.js';
 import {icon} from './icons.js';
 import {startCloud,hasGuest,importGuest,resolveConflict} from './cloud.js';
 
@@ -20,7 +21,10 @@ async function request(path,method='GET',data,id){
   if(data)headers['Content-Type']='application/json';
   const r=await fetch('/api/'+path,{method,headers,body:JSON.stringify(data),cache:'no-store',
     mode:'same-origin',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!r.ok)throw Object.assign(Error('account'),{status:r.status});
+  if(!r.ok){
+    const body=await r.json().catch(()=>null);
+    throw Object.assign(Error('account'),{status:r.status,reason:body?.error,nextChangeAt:body?.nextChangeAt});
+  }
   return r.status===204?{}:r.json();
 }
 function googleMark(){
@@ -55,7 +59,7 @@ export function mountAccount(bar,t){
   const offline=t('Account service unavailable. Try again or continue as a guest.','账户服务暂不可用。请重试或以访客身份继续。','অ্যাকাউন্ট সেবা এখন পাওয়া যাচ্ছে না। আবার চেষ্টা করুন বা অতিথি হিসেবে চালিয়ে যান।');
   const labels={
     loading:t('Opening your workspace…','正在打开工作区…','কর্মস্থান খোলা হচ্ছে…'),
-    saved:t('Saved to cloud','已保存到云端','ক্লাউডে সংরক্ষিত'),
+    saved:t('Projects saved','项目已保存','প্রকল্প সংরক্ষিত'),
     empty:t('Cloud autosave is on','云端自动保存已开启','ক্লাউডে স্বয়ংক্রিয় সংরক্ষণ চালু'),
     saving:t('Saving to cloud…','正在保存到云端…','ক্লাউডে সংরক্ষণ চলছে…'),
     offline:t('Cloud sync interrupted','云同步中断','ক্লাউড সংযোগ বিচ্ছিন্ন'),
@@ -87,7 +91,14 @@ export function mountAccount(bar,t){
       b.append(icon('back'));b.ariaLabel=t('Back','返回','পিছনে');
     }
     const brand=add(main,'div','ac-brand');
-    const logo=add(brand,'img');logo.src='/src/web/mark.svg';logo.alt='';
+    if(user&&!back){
+      main.classList.add('ac-profile');
+      brand.className='ac-avatar';
+      brand.setAttribute('aria-hidden','true');
+      brand.textContent=initials(user.googleName,user.email);
+    }else{
+      const logo=add(brand,'img');logo.src='/src/web/mark.svg';logo.alt='';
+    }
     add(main,'h2','',title).id='account-title';
     if(sub)add(main,'p','ac-sub',sub);
     const content=add(main,'div','ac-content');
@@ -112,19 +123,20 @@ export function mountAccount(bar,t){
         const s=await request('auth/session');
         if(s.user)return location.reload();
         if(!s.googleConfigured){
-          message.textContent=t('Google sign-in is not configured yet. Try a wallet or guest mode.','尚未配置 Google 登录。请使用钱包或访客模式。','Google সাইন ইন এখনও চালু হয়নি। ওয়ালেট বা অতিথি মোড ব্যবহার করুন।');
+          message.textContent=t('Google sign-in is not configured yet. Try guest mode.','尚未配置 Google 登录。请使用访客模式。','Google সাইন ইন এখনও চালু হয়নি। অতিথি মোড ব্যবহার করুন।');
           return;
         }
         if(message.isConnected)startLogin('/api/auth/google');
       }catch{message.textContent=offline}
     });
-    provider(content,t('Continue with wallet','使用钱包继续','ওয়ালেট দিয়ে চালিয়ে যান'),icon('wallet'),wallet);
+    if(walletPreview)provider(content,t('Continue with wallet','使用钱包继续','ওয়ালেট দিয়ে চালিয়ে যান'),icon('wallet'),wallet);
     add(content,'div','ac-or',t('or','或','অথবা'));
     action(content,'ac-guest',t('Continue as guest','以访客身份继续','অতিথি হিসেবে চালিয়ে যান'),()=>dialog.close());
     add(main,'p','ac-note',t('Guest projects stay in this browser.','访客项目仅保存在此浏览器中。','অতিথির প্রকল্প এই ব্রাউজারেই থাকে।')).prepend(icon('lock'));
     message.textContent=error;
   }
   async function wallet(){
+    if(!walletPreview)return;
     const linkId=user?.id;
     const heading=linkId?t('Link a wallet','绑定钱包','ওয়ালেট যুক্ত করুন'):t('Choose a wallet','选择钱包','ওয়ালেট বাছুন');
     const {content,message}=frame(heading,linkId?
@@ -190,50 +202,111 @@ export function mountAccount(bar,t){
     }catch{message.textContent=offline}
   }
   async function showProfile(error=''){
-    const {main,content,message}=frame(profile,'');
+    const {main,content,message}=frame(user.googleName||profile,'');
     message.textContent=error;
-    const identity=user.email||user.address;
-    const sub=add(main,'p','ac-sub',!user.email?identity.slice(0,8)+'…'+identity.slice(-6):identity);
-    sub.title=identity;
-    main.insertBefore(sub,content);
+    if(user.email){
+      const sub=add(main,'p','ac-sub',user.email);
+      sub.dir='auto';
+      main.insertBefore(sub,content);
+    }
+    const inputBlock=add(content,'div','ac-username');
+    const label=add(inputBlock,'label','',t('Username','用户名','ব্যবহারকারীর নাম'));
+    label.htmlFor='ac-username';
+    const optional=add(label,'span','',t('Optional','选填','ঐচ্ছিক'));
+    const row=add(inputBlock,'div','ac-row');
+    const field=add(row,'div','ac-field');
+    add(field,'span','','@').ariaHidden='true';
+    const input=add(field,'input');
+    input.id='ac-username';
+    input.setAttribute('aria-describedby','ac-hint');
+    input.autocomplete='off';
+    input.autocapitalize='none';
+    input.spellcheck=false;
+    input.dir='ltr';
+    input.placeholder=t('your_name','用户名','আপনার নাম');
+    const hint=add(inputBlock,'p','ac-hint');
+    hint.id='ac-hint';
+    hint.setAttribute('role','status');
+    const guidance=t('3–20 letters (a–z), digits or underscores. One change every 30 days.',
+      '使用 3–20 个英文字母 (a–z)、数字或下划线。每 30 天可修改一次。',
+      '৩–২০টি ইংরেজি অক্ষর (a–z), সংখ্যা বা আন্ডারস্কোর। ৩০ দিনে একবার বদলানো যাবে।');
+    const errors={
+      invalid:t('Use 3–20 characters from a–z, 0–9 and _.','请输入 3–20 个字符，仅限 a–z、0–9 和 _。','৩–২০টি অক্ষর দিন। শুধু a–z, 0–9 ও _ ব্যবহার করুন।'),
+      reserved:t('That username is reserved.','该用户名已保留。','এই নামটি সংরক্ষিত।'),
+      taken:t('That username is taken. Try another.','该用户名已被使用，请换一个。','নামটি ব্যবহৃত হচ্ছে। অন্য নাম বাছুন।'),
+      conflict:t('Your username changed. Reopen your profile.','用户名已更改，请重新打开个人资料。','নাম বদলেছে। প্রোফাইল আবার খুলুন।')
+    };
+    let current='';
+    function display(data){
+      current=data.username;
+      input.value=current;
+      input.readOnly=data.nextChangeAt>Date.now();
+      input.disabled=false;
+      optional.hidden=!!current;
+      save.disabled=true;
+      save.hidden=input.readOnly;
+      hint.classList.remove('ac-error');
+      if(input.readOnly){
+        const date=new Date(data.nextChangeAt).toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short'});
+        hint.textContent=t('You can change it on '+date,'可于 '+date+' 修改',date+' থেকে বদলাতে পারবেন।');
+      }else hint.textContent=guidance;
+    }
+    const save=action(row,'ac-save',t('Save','保存','সংরক্ষণ'),async()=>{
+      if(save.disabled||input.readOnly)return;
+      if(!/^[a-zA-Z0-9_]{3,20}$/.test(input.value)){
+        hint.textContent=errors.invalid;
+        hint.classList.add('ac-error');
+        input.focus();
+        return;
+      }
+      input.disabled=save.disabled=true;
+      try{
+        const result=await request('account/profile','PUT',{username:input.value.toLowerCase()},user.id);
+        display(result.profile);
+      }catch(e){
+        if(e.reason==='cooldown'){
+          try{display((await request('account/profile','GET',undefined,user.id)).profile);return}catch{}
+        }
+        input.disabled=save.disabled=false;
+        hint.classList.add('ac-error');
+        hint.textContent=errors[e.reason]||t('Could not save. Please retry.','保存失败，请重试。','সংরক্ষণ হয়নি। আবার চেষ্টা করুন।');
+      }
+    });
+    input.disabled=save.disabled=true;
+    input.oninput=()=>{
+      save.disabled=!input.value||input.value===current;
+      hint.classList.remove('ac-error');
+      hint.textContent=guidance;
+    };
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)save.click()};
+    if(walletPreview){
+      const section=add(content,'div','ac-wallet');
+      add(section,'h3','',t('Wallet','钱包','ওয়ালেট'));
+      if(user.address&&user.email){
+        const address=add(section,'div','ac-address',user.address.slice(0,8)+'…'+user.address.slice(-6));
+        address.prepend(icon('wallet'));
+        address.title=user.address;
+      }else if(user.email){
+        action(section,'ac-option ac-link-wallet',t('Link a wallet','绑定钱包','ওয়ালেট যুক্ত করুন'),wallet).prepend(icon('wallet'));
+      }else{
+        action(section,'ac-option ac-link-google',t('Link Google account','绑定 Google 账户','Google অ্যাকাউন্ট যুক্ত করুন'),async e=>{
+          const button=e.currentTarget;
+          button.disabled=true;
+          try{
+            const {url}=await request('auth/link-google','POST',{},user.id);
+            const dest=new URL(url);
+            if(dest.origin!=='https://accounts.google.com')throw Error('oauth');
+            if(button.isConnected)startLogin(dest.href);
+          }catch(e){
+            button.disabled=false;
+            message.textContent=e.status===401?reauth:e.status===409?conflict:t('Google linking is unavailable. Please try again later.','暂时无法绑定 Google，请稍后重试。','Google সংযোগ এখন পাওয়া যাচ্ছে না। পরে চেষ্টা করুন।');
+          }
+        }).prepend(googleMark());
+      }
+      if(user.address&&!user.email)add(section,'p','ac-sub',user.address.slice(0,8)+'…'+user.address.slice(-6));
+    }
     const cloud=add(content,'div','ac-sync');
     const choices=add(content,'div','ac-list');
-    if(user.address&&user.email){
-      const address=add(content,'div','ac-address',user.address.slice(0,8)+'…'+user.address.slice(-6));
-      address.prepend(icon('wallet'));
-      address.title=user.address;
-    }else if(user.email){
-      action(content,'ac-option ac-link-wallet',t('Link a wallet','绑定钱包','ওয়ালেট যুক্ত করুন'),wallet).prepend(icon('wallet'));
-    }else{
-      action(content,'ac-option ac-link-google',t('Link Google account','绑定 Google 账户','Google অ্যাকাউন্ট যুক্ত করুন'),async e=>{
-        const button=e.currentTarget;
-        button.disabled=true;
-        try{
-          const {url}=await request('auth/link-google','POST',{},user.id);
-          const dest=new URL(url);
-          if(dest.origin!=='https://accounts.google.com')throw Error('oauth');
-          if(button.isConnected)startLogin(dest.href);
-        }catch(e){
-          button.disabled=false;
-          message.textContent=e.status===401?reauth:e.status===409?conflict:t('Google linking is unavailable. Please try again later.','暂时无法绑定 Google，请稍后重试。','Google সংযোগ এখন পাওয়া যাচ্ছে না। পরে চেষ্টা করুন।');
-        }
-      }).prepend(googleMark());
-    }
-    const name=add(add(content,'label','',t('Display name','显示名称','নাম')),'input');
-    name.maxLength=56;
-    name.autocomplete='nickname';
-    const bio=add(add(content,'label','',t('Bio','简介','পরিচিতি')),'textarea');
-    bio.maxLength=240;bio.rows=2;
-    const save=action(content,'ac-guest',t('Save profile','保存资料','প্রোফাইল সংরক্ষণ করুন'),async()=>{
-      save.disabled=true;
-      try{
-        const {profile}=await request('account/profile','PUT',{name:name.value,bio:bio.value},user.id);
-        name.value=profile.name;bio.value=profile.bio;
-        message.textContent=t('Profile saved.','资料已保存。','প্রোফাইল সংরক্ষিত।');
-      }catch{message.textContent=t('Could not save. Check your connection and session.','无法保存，请检查连接和登录状态。','সংরক্ষণ হয়নি। সংযোগ ও সেশন পরীক্ষা করুন।')}
-      finally{save.disabled=false}
-    });
-    name.disabled=bio.disabled=save.disabled=true;
     const transfer=action(content,'ac-link',t('Import guest projects from this browser','导入此浏览器中的访客项目','এই ব্রাউজার থেকে অতিথির প্রকল্প আনুন'),async()=>{
       try{
         const n=await importGuest();
@@ -268,8 +341,7 @@ export function mountAccount(bar,t){
     });
     try{
       const {profile}=await request('account/profile','GET',undefined,user.id);
-      name.value=profile.name;bio.value=profile.bio;
-      name.disabled=bio.disabled=save.disabled=false;
+      display(profile);
     }catch{message.textContent=t('Profile unavailable. Close and retry.','无法读取资料，请关闭后重试。','প্রোফাইল পাওয়া যায়নি। আবার চেষ্টা করুন।')}
   }
   function open(error){

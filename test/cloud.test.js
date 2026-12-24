@@ -31,14 +31,16 @@ function fixture(){
 
 test('account data only follows authenticated sessions, rejecting crossed tabs and foreign writes',async()=>{
   const api=fixture();
-  const value={name:'Team',bio:'Building NAND circuits',id:'bob',admin:true};
+  const value={username:'Team'};
   assert.equal((await api(null,'profile')).status,401);
   assert.equal((await api('alice','profile',value,{'X-TapeMind-User':'bob'})).status,401);
   assert.equal((await api('alice','profile',value,{origin:'https://other.invalid'})).status,403);
-  assert.equal((await api('alice','profile',{...value,bio:'A'.repeat(241)})).status,400);
+  assert.equal((await api('alice','profile',{...value,bio:'No longer accepted'})).status,400);
   assert.equal((await api('alice','profile',value)).status,200);
-  assert.deepEqual(await (await api('alice','profile')).json(),{profile:{name:value.name,bio:value.bio}});
-  assert.deepEqual(await (await api('bob','profile')).json(),{profile:{name:'',bio:''}});
+  const {profile}=await (await api('alice','profile')).json();
+  assert.equal(profile.username,'team');
+  assert.ok(profile.nextChangeAt>Date.now());
+  assert.deepEqual(await (await api('bob','profile')).json(),{profile:{username:'',nextChangeAt:null}});
 });
 
 test('workspace validation and conditional writes prevent stale overwrites',async()=>{

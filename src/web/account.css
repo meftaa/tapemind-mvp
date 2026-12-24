@@ -18,7 +18,7 @@ body:has(.tm-account-dialog[open]){overflow:hidden}
   background:linear-gradient(to bottom,transparent 0,var(--sheet) 133px),
     radial-gradient(circle,var(--edge) 1px,transparent 1.3px) center top/14px 14px,var(--tint);
 }
-.ac-main button,.ac-main input,.ac-main textarea{
+.ac-main button,.ac-main input{
   font:inherit;color:inherit;border:1px solid var(--edge);background:var(--sheet);border-radius:12px;
   margin:0;width:100%;min-height:48px;padding:10px 14px;
 }
@@ -48,7 +48,7 @@ body:has(.tm-account-dialog[open]){overflow:hidden}
 .ac-sync{background:var(--tint);color:var(--green);padding:10px;border-radius:12px;margin:0;font-weight:600}
 .ac-main .ac-message{font-weight:600;color:var(--green)}
 .ac-content label{font-size:14px;text-align:left;font-weight:600;margin:0}
-.ac-main input,.ac-main textarea{margin-top:6px;font-weight:400;display:block;resize:vertical;min-height:42px;font-size:16px}
+.ac-main input{margin-top:6px;font-weight:400;display:block;min-height:42px;font-size:16px}
 .ac-main button.ac-link{color:var(--green);font-size:14px;padding:4px;border:none;min-height:38px}
 .ac-main button.ac-logout{margin-top:10px;color:var(--muted)}
 .ac-main .ac-message:empty,.ac-list:empty{display:none}
@@ -73,3 +73,28 @@ body:has(.tm-account-dialog[open]){overflow:hidden}
 .ac-address{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:14px}
 .ac-content .ac-link-google svg,.ac-content .ac-link-wallet svg{width:20px;height:20px}
 .ac-main button.ac-qr{background:var(--tint);color:var(--green)}
+.ac-avatar{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;
+  background:var(--green);color:var(--primary-text);font-size:25px;font-weight:650;
+  box-shadow:0 0 0 5px var(--sheet),0 6px 20px #073f3921;
+}
+.ac-profile h2{overflow-wrap:anywhere;font-size:24px}
+.ac-profile .ac-sub{margin-top:4px}
+.ac-profile .ac-content{gap:16px}
+.ac-username,.ac-wallet{text-align:left}
+.ac-username label{display:flex;align-items:center;justify-content:space-between}
+.ac-username label span{color:var(--muted);font-size:12px;font-weight:400}
+.ac-row,.ac-field{display:flex;align-items:center;gap:8px}
+.ac-row{margin-top:8px}
+.ac-field{border-radius:12px;border:1px solid var(--edge);color:var(--muted);padding:0 12px;flex:1;min-width:0}
+.ac-field:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.ac-field input{margin:0;min-width:0;padding:0;border:0;color:var(--ink);outline:none!important;background:transparent;min-height:46px}
+.ac-field:has(:read-only){background:var(--paper)}
+.ac-row .ac-save{width:auto;background:var(--green);color:var(--primary-text);border:none}
+.ac-row .ac-save:disabled{background:var(--soft);color:var(--muted)}
+.ac-main .ac-hint{font-size:13px;margin:8px 0 0;color:var(--muted)}
+.ac-main .ac-error{color:var(--bad,#b32d24)}
+.ac-wallet h3{margin:0 0 8px;font-size:14px}
+.ac-profile .ac-sync{font-size:13px;background:transparent;border-top:1px solid var(--edge);border-radius:0;padding:16px 0 0}
+.ac-profile .ac-sync svg{width:18px;height:18px}
+.ac-profile .ac-logout{margin-top:8px;font-weight:500;color:var(--ink);background:var(--paper)}

@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { handleAuth } from '../netlify/functions/auth.mjs';
 
-const origin = 'https://tapemind.xyz';
+const origin = 'http://127.0.0.1:5173';
+const production = 'https://tapemind.xyz';
 const cookie = response => response.headers.get('set-cookie').split(';')[0];
 function setup(overrides = {}) {
   const records = new Map();
@@ -40,16 +41,16 @@ test('wallet sign-in binds browser, domain, nonce, signature and account, then r
   const { call, grant, records } = setup();
   const account = privateKeyToAccount(generatePrivateKey());
   const { flow, proof } = await grant(account);
-  assert.match(proof.message, /^tapemind\.xyz wants you to sign in/);
-  assert.match(proof.message, /URI: https:\/\/tapemind\.xyz\nVersion: 1\nChain ID: 56\nNonce: [a-f0-9]{32}\n/);
+  assert.match(proof.message, /^127\.0\.0\.1:5173 wants you to sign in/);
+  assert.match(proof.message, /URI: http:\/\/127\.0\.0\.1:5173\nVersion: 1\nChain ID: 56\nNonce: [a-f0-9]{32}\n/);
   assert.equal((await call('verify', proof)).status, 401);
-  const alias = 'https://www.tapemind.xyz';
+  const alias = 'http://localhost:5173';
   assert.equal((await call('verify', proof, flow, alias, alias)).status, 401);
   assert.equal((await call('verify', { ...proof, message: proof.message + '.' }, flow)).status, 401);
   const responses = await Promise.all([call('verify', proof, flow), call('verify', proof, flow)]);
   assert.deepEqual(responses.map(r => r.status).sort(), [200, 401]);
   const success = responses.find(r => r.ok);
-  assert.match(success.headers.get('set-cookie'), /^__Host-tm-session=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
+  assert.match(success.headers.get('set-cookie'), /^local-tm-session=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800/);
   const session = cookie(success);
   assert.equal((await call('verify', proof, flow)).status, 401);
   const { user } = await success.json();
@@ -92,28 +93,30 @@ test('wrong signer, expired grant, expired session and malformed or cross-origin
 });
 
 test('Google callback requires browser state and PKCE, uses verified server identity, and consumes the grant once', async () => {
-  let calls = 0, expectedHash, verified = true;
-  const { call } = setup({
+  let calls = 0, expectedHash, verified = true, name = '  Ada  Lovelace ';
+  const { call: invoke, records } = setup({
     env: { GOOGLE_CLIENT_ID: 'test-client', GOOGLE_CLIENT_SECRET: 'test-secret' },
     request: async (url, opts) => {
       calls++;
       if (url === 'https://oauth2.googleapis.com/token') {
         const verifier = opts.body.get('code_verifier');
         assert.equal(createHash('sha256').update(verifier).digest('base64url'), expectedHash);
-        assert.equal(opts.body.get('redirect_uri'), origin + '/api/auth/callback');
+        assert.equal(opts.body.get('redirect_uri'), production + '/api/auth/callback');
         assert.equal(opts.body.get('client_secret'), 'test-secret');
         return Response.json({ access_token: 'server-only' });
       }
       assert.equal(url, 'https://openidconnect.googleapis.com/v1/userinfo');
       assert.equal(opts.headers.Authorization, 'Bearer server-only');
-      return Response.json({ sub: '42', email: 'test@example.org', email_verified: verified });
+      return Response.json({ sub: '42', email: 'test@example.org', email_verified: verified, name, picture: 'https://image.invalid/photo' });
     }
   });
+  const call = (path, body, cookies) => invoke(path, body, cookies, production, production);
   const start = async () => {
     const response = await call('google');
     const url = new URL(response.headers.get('location'));
     assert.equal(url.origin, 'https://accounts.google.com');
     assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+    assert.equal(url.searchParams.get('scope'), 'openid email profile');
     assert.ok(!url.href.includes('test-secret'));
     expectedHash = url.searchParams.get('code_challenge');
     return { flow: cookie(response), path: 'callback?code=abc&state=' + url.searchParams.get('state') };
@@ -128,10 +131,23 @@ test('Google callback requires browser state and PKCE, uses verified server iden
   const session = await (await call('session', undefined, cookie(login))).json();
   assert.equal(session.user.provider, 'google');
   assert.equal(session.user.email, 'test@example.org');
+  assert.equal(session.user.googleName, 'Ada Lovelace');
+  assert.match(login.headers.get('set-cookie'), /^__Host-tm-session=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
+  assert.ok(!JSON.stringify(session).includes('image.invalid'));
+  assert.ok(!JSON.stringify([...records.values()]).includes('image.invalid'));
   assert.equal(session.googleConfigured, true);
   assert.ok(!JSON.stringify(session).includes('server-only'));
   assert.equal((await finish(path, flow)).headers.get('location'), '/?account=error');
   assert.equal(calls, 2);
+  for (const nextName of ['李雷', 'আদা', null]) {
+    name = nextName;
+    const next = await start();
+    const response = await finish(next.path, next.flow);
+    const refreshed = (await (await call('session', undefined, cookie(response))).json()).user;
+    assert.deepEqual(refreshed, { ...session.user, googleName: nextName ?? '' });
+    const original = (await (await call('session', undefined, cookie(login))).json()).user;
+    assert.deepEqual(original, refreshed, 'other sessions consult the refreshed owner record');
+  }
   verified = false;
   const second = await start();
   assert.equal((await finish(second.path, second.flow)).headers.get('location'), '/?account=error');
@@ -139,10 +155,10 @@ test('Google callback requires browser state and PKCE, uses verified server iden
 
 function linkedFixture() {
   const env = { GOOGLE_CLIENT_ID: 'client', GOOGLE_CLIENT_SECRET: 'secret', WALLETCONNECT_PROJECT_ID: 'a'.repeat(32) };
-  let googleSub = 'one';
+  let googleSub = 'one', googleName = 'Ada';
   const { call, grant, records } = setup({ env, request: async url =>
     Response.json(url.endsWith('/token') ? { access_token: 'test' } :
-      { sub: googleSub, email: googleSub+'@example.org', email_verified: true }) });
+      { sub: googleSub, email: googleSub+'@example.org', email_verified: true, name: googleName }) });
   const session = async c => (await call('session', undefined, c)).json();
   const owner = async response => {
     const token = cookie(response);
@@ -156,8 +172,9 @@ function linkedFixture() {
     const path = 'callback?code=ok&state=' + url.searchParams.get('state');
     return (token = current?.token) => call(path, undefined, [cookie(r), token].filter(Boolean).join('; '));
   }
-  async function google(sub = 'one', current) {
+  async function google(sub = 'one', current, name = 'Ada') {
     googleSub = sub;
+    googleName = name;
     const response = await (await beginGoogle(current))();
     assert.equal(response.headers.get('location'), '/?account=profile');
     return owner(response);
@@ -186,7 +203,7 @@ test('both directions preserve account ID, return both verified identifiers, and
     const first = walletFirst ? await wallet(account) : await google();
     const linked = walletFirst ? await google('one', first) : await wallet(account, first);
     assert.equal((await session(first.token)).user, null);
-    const expected = { ...first.user, email:'one@example.org', address:account.address };
+    const expected = { ...first.user, email:'one@example.org', googleName:'Ada', address:account.address };
     assert.deepEqual(linked.user, expected);
     assert.equal((await session(linked.token)).walletConnectProjectId, 'a'.repeat(32));
     env.WALLETCONNECT_PROJECT_ID = 'invalid-config';
@@ -194,6 +211,8 @@ test('both directions preserve account ID, return both verified identifiers, and
     await call('logout', {}, linked.token);
     assert.deepEqual((await google()).user,{...expected, provider:'google'});
     assert.deepEqual((await wallet(account)).user,{...expected, provider:'wallet'});
+    assert.deepEqual((await google('one', undefined, 'A. Lovelace')).user, { ...expected, provider:'google', googleName:'A. Lovelace' });
+    assert.equal((await wallet(account)).user.googleName, 'A. Lovelace');
   }
 });
 
@@ -251,4 +270,33 @@ test('concurrent links admit a single owner and a single alternate method per ow
     assert.equal((await wallet(wallets[winner])).user.id,users[winner].user.id);
     if (!sameWallet) assert.notEqual((await wallet(wallets[1-winner])).user.id,first.user.id);
   }
+});
+
+test('production wallet hold rejects wallet requests before touching storage, including on aliases', async () => {
+  const { call, records } = setup({ env: { WALLETCONNECT_PROJECT_ID: 'a'.repeat(32) } });
+  for (const host of [production, 'https://www.tapemind.xyz', 'https://tapemind-demo.netlify.app']) {
+    for (const action of ['challenge', 'verify', 'link-google']) {
+      const response = await call(action, { link:true }, '', host, host);
+      assert.equal(response.status, 403);
+      assert.deepEqual(await response.json(), {error:'wallet_paused'});
+    }
+    assert.deepEqual(await (await call('session', undefined, '', host, host)).json(),
+      {user:null,googleConfigured:false});
+  }
+  assert.equal(records.size, 0);
+});
+
+test('a pending link cannot complete under the wallet hold, but existing linked Google access still works', async () => {
+  const { wallet, google, beginGoogle, env, session } = linkedFixture();
+  const account = await wallet(privateKeyToAccount(generatePrivateKey()));
+  const finish = await beginGoogle(account);
+  env.NETLIFY = 'true';
+  assert.equal((await finish()).headers.get('location'), '/?account=error');
+  assert.deepEqual((await session(account.token)).user,{id:account.user.id,provider:'wallet'});
+  delete env.NETLIFY;
+  const linked = await google('one', account);
+  env.NETLIFY = 'true';
+  const signed = await google('one', undefined, 'Updated name');
+  assert.deepEqual(signed.user, { id:linked.user.id, provider:'google', email:'one@example.org', googleName:'Updated name' });
+  assert.ok(!('walletConnectProjectId' in await session(signed.token)));
 });

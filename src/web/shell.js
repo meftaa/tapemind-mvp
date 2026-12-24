@@ -1,3 +1,4 @@
+import {walletPreview} from './profile.js';
 import {ruleGuidance} from './rules.js';
 import {directAnswer,relatedGuide,clarification} from './local-answers.js';
 import {circuitNotes,replyLanguage,echoesInstructions} from './circuit-context.js';
@@ -59,7 +60,7 @@ routes.push(
   ['passport','Circuit passport','电路护照','সার্কিট পাসপোর্ট'],
   ['developers','Developer tools','开发工具','ডেভেলপার টুলস']
 );
-const entries = routes.map(([id, ...names]) => ({
+const entries = routes.filter(([id])=>walletPreview||id!=='wallet').map(([id, ...names]) => ({
   id,
   label: t(...names),
   group: id.startsWith('tab-') ? 1 : ['wallet','settings'].includes(id) ? 2 : 0,
@@ -224,7 +225,7 @@ function saved() {
   }
 }
 const dashboardMenu = ['home','projects','builder','apps','passport','copilot','radar','explore',
-  'tab-gate3','tab-verify','tab-watch','wallet','settings'];
+  'tab-gate3','tab-verify','tab-watch',...(walletPreview?['wallet']:[]),'settings'];
 const primary = ['home','builder','projects','templates','copilot','tab-verify','settings'];
 const byId = new Map(entries.map(entry=>[entry.id,entry]));
 const ordered = [...new Set([...primary.slice(0,5), ...byId.keys()])]

@@ -1,14 +1,9 @@
+import {migrateProfile,saveUsername} from './username.mjs';
 import {randomUUID} from 'node:crypto';
 import {cleanWorkspace} from '../../src/web/workspace.js';
 
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const reply=(body,status=200)=>Response.json(body,{headers,status});
-function profile({name,bio}){
-  if(typeof name!=='string'||name.length>56||typeof bio!=='string'||bio.length>240||
-     /[\u0000-\u001f]/.test(name))throw Error();
-  return {name:name.trim(),bio:bio.trim()};
-}
-
 export function accountHandler(getUser,trustedOrigin,getStore){
   return async req=>{
     const url=new URL(req.url);
@@ -26,8 +21,8 @@ export function accountHandler(getUser,trustedOrigin,getStore){
       if((req.method==='PUT'||expected!==null)&&expected!==user.id)return reply({error:'session'},401);
       const store=getStore(),key=part+'/'+user.id;
       if(req.method==='GET'){
+        if(part==='profile')return reply({profile:await migrateProfile(store,user.id)??{username:'',nextChangeAt:null}});
         const row=await store.get(key,{type:'json'});
-        if(part==='profile')return reply({profile:row??{name:'',bio:''}});
         return reply(row??{revision:null,workspace:{draft:null,projects:[]}});
       }
       const text=await req.text();
@@ -35,11 +30,11 @@ export function accountHandler(getUser,trustedOrigin,getStore){
       let input,value;
       try{
         input=JSON.parse(text);
-        value=part==='profile'?profile(input):cleanWorkspace(input.workspace);
+        if(part==='workspace')value=cleanWorkspace(input.workspace);
       }catch{return reply({error:'invalid'},400)}
       if(part==='profile'){
-        await store.setJSON(key,value);
-        return reply({profile:value});
+        const {status=200,...result}=await saveUsername(store,user.id,input);
+        return reply(result,status);
       }
       const current=await store.getWithMetadata(key,{type:'json'});
       if(current&&!current.etag)throw Error();

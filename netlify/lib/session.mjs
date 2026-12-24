@@ -3,9 +3,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
 const production = new Set(['https://tapemind.xyz', 'https://www.tapemind.xyz', 'https://tapemind-demo.netlify.app']);
+export function isLoopback(url) {
+  return url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
+}
 export function trustedOrigin(url) {
-  return production.has(url.origin) ||
-    (url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname));
+  return production.has(url.origin) || isLoopback(url);
 }
 
 export const authStore = () => getStore({ name: 'tm-auth-v1', consistency: 'strong' });
@@ -35,8 +37,8 @@ function writeIdentity(store, id, data, previous) {
 }
 
 function publicUser(root, provider) {
-  const { id, email, address } = root;
-  return { id, provider, ...(email && { email }), ...(address && { address }) };
+  const { id, email, address, googleName = '' } = root;
+  return { id, provider, ...(email && { email, googleName }), ...(address && { address }) };
 }
 
 // An identity is either a primary account (whose stable ID owns the data) or
@@ -50,7 +52,7 @@ async function settle(store, claim) {
     const root = row?.data;
     if (root?.id !== owner || identity.provider === root.provider) throw Error('invalid owner');
     if (root.linkedId) return root.linkedId === identity.id ? root : null;
-    const detail = identity.provider === 'wallet' ? { address: identity.address } : { email: identity.email };
+    const detail = identity.provider === 'wallet' ? { address: identity.address } : { email: identity.email, googleName: identity.googleName };
     const linked = { ...root, ...detail, linkedId: identity.id };
     if ((await writeIdentity(store, owner, linked, row)).modified) return linked;
   }
@@ -67,11 +69,11 @@ export async function resolveIdentity(store, identity, owner, accounts) {
     if (root?.owner) root = await settle(store, root);
     if (root) {
       if (owner && owner.id !== root.id) return null;
-      // Google's verified email can change while its immutable subject stays the same.
-      if (provider === 'google' && root.email !== identity.email) {
+      // Google owns these attributes. Refresh the primary record even on a linked login.
+      if (provider === 'google' && (root.email !== identity.email || root.googleName !== identity.googleName)) {
         const current = await readIdentity(store, root.id);
         if (current?.data.id !== root.id) throw Error('missing owner');
-        root = { ...current.data, email: identity.email };
+        root = { ...current.data, email: identity.email, googleName: identity.googleName };
         if (!(await writeIdentity(store, root.id, root, current)).modified) continue;
       }
       return publicUser(root, owner?.provider ?? provider);
@@ -119,7 +121,7 @@ export async function issue(req, store, user) {
   const value = token();
   const maxAge = 7 * 86400;
   await store.setJSON('session/' + digest(value), {
-    user, issuedAt: Date.now(), origin: new URL(req.url).origin, expires: Date.now() + maxAge * 1000
+    user: { id: user.id, provider: user.provider }, issuedAt: Date.now(), origin: new URL(req.url).origin, expires: Date.now() + maxAge * 1000
   });
   return cookie(req, 'session', value, maxAge);
 }
