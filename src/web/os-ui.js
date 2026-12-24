@@ -96,6 +96,17 @@ const osState = {
   prodData: null,
 };
 
+function setupLink(){
+  const [label,action]=({
+    zh:['仅限本地工作台','查看设置步骤'],
+    bn:['শুধু স্থানীয় ওয়ার্কবেঞ্চে','সেটআপের ধাপ দেখুন']
+  })[getLang()]??['Local workbench only','Setup steps'];
+  return el('span',{class:'workbench-setup-link'},label,' · ',el('a',{
+    href:'/workbench/local-workbench-setup.txt',
+    text:action,target:'_blank',rel:'noopener noreferrer'
+  }));
+}
+
 export function initOsUi({ selectTabById }) {
   // A block match is a historical observation. It never grants release authority.
   let report, watch;
@@ -131,6 +142,20 @@ export function initOsUi({ selectTabById }) {
   $('jumpRoles')?.addEventListener('click', () => selectTabById('tab-roles'));
   $('jumpArena')?.addEventListener('click', () => selectTabById('tab-arena'));
   $('jumpVerify')?.addEventListener('click', () => selectTabById('tab-verify'));
+
+  if(import.meta.env?.PUBLIC_DEMO){
+    for(const id of ['demo','wf','g3','g4','g5','qual','prod']){
+      const button=$(id+'RunBtn');
+      if(!button)continue;
+      // Also block implicit form submission via Enter.
+      button.form?.addEventListener('submit',event=>{
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },true);
+      button.replaceWith(setupLink());
+    }
+    onLangChange(()=>document.querySelectorAll('.workbench-setup-link').forEach(n=>n.replaceWith(setupLink())));
+  }
 
   // Workflow & Demo goal presets & submit
   const syncGoalField = (id, lang) => {
@@ -498,8 +523,8 @@ function selectRole(role) {
   const box = $('roleInspector');
   box.hidden = false;
 
-  if (role.publicDemo) {
-    box.replaceChildren(el('h3',{text:role.name}),el('p',{text:role.purpose}));
+  if (import.meta.env?.PUBLIC_DEMO || role.publicDemo) {
+    box.replaceChildren(el('h3',{text:role.name}),el('p',{text:role.purpose}),setupLink());
     return;
   }
   const isHuman = role.mode === 'human-controlled';
@@ -687,7 +712,9 @@ async function runGate2Arena() {
   box.replaceChildren(el('p', { class: 'hint', text: t('arenaRunning') }));
 
   try {
-    const rep = await fetchJson('/api/os/arena');
+    const rep = import.meta.env?.PUBLIC_DEMO
+      ? await (await import('./public-sandbox.js')).publicArena()
+      : await fetchJson('/api/os/arena');
     osState.arenaData = rep;
     renderArenaReport(rep);
   } catch (e) {
@@ -958,7 +985,9 @@ async function evalSpendCapUi() {
       amount: $('pgAmount')?.value.trim() ?? '',
       cap: $('pgCap')?.value.trim() ?? '',
     });
-    const r = await fetchJson(`/api/os/eval-spend-cap?${params.toString()}`);
+    const r = import.meta.env?.PUBLIC_DEMO
+      ? (await import('./public-sandbox.js')).publicSpendCap(params.get('amount'),params.get('cap'))
+      : await fetchJson(`/api/os/eval-spend-cap?${params.toString()}`);
     osState.pgData = r;
     renderSpendCapResult(r);
   } catch (e) {

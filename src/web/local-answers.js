@@ -21,6 +21,7 @@ export function relatedGuide(prompt,lang){
 }
 
 export function clarification(prompt,lang){
+  if(lang==='bn')return 'কোন উপাদান বা গেট নিয়ে জানতে চান? ইনপুট, প্রত্যাশিত আউটপুট ও সমস্যার বিবরণ দিন।';
   const zh=lang==='zh';
   if(/tapemind|website|this (?:app|site)|网站|本应用/i.test(prompt))
     return zh?'你在使用 TapeMind 的哪个页面？请告诉我想完成的操作、点击的按钮以及看到的结果。':

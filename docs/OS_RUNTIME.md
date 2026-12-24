@@ -4,6 +4,21 @@ Everything here runs offline on your own machine. There is no network, RPC, wall
 
 Requires Node.js 20 or newer. No dependencies to install.
 
+## Local workbench setup
+
+Install Node.js 20 or newer and Git. In a terminal, run the following commands.
+
+```sh
+git clone https://github.com/meftaa/tapemind-mvp.git
+cd tapemind-mvp
+npm start
+```
+
+Open http://127.0.0.1:5173/src/web/index.html in your browser on the same machine.
+Choose Developer mode to find the sandbox tools. Keep the server on loopback.
+Run examples use simulated data. Wallet signing, payments and live releases stay disabled.
+Stop the server with Ctrl+C.
+
 ## Test
 
 ```

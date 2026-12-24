@@ -1,5 +1,6 @@
+import {ruleGuidance} from './rules.js';
 import {directAnswer,relatedGuide,clarification} from './local-answers.js';
-import {circuitNotes,replyLanguage} from './circuit-context.js';
+import {circuitNotes,replyLanguage,echoesInstructions} from './circuit-context.js';
 import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
 // Shared navigation. Keep the two runtimes isolated and preserve their public URLs.
@@ -427,7 +428,7 @@ if (os) {
     const replyLang=replyLanguage(prompt,lang);
     const notes=replyLang==='bn'?'':circuitNotes(prompt,replyLang).join('\n');
     const basics=replyLang==='zh'?'电路原理':'Circuit principles';
-    const guideLabel=replyLang==='zh'?'本地指南':'Local guide';
+    const guideLabel=replyLang==='zh'?'本地指南':replyLang==='bn'?'স্থানীয় নির্দেশিকা':'Local guide';
     let guide;
     const showGuide=()=>{
       tip.classList.add('tm-reply');
@@ -439,6 +440,16 @@ if (os) {
       node(tip,'span','tm-model-answer',t('AI reply · Check important details.','AI 回答 · 请核实重要信息。','AI উত্তর · গুরুত্বপূর্ণ তথ্য যাচাই করুন।')+'\n'+text);
     };
     try{
+      const rule=ruleGuidance(prompt,replyLang);
+      if(rule){
+        tip.classList.add('tm-reply');
+        tip.textContent=rule.message;
+        if(rule.and){
+          const {describeCircuit}=await import('./apps.js');
+          node(tip,'a','',t('Open two-input AND','打开双输入与门','দুই ইনপুটের AND খুলুন')).href=describeCircuit('2-input AND');
+        }else if(rule.builder)link(tip,'builder');
+        return;
+      }
       const fact=directAnswer(prompt,replyLang);
       if(fact){
         tip.classList.add('tm-reply');
@@ -471,7 +482,7 @@ if (os) {
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(answer){
-        if(/withheld|已隐藏/.test(answer)){showGuide();return}
+        if(echoesInstructions(answer)||/withheld|已隐藏/.test(answer)){showGuide();return}
         if(answer.trim()){
           recentAnswers.delete(key);
           if(recentAnswers.size>=12)recentAnswers.delete(recentAnswers.keys().next().value);
@@ -489,7 +500,11 @@ if (os) {
     }catch(err){
       if(mode!=='build'){
         if(controller.signal.aborted&&location.hash&&!location.hash.startsWith('#home')){tip.textContent=initial;return}
-        if(err.message==='request'){
+        if(err.message==='capacity'){
+          tip.classList.add('tm-reply');
+          tip.textContent=(replyLang==='zh'?'AI 正忙，请稍后重试。':replyLang==='bn'?'সহকারী ব্যস্ত। একটু পরে আবার চেষ্টা করুন।':'AI is busy. Please try again shortly.')+
+            (guide?'\n'+guideLabel+' · '+guide:'');
+        }else if(err.message==='request'){
           tip.classList.add('tm-reply');
           tip.textContent=t('Remove links and sensitive information, then try again.','请移除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।');
         }else{

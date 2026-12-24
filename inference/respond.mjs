@@ -83,7 +83,8 @@ export async function respond(prompt,language){
       text=text.slice(0,ends.at(-1).index+1);
     }
     if(!text)return {error:'empty'};
-    return {answer:reviewAnswer(prompt,language,text.trim())};
+    const answer=reviewAnswer(prompt,language,text.trim());
+    return answer?{answer}:{error:'filtered'};
   }catch{
     return {error:signal.aborted?'timeout':stage};
   }finally{

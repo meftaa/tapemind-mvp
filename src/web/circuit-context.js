@@ -63,9 +63,19 @@ export function circuitMessages(question,lang){
   return [{role:'system',content:system},{role:'user',content}];
 }
 
+// Use the actual instructions so future wording changes are covered too.
+const fold=text=>text.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]/gu,'');
+const instructions=new Set(['en','zh','bn'].flatMap(lang=>
+  circuitMessages('',lang)[0].content.split(/[.。।!?！？]/).map(fold).filter(Boolean)));
+export function echoesInstructions(answer){
+  const normalized=fold(answer);
+  return [...instructions].some(sentence=>normalized.includes(sentence));
+}
+
 // Small models can append unsupported claims after a sound explanation.
 // Reject known contradictions rather than presenting them alongside the reference.
 export function reviewAnswer(question,lang,answer){
+  if(echoesInstructions(answer))return null;
   const invalidPower=/功率.{0,15}(?:电流[与和乘×]电阻|电阻[与和乘×]电流)(?:的乘积)?|power is (?:the product of )?current (?:times|and) resistance|\bP\s*=\s*(?:I\s*[*×·]?\s*R|R\s*[*×·]?\s*I)(?![²^\w])/i;
   const invalidRegister=/移位寄存器.{0,200}(?:通常是模拟信号源|模拟信号输入)|shift register.{0,200}normally uses analog inputs/is;
   const short=/一句话|简述|one (?:english )?sentence|in brief/i.test(question);

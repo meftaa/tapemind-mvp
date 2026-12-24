@@ -16,6 +16,11 @@ function vector(text){
 function norm(v){return Math.hypot(...v.values())||1}
 const model=Object.entries(training).map(([label,examples])=>[label,vector(examples.join(' '))]);
 function intent(q){
+  if(/বিশ্লেষণ/.test(q))return 'inspect';
+  if(/সরল|কমাও/.test(q))return 'improve';
+  if(/যাচাই|পরীক্ষা/.test(q))return 'test';
+  if(/নেটওয়ার্ক|রাডার/.test(q))return 'index';
+  if(/তৈরি|বানাও/.test(q))return 'build';
   const v=vector(q);
   const ranking=model.map(([label,w])=>[label,[...v].reduce((n,[k,x])=>n+(w.get(k)||0)*x,0)/(norm(w)*norm(v))]).sort((a,b)=>b[1]-a[1]);
   return ranking[0][1]>0.09?ranking[0][0]:'help';
@@ -120,21 +125,21 @@ export async function coordinate(q,design,radar){
 
 // Definitions are grounded in the complete two-input vectors, never model guesses.
 const glossary={
- XOR:['Exactly one input is 1.','两个输入不同。'],
- XNOR:['Both inputs are equal.','两个输入相同。'],
- OR:['At least one input is 1.','至少一个输入为 1。'],
- AND:['Both inputs are 1.','两个输入均为 1。'],
- NOT:['The input is 0.','输入为 0。'],
- NOR:['Both inputs are 0.','两个输入均为 0。'],
- NAND:['At least one input is 0.','至少一个输入为 0。']
+ XOR:['Exactly one input is 1.','两个输入不同。','ঠিক একটি ইনপুট ১।'],
+ XNOR:['Both inputs are equal.','两个输入相同。','ইনপুট দুটি সমান।'],
+ OR:['At least one input is 1.','至少一个输入为 1。','অন্তত একটি ইনপুট ১।'],
+ AND:['Both inputs are 1.','两个输入均为 1。','দুটি ইনপুটই ১।'],
+ NOT:['The input is 0.','输入为 0。','ইনপুট ০।'],
+ NOR:['Both inputs are 0.','两个输入均为 0。','দুটি ইনপুটই ০।'],
+ NAND:['At least one input is 0.','至少一个输入为 0。','অন্তত একটি ইনপুট ০।']
 };
-export function lookup(q,zh){
+export function lookup(q,zh,bn=false){
  const names=[...new Set(q.replace(/异或/g,' XOR ').replace(/与非门/g,' NAND ').replace(/或非门/g,' NOR ').replace(/同或/g,' XNOR ').replace(/与门/g,' AND ').replace(/或门/g,' OR ').replace(/非门/g,' NOT ').match(/\b(?:XOR|XNOR|OR|AND|NOT|NOR|NAND)\b/gi)||[])];
  const found=names.filter(n=>n===n.toUpperCase()||!['or','and','not'].includes(n.toLowerCase())||new RegExp('(?:what is|define|explain) '+n+'(?: gate)?[?.! ]*$','i').test(q));
  return found.map(n=>{
    const name=n.toUpperCase(),inputs=name==='NOT'?1:2;
    const bits=simulate({inputs,gates:templates[name]});
    if(bits!==reference[name])throw Error('Truth table mismatch');
-   return name+' · '+(zh?'输出为 1 的条件为 ':'Output is 1 when ')+glossary[name][zh?1:0]+'\n'+[...bits].map((b,i)=>i.toString(2).padStart(inputs,'0')+' → '+b).join('   ');
+   return name+' · '+(bn?'আউটপুট ১ হয় যখন ':zh?'输出为 1 的条件为 ':'Output is 1 when ')+glossary[name][bn?2:zh?1:0]+'\n'+[...bits].map((b,i)=>i.toString(2).padStart(inputs,'0')+' → '+b).join('   ');
  }).join('\n\n');
 }

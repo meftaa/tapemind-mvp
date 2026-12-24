@@ -23,6 +23,10 @@ const bench=rewrite(read('src/web/index.html')).replace('<main id="main">','<mai
 if(/^[a-f0-9]{40}$/.test(process.env.COMMIT_REF||''))write('assets/revision.txt',process.env.COMMIT_REF);
 write('index.html',studio);
 write('workbench/index.html',bench);
+// Include only the reviewed setup steps, even when previewing an unpublished branch.
+const setup=read('docs/OS_RUNTIME.md').split('## Local workbench setup\n')[1]?.split('\n## ')[0];
+if(!setup?.includes('npm start'))throw Error('Missing workbench setup instructions');
+write('workbench/local-workbench-setup.txt',setup.trim()+'\n');
 write('404.html','<!doctype html><title>Not found</title><h1>404</h1><a href="/">TapeMind</a>');
 for(const [,file] of (studio+bench).matchAll(/href="\/assets\/([\w-]+\.css)"/g)){
   write('assets/'+file,(await transform(rewrite(read('src/web/'+file)),{loader:'css',minify:true})).code);

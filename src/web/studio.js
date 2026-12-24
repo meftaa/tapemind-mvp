@@ -1,3 +1,4 @@
+import {parseLimit,limitHint} from './rules.js';
 import {compileConstruction,evalIr} from '../candidate/compiler.js';
 import {normalizeSpec,specHash} from '../core/spec.js';
 import {builtinArenaCandidates,runArena} from '../arena/arena.js';
@@ -89,9 +90,13 @@ $('map').onkeydown=e=>{
 $('amount').oninput=$('cap').oninput=refresh;
 $('rule').onsubmit=e=>{
   e.preventDefault();
-  const m=/^(?:allow up to |上限\s*)([0-9]|1[0-5])$/i.exec($('prompt').value.trim());
-  $('hint').textContent=m?tr('Limit applied','已设置上限'):tr('Use “Allow up to N” with N from 0 to 15.','请输入“上限 N”，N 为 0 到 15。');
-  if(m)set(read()[0],Number(m[1]));
+  const input=$('prompt').value;
+  const cap=parseLimit(input)?.value;
+  const applied=cap!==undefined;
+  $('hint').textContent=limitHint(input,locale) || (applied
+    ? locale==='bn'?'সীমা প্রয়োগ করা হয়েছে':tr('Limit applied','已设置上限')
+    : locale==='bn'?'সীমা ০ থেকে ১৫ পর্যন্ত দিন।':tr('Use “Allow up to N” with N from 0 to 15.','请输入“上限 N”，N 为 0 到 15。'));
+  if(applied)set(read()[0],cap);
 };
 async function verify(){
   $('build').disabled=true;
@@ -216,7 +221,7 @@ async function start(id){
       radar:()=>import('./radar.js'),
       builder:()=>import('./builder.js')
     })[id]();
-    await mount($(id),zh);
+    await mount($(id),id==='builder'?zh:locale);
   }catch(error){
     $(id).textContent=tr('Tool unavailable. Refresh to reload.','工具暂不可用，请刷新。');
     console.error(id,error.message);

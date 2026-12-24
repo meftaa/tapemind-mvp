@@ -1,3 +1,4 @@
+import {parseLimit} from './rules.js';
 // A single local NAND evaluator supplies the editor, offline page and sandboxed embed.
 import {compileConstruction} from '../candidate/compiler.js';
 import {assess, validateDesign} from './builder.js';
@@ -70,8 +71,8 @@ export function describeCircuit(input, t=english) {
     .replace(/[০-৯]/g, d=>String(d.charCodeAt(0)-0x9e6))
     .replace(/同或|异或|与非|或非|与门|或门|非门/g,
       word=>({同或:'XNOR',异或:'XOR',与非:'NAND',或非:'NOR',与门:'AND',或门:'OR',非门:'NOT'})[word]);
-  const limit = text.match(/^(?:ALLOW UP TO|PAYMENT LIMIT|LIMIT|付款上限|上限|সীমা)\s*[:=]?\s*(\d{1,2})$/);
-  if (limit && +limit[1]<=15) return '#apps?example=limit&sample='+(16*Number(limit[1])+8);
+  const limit = parseLimit(input);
+  if (limit?.value !== undefined) return '#apps?example=limit&sample='+(16*limit.value+8);
   if (/^(MAJORITY|MAJORITY VOTE|多数表决|সংখ্যাগরিষ্ঠতা)$/.test(text)) return '#apps?example=quorum';
   const rule = text.match(/^(?:(?:BUILD|CREATE|GENERATE|生成|创建|构建)\s*)?(?:([2-8])[\s-]*(?:INPUTS?|个?输入|ইনপুট)?\s*)?(AND|OR|NAND|NOR|XOR|XNOR|NOT)\s*(?:(?:LOGIC )?(?:GATE|CIRCUIT)|门|电路|গেট|সার্কিট)?(?:\s*তৈরি করুন)?[.!。]?$/);
   if (!rule) return null;
