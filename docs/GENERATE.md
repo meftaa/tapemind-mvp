@@ -2,7 +2,9 @@
 
 Press Generate for a circuit question in English or Chinese. Supported gate builds, NAND synthesis, common circuit definitions, single resistors, series and parallel resistor networks, unloaded dividers and first-order RC calculations run locally. Other questions go to the production Netlify function. Visitors need no API key, model download or sign-in. Copilot's separate optional local model is independent of Studio.
 
-Studio shows relevant principles while the server works. The tab reuses up to 12 successful answers for five minutes when both the prompt and reply language match. Leaving the page clears this in-memory cache.
+Studio answers common logic questions and TapeMind help directly in English and Chinese. It shows related local guidance while the server works. If a request fails, times out or reaches the rate limit, Studio can still show a topic guide or ask for missing details. These guides run in the page without a model, credentials or request quota. They cannot solve every open-ended problem. Requests blocked for sensitive information still require rephrasing.
+
+The tab reuses up to 12 successful answers for five minutes when both the prompt and reply language match. Leaving the page clears this in-memory cache.
 
 ## Server inference
 

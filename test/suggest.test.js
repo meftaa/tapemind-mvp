@@ -1,3 +1,4 @@
+import {directAnswer,relatedGuide,clarification} from '../src/web/local-answers.js';
 import {circuitFact} from '../src/web/circuit-facts.js';
 import {replyLanguage,reviewAnswer} from '../src/web/circuit-context.js';
 import {solveCircuit} from '../src/web/circuit-solver.js';
@@ -30,6 +31,20 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.equal(studioMode('RC filter cutoff'),'auto');
   assert.equal(studioMode('both switches on'),'auto');
   assert.equal(studioMode('生成异或门'),'build');
+  for(const prompt of ['what is logic rule','What is a logical rule?', 'Define Boolean rules']){
+    assert.match(directAnswer(prompt,'en'),/AND.*both inputs are 1/);
+  }
+  assert.match(directAnswer('什么是逻辑规则？','zh'),/与门/);
+  assert.match(directAnswer('Explain a logic rule in Chinese','zh'),/与门/);
+  assert.match(directAnswer('什么是 TapeMind？','zh'),/电路/);
+  assert.match(directAnswer('What is TapeMind?','en'),/circuit/i);
+  for(const prompt of ['XOR gate','4-input AND','Limit 10','生成与非门']){
+    assert.equal(directAnswer(prompt,'en'),null);
+  }
+  assert.match(relatedGuide('Why is my MOSFET overheating?','en'),/MOSFET/);
+  assert.match(relatedGuide('我的 MOSFET 为什么会过热？','zh'),/栅|散热|电流/);
+  assert.match(clarification('求值','zh'),/单位/);
+  assert.match(clarification('my custom device','en'),/inputs/);
   assert.equal(replyLanguage('请用英文解释电容'),'en');
   assert.equal(replyLanguage('Explain voltage in Chinese'),'zh');
   assert.match(circuitFact('为什么电阻可以限制电流？用一句话回答。','zh'),/I=V\/R.*电压一定/);

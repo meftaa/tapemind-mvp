@@ -10,9 +10,12 @@ export function circuitFact(question,language='en'){
     .replace(/[?!.。]+$/,'')
     .replace(/[?!.。, ]*(?:(?:please )?(?:answer |explain )?in one (?:english )?sentence|(?:请)?用一句话(?:回答|解释|说明)?|简短回答)$/,'')
     .replace(/^(?:please |briefly |in one sentence,? |请|用一句话|简单|简要)+/,'').trim();
-  const topic=text.replace(/^(?:what (?:is|are) |what's |describe |explain |define |tell me about |什么是|介绍一下|解释一下|介绍|解释|简述|说明)/,'')
+  const topic=text.replace(/^(?:请)?用(?:中文|英文|汉语|英语)/,'').replace(/[, ]*(?:in (?:simplified )?(?:chinese|english)|用(?:中文|英文|汉语|英语)回答)$/,'').replace(/^(?:what (?:is|are) |what's |describe |explain |define |tell me about |什么是|介绍一下|解释一下|介绍|解释|简述|说明)/,'')
     .replace(/^(?:an? |the )/,'').replace(/(?:是什么|是指什么|的定义)$/,'').trim();
 
+  if(/^(?:(?:(?:digital|boolean) )?logic(?:al)? rules?|boolean rules?|(?:数字|布尔)?逻辑规则|逻辑法则)(?: in tapemind)?$/.test(topic))
+    return say('A logic rule tells a circuit which output to produce for each combination of inputs. For example, a two-input AND gate outputs 1 only when both inputs are 1. Every other combination gives 0.',
+      '逻辑规则规定了每种输入组合对应的输出。例如，双输入与门（AND）只有在两个输入都为 1 时才输出 1，其余情况都输出 0。');
   if(/^(?:dc|direct current)(?: \(dc\)| \(direct current\))?$|^直流电?(?:\(dc\))?$/.test(topic))
     return say('Direct current (DC) flows in one direction, even if its magnitude changes.',
       '直流电的方向不变，电流大小可以随时间变化。');

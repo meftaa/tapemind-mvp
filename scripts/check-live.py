@@ -111,6 +111,43 @@ def english_and_repeat():
     assert question(prompt)==visible and len(api_calls)==before
 
 
+def studio_basics(lang):
+    before=len(api_calls)
+    page.goto(site+'?lang='+lang, wait_until='domcontentloaded')
+    if lang=='en':
+        rule=question('what is logic rule')
+        assert re.search(r'\bAND\b',rule) and '1' in rule
+        product=question('what is TapeMind')
+        assert 'TapeMind' in product and re.search(r'circuit|NAND',product,re.I)
+    else:
+        assert '与门' in question('什么是逻辑规则？')
+        product=question('什么是 TapeMind？')
+        assert 'TapeMind' in product and '电路' in product
+    assert len(api_calls)==before
+
+
+def outage_answer(lang):
+    endpoint=site+'api/generate'
+    prompt='Why is my MOSFET overheating?' if lang=='en' else '我的 MOSFET 为什么会过热？'
+    attempts=[]
+
+    def unavailable(route):
+        req=route.request
+        attempts.append(req.method=='POST' and req.post_data_json.get('prompt')==prompt)
+        route.fulfill(status=503,json={'error':'unavailable'})
+
+    page.goto(site+'?lang='+lang, wait_until='domcontentloaded')
+    page.route(endpoint,unavailable)
+    try:
+        answer=question(prompt)
+        assert attempts and all(attempts)
+        assert 'MOSFET' in answer and not re.search(r'unavailable|当前无法使用|暂不可用',answer,re.I)
+        cause=r'current|loss|gate|voltage|cooling|resistance|heat[ -]?sink' if lang=='en' else r'电流|损耗|栅极|电压|散热|电阻'
+        assert re.search(cause,answer,re.I)
+    finally:
+        page.unroute(endpoint,unavailable)
+
+
 def extended_check():
     assert replies==1
     for unit in ('voltage','current','electrical resistance','capacitance','inductance',
@@ -163,6 +200,11 @@ with sync_playwright() as driver:
     if extended:
         extended_check()
     check('English server answer', english_and_repeat)
+    for lang in ('en','zh'):
+        check(lang+' logic rule and TapeMind', lambda: studio_basics(lang))
+        check(lang+' MOSFET fallback during HTTP 503', lambda: outage_answer(lang))
+    if not failures:
+        print('::notice::Logic rule and TapeMind answered without API calls in both languages. Both simulated 503 checks passed.',flush=True)
     check('No model download', lambda: expect_no_downloads())
     if extended:
         assert replies==21

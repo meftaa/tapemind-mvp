@@ -1,6 +1,5 @@
-import {circuitFact} from './circuit-facts.js';
+import {directAnswer,relatedGuide,clarification} from './local-answers.js';
 import {circuitNotes,replyLanguage} from './circuit-context.js';
-import {studioHelp} from './studio-help.js';
 import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
 // Shared navigation. Keep the two runtimes isolated and preserve their public URLs.
@@ -428,13 +427,19 @@ if (os) {
     const replyLang=replyLanguage(prompt,lang);
     const notes=replyLang==='bn'?'':circuitNotes(prompt,replyLang).join('\n');
     const basics=replyLang==='zh'?'电路原理':'Circuit principles';
+    const guideLabel=replyLang==='zh'?'本地指南':'Local guide';
+    let guide;
+    const showGuide=()=>{
+      tip.classList.add('tm-reply');
+      tip.textContent=guideLabel+' · '+(guide||clarification(prompt,replyLang));
+    };
     const showModel=text=>{
       tip.classList.add('tm-reply');
       tip.textContent=notes?basics+'\n'+notes+'\n\n':'';
       node(tip,'span','tm-model-answer',t('AI reply · Check important details.','AI 回答 · 请核实重要信息。','AI উত্তর · গুরুত্বপূর্ণ তথ্য যাচাই করুন।')+'\n'+text);
     };
     try{
-      const fact=circuitFact(prompt,replyLang);
+      const fact=directAnswer(prompt,replyLang);
       if(fact){
         tip.classList.add('tm-reply');
         tip.textContent=fact;
@@ -456,12 +461,16 @@ if (os) {
         tip.textContent=solved;
         return;
       }
-      if(notes&&mode!=='build')tip.textContent=notes+' · '+thinking;
+      if(mode!=='build'){
+        guide=relatedGuide(prompt,replyLang)||notes;
+        if(guide)tip.textContent=guideLabel+' · '+guide+'\n'+thinking;
+      }
       const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,replyLang,mode);
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(answer){
-        if(!/withheld|已隐藏/.test(answer)){
+        if(/withheld|已隐藏/.test(answer)){showGuide();return}
+        if(answer.trim()){
           recentAnswers.delete(key);
           if(recentAnswers.size>=12)recentAnswers.delete(recentAnswers.keys().next().value);
           recentAnswers.set(key,{text:answer,expires:Date.now()+300000});
@@ -478,18 +487,13 @@ if (os) {
     }catch(err){
       if(mode!=='build'){
         if(controller.signal.aborted&&location.hash&&!location.hash.startsWith('#home')){tip.textContent=initial;return}
-        const hint=notes||studioHelp(prompt,replyLang);
-        tip.classList.add('tm-reply');
-        tip.textContent=err.message==='request'
-          ?t('Remove links and sensitive information, then try again.','请删除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।')
-          :err.message==='limit'?t('Too many requests. Try again in a minute.','请求过于频繁，请一分钟后重试。','অনুরোধ বেশি হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।')
-          :t('Open-ended AI answers are unavailable right now.','当前无法使用 AI 自由问答。','এখন AI উত্তর পাওয়া যাচ্ছে না।');
-        if(hint)tip.textContent+='\n'+t('Related guide · ','相关指南 · ','সহায়িকা · ')+hint;
-        const ask=link(tip,'copilot',t('Ask on-device Copilot','询问本地助手','স্থানীয় কোপাইলটকে জিজ্ঞাসা করুন'));
-        ask.onclick=()=>{
-          const followup=$('#followup');
-          if(followup){followup.value=prompt;setTimeout(()=>followup.focus(),0)}
-        };
+        if(err.message==='request'){
+          tip.classList.add('tm-reply');
+          tip.textContent=t('Remove links and sensitive information, then try again.','请移除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।');
+        }else{
+          guide ||= relatedGuide(prompt,replyLang)||notes;
+          showGuide();
+        }
         return;
       }
       tip.textContent=['unsupported','request'].includes(err.message)

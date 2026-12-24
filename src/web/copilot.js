@@ -1,4 +1,5 @@
-import {studioHelp} from './studio-help.js';
+import {directAnswer,relatedGuide,clarification} from './local-answers.js';
+import {replyLanguage} from './circuit-context.js';
 import {coordinate,lookup} from './coordination.js';
 export function mount(root,zh){
  const t=(en,cn)=>zh?cn:en;
@@ -67,18 +68,19 @@ export function mount(root,zh){
    line.textContent=question;box.append(line);
    const reply=document.createElement('pre');reply.textContent=t('Thinking…','思考中…');box.append(reply);
    $('#followup').value='';
+   const lang=replyLanguage(question,document.documentElement.dataset.locale);
+   const fallback=()=>relatedGuide(question,lang)||lookup(question,lang==='zh')||clarification(question,lang);
    try{
-     const facts=studioHelp(question,document.documentElement.dataset.locale) ?? lookup(question,zh);
-     if(!ai&&facts){reply.textContent=facts;return}
-     if(!ai){reply.textContent=t('Ask about a named gate or load the on-device model for open questions.','可查询逻辑门，或加载本地模型进行开放问答。');return}
+     const answer=directAnswer(question,lang);
+     if(answer||!ai){reply.textContent=answer||fallback();return}
      if(!chatSession){
        const created=await ai.create({initialPrompts:[{role:'system',content:'You explain circuits and TapeMind. Builder wires NAND gates in 2D and 3D, checks truth tables and autosaves one browser draft. No external actions. Never request credentials. Use the supplied public circuit data. Distinguish truth table evidence from adoption. Answer concisely.'}]});
        if(v!==chatVersion){created.destroy();return}
        chatSession=created;
      }
-     const result=await chatSession.prompt(JSON.stringify({design,last,radar,question,language:zh?'Simplified Chinese':document.documentElement.dataset.locale==='bn'?'Bengali':'English'}));
+     const result=await chatSession.prompt(JSON.stringify({design,last,radar,question,language:lang==='zh'?'Simplified Chinese':lang==='bn'?'Bengali':'English'}));
      if(v===chatVersion)reply.textContent=t('Unverified model text · ','未验证的模型输出 · ')+result;
-   }catch{reply.textContent=t('Model unavailable or context full. Clear chat to restart.','模型不可用或上下文已满。请清除对话。')}
+   }catch{reply.textContent=fallback()}
    finally{
      button.disabled=false;
      if(chatVersion===v&&reply.isConnected){
