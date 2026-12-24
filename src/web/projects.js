@@ -1,20 +1,10 @@
-import {assess} from './builder.js';
+import {initialDraft} from './builder.js';
+import {snapshot} from './workspace.js';
+export {snapshot};
+import {workspace, editWorkspace, cloudStatus} from './cloud.js';
 import {boardModel} from './board.js';
 const key='tm.projects.v3';
 const draftKey='tm.builder.draft.v1';
-export function snapshot(detail){
-  const {design,target,sample,pos}=detail;
-  const r=assess(design,target);
-  if(!Number.isInteger(sample)||sample<0||sample>=r.total)throw Error('Invalid row');
-  const record={design:r.design,target,sample,stage:r.stage};
-  // Layout is optional for previously saved versions. Never pass unchecked
-  // coordinates from storage to the SVG editor.
-  if(Array.isArray(pos)&&pos.length===r.nandCount&&Array.from(pos).every(pair=>
-    Array.isArray(pair)&&pair.length===2&&Array.from(pair).every((n,i)=>Number.isFinite(n)&&n>=(i?12:124)&&n<=50000)
-  ))record.pos=structuredClone(pos);
-  return record;
-}
-
 function thumbnail(parent,{design,sample}){
   // Reuse the board's layered layout so even a heavily panned draft fits.
   const values=[0,1],names=['0','1'],levels=[0,0];
@@ -50,7 +40,8 @@ export function mountProjects(root,t){
   const btn=(p,l,fn)=>{const b=make(p,'button',l);b.type='button';b.onclick=fn;return b};
   const title=t('My projects','我的项目','আমার প্রকল্প');
   make(root,'h1',title);
-  make(root,'p',t('Builder keeps one draft in this browser. Save a named version before switching circuits.','编辑器在此浏览器中保留一份草稿。切换电路前请先保存命名版本。','ব্রাউজারে একটি খসড়া থাকে। সার্কিট বদলানোর আগে নাম দিয়ে সংস্করণ সংরক্ষণ করুন।'));
+  const description=make(root,'p',t('Builder keeps one draft in this browser. Save a named version before switching circuits.','编辑器在此浏览器中保留一份草稿。切换电路前请先保存命名版本。','ব্রাউজারে একটি খসড়া থাকে। সার্কিট বদলানোর আগে নাম দিয়ে সংস্করণ সংরক্ষণ করুন।'));
+  const guestDescription=description.textContent;
   const toolbar=make(root,'article','','tm-project-tools');
   const preview=make(toolbar,'a','','tm-thumbnail');
   preview.href='#builder';
@@ -66,16 +57,32 @@ export function mountProjects(root,t){
   let current,raw,records=[];
   const note=make(root,'p'); note.role='status';
   const error=t('Storage unavailable or changed. Export your design before reloading.','存储不可用或已更改，请先导出。','সংরক্ষণ সম্ভব নয়। আগে ডিজাইন ডাউনলোড করুন।');
-  try{
-    raw=localStorage.getItem(key);
-    const data=JSON.parse(raw??'[]');
-    if(!Array.isArray(data)||data.length>100)throw Error();
-    records=data.map(r=>{
-      if(typeof r.name!=='string'||!Number.isSafeInteger(r.version)||typeof r.date!=='string')throw Error();
-      return {...snapshot(r),name:r.name,date:r.date,version:r.version,favorite:!!r.favorite};
-    });
-  }catch{raw=undefined;note.textContent=error}
+  function readRecords(){
+    if(workspace()){
+      records=workspace().projects;
+      description.textContent=t('Your draft and named versions sync to your account.','草稿和命名版本将同步到你的账户。','আপনার খসড়া ও সংস্করণ অ্যাকাউন্টে সিঙ্ক হয়।');
+      return;
+    }
+    description.textContent=guestDescription;
+    records=[];
+    try{
+      raw=localStorage.getItem(key);
+      const data=JSON.parse(raw??'[]');
+      if(!Array.isArray(data)||data.length>100)throw Error();
+      records=data.map(r=>{
+        if(typeof r.name!=='string'||!Number.isSafeInteger(r.version)||typeof r.date!=='string')throw Error();
+        return {...snapshot(r),name:r.name,date:r.date,version:r.version,favorite:!!r.favorite};
+      });
+    }catch{raw=undefined;note.textContent=error}
+  }
+  readRecords();
   function write(next){
+    if(workspace()){
+      editWorkspace({projects:next});
+      records=next;
+      render();
+      return true;
+    }
     try{
       if(raw===undefined||localStorage.getItem(key)!==raw)throw Error();
       const encoded=JSON.stringify(next);
@@ -122,6 +129,38 @@ export function mountProjects(root,t){
   }
   render();
   let shortcuts,stored,restoring=false;
+  function cloudState(){
+    const states={
+      loading:t('Loading…','加载中…','লোড হচ্ছে…'),
+      empty:t('Cloud ready','云端已就绪','ক্লাউড প্রস্তুত'),
+      saving:t('Saving…','保存中…','সংরক্ষণ হচ্ছে…'),
+      saved:t('Cloud saved','已保存到云端','ক্লাউডে সংরক্ষিত'),
+      offline:t('Not synced · Retry pending','未同步 · 等待重试','সিঙ্ক হয়নি · পুনরায় চেষ্টা হবে'),
+      conflict:t('Sync conflict · Check profile','同步冲突 · 请查看个人资料','সিঙ্ক সমস্যা · প্রোফাইল দেখুন')
+    };
+    const value=cloudStatus();
+    if(value)showState(['offline','conflict'].includes(value)?'error':value,states[value]);
+  }
+  window.addEventListener('tm-cloud-status',cloudState);
+  window.addEventListener('tm-projects-imported',()=>{readRecords();render()});
+  window.addEventListener('tm-workspace',()=>{
+    name.value=filter.value=note.textContent='';
+    readRecords();
+    render();
+    if(shortcuts)try{restoreScope()}catch{unavailable()}
+  });
+  function restoreScope(){
+    let source;
+    if(workspace())source=workspace().draft;
+    else{
+      stored=localStorage.getItem(draftKey);
+      source=stored&&snapshot(JSON.parse(stored));
+    }
+    const {design,target,sample,pos}=source??initialDraft();
+    restoring=true;
+    try{window.dispatchEvent(new CustomEvent('tm-restore',{detail:{...design,target,sample,pos}}))}
+    finally{restoring=false}
+  }
   function showState(state,message){
     for(const el of [status,document.getElementById('b-draft')]){
       if(!el)continue;
@@ -136,20 +175,24 @@ export function mountProjects(root,t){
     showState('error',t('Draft changed in another tab · Save a version','其他标签页已修改草稿 · 请保存版本','অন্য ট্যাবে খসড়া বদলেছে · সংস্করণ সংরক্ষণ করুন'));
   }
   window.addEventListener('storage',event=>{
-    if((event.key===draftKey||event.key===null)&&event.newValue!==stored)conflict();
+    if(!workspace()&&(event.key===draftKey||event.key===null)&&event.newValue!==stored)conflict();
   });
   function autosave(first){
     try{
+      if(workspace()){
+        if(first&&workspace().draft)queueMicrotask(restoreScope);
+        else if(!first&&!restoring)editWorkspace({draft:current});
+        cloudState();
+        return;
+      }
       if(first){
         stored=localStorage.getItem(draftKey);
         if(stored!==null){
-          const {design,target,sample,pos}=snapshot(JSON.parse(stored));
+          snapshot(JSON.parse(stored));
           // Let the default design finish notifying all tools before restoring.
           // Unlike tm-load, this event keeps the requested page active.
           queueMicrotask(()=>{
-            restoring=true;
-            window.dispatchEvent(new CustomEvent('tm-restore',{detail:{...design,target,sample,pos}}));
-            restoring=false;
+            try{restoreScope()}catch{unavailable()}
           });
           return;
         }

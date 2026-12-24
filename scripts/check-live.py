@@ -44,6 +44,33 @@ def language():
     expect(popup).to_be_hidden()
 
 
+def accounts():
+    session = page.request.get(site+'api/auth/session')
+    assert session.ok and session.json()['user'] is None
+    state = session.json()
+    print('::notice::Google OAuth configured '+str(state['googleConfigured'])+
+          ', WalletConnect project configured '+str(bool(state['walletConnectProjectId'])), flush=True)
+    for part in ('profile','workspace'):
+        assert page.request.get(site+'api/account/'+part).status == 401
+    page.locator('.tm-account').tap()
+    expect(page.locator('.ac-option')).to_have_count(2)
+    page.locator('.ac-option').last.tap()
+    expect(page.locator('.ac-qr')).to_be_visible()
+    if state['walletConnectProjectId']:
+        page.locator('.ac-qr').tap()
+        page.wait_for_function("document.querySelector('.ac-code')?.width===280",timeout=25000)
+        print('::notice::WalletConnect QR rendered on live site',flush=True)
+    page.locator('.ac-back').tap()
+    page.locator('.ac-guest').tap()
+    expect(page.locator('.tm-account-dialog')).to_be_hidden()
+    print('::notice::Guest mode, sign-in dialog and anonymous data protections verified',flush=True)
+    if state['googleConfigured']:
+        start = page.request.get(site+'api/auth/google',max_redirects=0)
+        assert start.status == 303 and start.headers['location'].startswith('https://accounts.google.com/o/oauth2/v2/auth?')
+        print('::notice::Google OAuth redirect verified',flush=True)
+    assert state['googleConfigured'] and state['walletConnectProjectId'], 'Missing provider settings'
+
+
 def question(prompt):
     page.locator('.tm-compose textarea').fill(prompt)
     expect(page.locator('#studio-local-ai')).to_have_count(0)
@@ -188,12 +215,22 @@ with sync_playwright() as driver:
     page.on('requestfailed', lambda req: print('::warning::Resource error '+req.url.split('?')[0].split('/')[-1][:50]))
     check('Railway', railway)
     expected = os.environ.get('GITHUB_SHA')
-    for attempt in range(18):
+    for attempt in range(36):
         deployed = page.request.get(site+'assets/revision.txt',headers={'Cache-Control':'no-cache'}).text().strip()
         if not expected or deployed == expected:
             break
         time.sleep(5)
     revision('Netlify',deployed)
+    if expected and deployed==expected:
+        print('::notice::Netlify deployment matches main',flush=True)
+        for host in ['tapemind.xyz','www.tapemind.xyz']:
+            try:
+                response=page.request.get('https://'+host+'/assets/revision.txt',timeout=12000)
+                assert response.ok and response.text().strip()==expected
+                print('::notice::'+host+' HTTPS and deployment verified',flush=True)
+                site='https://tapemind.xyz/'
+            except Exception:
+                print('::warning::'+host+' HTTPS or deployment unconfirmed',flush=True)
     assert not expected or deployed == expected, 'Waiting for matching Netlify deployment'
     home = page.goto(site, wait_until='domcontentloaded')
     assert home.ok
@@ -202,6 +239,7 @@ with sync_playwright() as driver:
     assert page.url.startswith(site)
     print('::notice::Testing '+site,flush=True)
     check('Language selection and persistence', language)
+    check('Account sign-in readiness', accounts)
     check('Bilingual local solver', wiring)
     check('Fast bilingual answers', fast_questions)
     check('Chinese server answer', lambda: server_question('zh','电容器两块极板之间的能量存储在哪种场里？请用一句话回答。','电场'))

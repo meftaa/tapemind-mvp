@@ -60,6 +60,11 @@ function initial(d,target='XOR'){
   });
   return {d,target,pos};
 }
+// The default example is generated on every first visit, even without user edits.
+export function initialDraft(){
+  const {d,target,pos}=initial(structuredClone(xor));
+  return {design:d,target,sample:1,stage,pos};
+}
 export function mount(root,zh=false){
   const bn=document.documentElement.dataset.locale==='bn';
   const t=(en,cn,bengali)=>zh?cn:bn&&bengali?bengali:en;
@@ -248,7 +253,7 @@ export function mount(root,zh=false){
     selected=0;
     k=Number.isInteger(sample)&&sample>=0&&sample<2**d.inputs?sample:0;
     zoom=1;el('reset').textContent='100%';
-    if(restore){state=next;draw()}
+    if(restore){past=[];future=[];state=next;draw()}
     else commit(next);
     plane.scrollTo(0,0);
   }

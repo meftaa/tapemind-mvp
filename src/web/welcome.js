@@ -2,7 +2,18 @@
   const root = document.documentElement;
   const screen = document.getElementById('welcome');
   const supported = ['zh', 'en', 'bn'];
-  const requested = new URLSearchParams(location.search).get('lang')?.toLowerCase();
+  const query = new URLSearchParams(location.search);
+  let requested = query.get('lang')?.toLowerCase();
+  if(query.has('account')){
+    try{
+      requested ||= sessionStorage.getItem('tm.loginLocale');
+      sessionStorage.removeItem('tm.loginLocale');
+      if(supported.includes(requested)){
+        query.set('lang',requested);
+        history.replaceState(null,'','?'+query+location.hash);
+      }
+    }catch{}
+  }
   let saved, prompted;
   try {
     saved = localStorage.getItem('tapemind_lang');

@@ -1,3 +1,4 @@
+import {workspace} from './cloud.js';
 import {describeCircuit,readApp,appHash} from './apps.js';
 import {assess} from './builder.js';
 import {boardModel} from './board.js';
@@ -107,7 +108,7 @@ export async function dashboard(parent,t,node,link,read){
     if(parent.closest('[hidden]'))return;
     table.replaceChildren();
     let data=[];
-    try{for(const item of JSON.parse(read('tm.projects.v3')||'[]').slice(0,3)){
+    try{for(const item of (workspace()?.projects??JSON.parse(read('tm.projects.v3')||'[]')).slice(0,3)){
       data.push([item.name+' · v'+item.version,assess(item.design,item.target)]);
     }}catch{}
     const top=node(table,'div','tm-table-head');
@@ -128,6 +129,8 @@ export async function dashboard(parent,t,node,link,read){
     });
     rows[0].onclick();
   }
+  window.addEventListener('tm-workspace',refresh);
+  window.addEventListener('tm-projects-imported',refresh);
   window.addEventListener('hashchange',refresh);window.addEventListener('storage',refresh);refresh();
 }
 

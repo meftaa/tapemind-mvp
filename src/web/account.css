@@ -1,0 +1,75 @@
+.tm-ui .tm-bar button.tm-account {
+  position:relative; white-space:nowrap; border-color:var(--green);
+  background:var(--green);color:var(--primary-text);padding-inline:14px;gap:6px;
+}
+.tm-account[data-state=conflict]::after,.tm-account[data-state=offline]::after{
+  content:"";position:absolute;right:-2px;top:-2px;width:10px;height:10px;
+  background:#eea53d;border:2px solid var(--sheet);border-radius:50%;
+}
+.tm-account-dialog{
+  width:min(432px,calc(100vw - 28px));padding:0;border:1px solid var(--edge);
+  border-radius:24px;color:var(--ink);background:var(--sheet);max-height:92dvh;
+  box-shadow:0 28px 96px #041b2640;overscroll-behavior:contain;font-size:15px;
+}
+.tm-account-dialog::backdrop{background:rgb(7 27 32 / .42);backdrop-filter:blur(3px)}
+body:has(.tm-account-dialog[open]){overflow:hidden}
+.ac-main{
+  text-align:center;padding:32px;position:relative;
+  background:linear-gradient(to bottom,transparent 0,var(--sheet) 133px),
+    radial-gradient(circle,var(--edge) 1px,transparent 1.3px) center top/14px 14px,var(--tint);
+}
+.ac-main button,.ac-main input,.ac-main textarea{
+  font:inherit;color:inherit;border:1px solid var(--edge);background:var(--sheet);border-radius:12px;
+  margin:0;width:100%;min-height:48px;padding:10px 14px;
+}
+.ac-main button{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:600;cursor:pointer;line-height:1.4}
+.ac-main button.ac-close{
+  position:absolute;top:14px;right:14px;width:36px;min-height:36px;padding:0;
+  color:var(--muted);background:transparent;border:none;
+}
+.ac-main button.ac-back{left:14px}
+.ac-brand{margin:0 auto 18px;display:grid;place-items:center;width:68px;height:68px;border-radius:20px;
+  background:#fff;box-shadow:0 6px 20px #0e494514,0 0 0 1px #00675e16}
+.ac-brand img{width:45px}
+.ac-main h2{font-size:26px;line-height:1.22;letter-spacing:-.9px;margin:0;font-weight:700;color:var(--ink)}
+.ac-main p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.ac-main .ac-sub{margin:9px auto 0;max-width:304px;color:var(--muted);font-size:15px}
+.ac-content,.ac-list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.ac-content{margin-top:24px}
+.ac-content button.ac-option{min-height:54px;text-align:left;padding-inline:18px}
+.ac-option span{flex:1;overflow-wrap:anywhere}
+.ac-option svg,.ac-note svg,.ac-sync svg{flex:none;color:var(--green);width:22px;height:22px}
+.ac-option svg:last-child{width:16px;color:var(--muted)}
+.ac-or{display:flex;align-items:center;gap:15px;color:var(--muted);font-size:13px;margin:2px 0}
+.ac-or:before,.ac-or:after{content:"";height:1px;flex:1;background:var(--edge)}
+.ac-content button.ac-guest{background:var(--tint);border:1px solid transparent;color:var(--green)}
+.ac-main .ac-note,.ac-main .ac-message,.ac-sync{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:var(--muted);margin-top:16px}
+.ac-note svg{width:15px;height:15px}
+.ac-sync{background:var(--tint);color:var(--green);padding:10px;border-radius:12px;margin:0;font-weight:600}
+.ac-main .ac-message{font-weight:600;color:var(--green)}
+.ac-content label{font-size:14px;text-align:left;font-weight:600;margin:0}
+.ac-main input,.ac-main textarea{margin-top:6px;font-weight:400;display:block;resize:vertical;min-height:42px;font-size:16px}
+.ac-main button.ac-link{color:var(--green);font-size:14px;padding:4px;border:none;min-height:38px}
+.ac-main button.ac-logout{margin-top:10px;color:var(--muted)}
+.ac-main .ac-message:empty,.ac-list:empty{display:none}
+.ac-empty{background:var(--paper);border-radius:14px;padding:18px;font-size:14px}
+@media(max-width:900px){
+  .tm-ui .tm-bar button.tm-account{padding:0;width:44px;flex:none}
+  .tm-account span{display:none}
+}
+@media(max-width:480px){
+  .ac-main{padding:26px 20px}
+  .ac-main h2{font-size:24px}
+  .ac-main .ac-sub{font-size:14px}
+  .ac-content{margin-top:20px}
+}
+@media(max-height:720px){
+  .ac-main{padding-block:18px}
+  .ac-brand{width:48px;height:48px;margin-bottom:10px;border-radius:14px}
+  .ac-brand img{width:32px}
+  .ac-content{gap:8px;margin-top:15px}
+}
+.ac-code{max-width:100%;height:auto!important;margin:auto}
+.ac-address{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:14px}
+.ac-content .ac-link-google svg,.ac-content .ac-link-wallet svg{width:20px;height:20px}
+.ac-main button.ac-qr{background:var(--tint);color:var(--green)}

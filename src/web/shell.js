@@ -162,6 +162,7 @@ window.addEventListener('tm-welcome-done',event=>{
   save('tm.languagePrompted','1');
 },{once:true});
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+if(!os)import('./account.js').then(({mountAccount})=>mountAccount(bar,t));
 const theme = button(bar, '', () =>
   paint(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
 );

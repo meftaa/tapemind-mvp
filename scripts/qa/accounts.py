@@ -1,0 +1,232 @@
+"""Run from repo root after the static build. All services and identities are fixtures."""
+from playwright.sync_api import sync_playwright, expect
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+import shutil, subprocess, sys
+
+out=Path(sys.argv[1] if len(sys.argv)>1 else '.build-output')
+out.mkdir(parents=True,exist_ok=True)
+errors=[]
+def intercept(route,code="fixture"):
+    url=urlsplit(route.request.url)
+    if url.hostname=='127.0.0.1':
+        return route.continue_()
+    if url.hostname=='accounts.google.com':
+        params=parse_qs(url.query)
+        redirect=params['redirect_uri'][0]+'?code='+code+'&state='+params['state'][0]
+        assert redirect.startswith(base+'/api/auth/callback?')
+        return route.fulfill(status=302,headers={'location':redirect})
+    route.abort()
+
+def picture(p,key):
+    p.mouse.move(0,0)
+    p.wait_for_timeout(250)
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert p.evaluate('document.querySelector("dialog[open]").scrollWidth <= innerWidth')
+    p.screenshot(path=out/(key+'.png'))
+
+def exercise(browser,device,width,height,language='en'):
+    page=browser.new_page(reduced_motion='reduce',viewport={'width':width,'height':height},is_mobile=width<600,has_touch=width<600)
+    page.set_default_timeout(6000)
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',lambda route:intercept(route))
+    page.goto(base+'/?lang='+language)
+    page.wait_for_selector('#welcome',state='detached')
+    trigger=page.locator('.tm-account')
+    expect(trigger).to_be_visible()
+    page.screenshot(path=out/(device+'-home.png'))
+    trigger.click()
+    picture(page,device+'-signin')
+    page.click('.ac-guest')
+    expect(page.locator('.tm-account-dialog')).not_to_be_visible()
+    trigger.click()
+    page.locator('.ac-option').last.click()
+    expect(page.locator('.ac-empty')).to_be_visible()
+    expect(page.locator('.ac-qr')).to_be_visible()
+    picture(page,device+'-wallet')
+    if device=='desktop':
+        page.click('.ac-qr')
+        expect(page.locator('.ac-message')).to_contain_text('not configured')
+        expect(page.locator('.ac-code')).to_be_hidden()
+    page.click('.ac-back')
+    page.locator('.ac-option').first.click()
+    name=page.locator('.ac-content input')
+    expect(name).to_be_enabled(timeout=10000)
+    page.wait_for_selector('#welcome',state='detached')
+    if device=='desktop':
+        name.fill('Alex Chen')
+        page.fill('.ac-content textarea','Exploring digital logic, one NAND gate at a time.')
+        page.click('.ac-guest')
+        expect(page.locator('.ac-message')).to_contain_text('Profile saved')
+        page.click('.ac-close')
+        page.evaluate("location.hash='builder'")
+        page.click('#b-add')
+        expect(trigger).to_have_attribute('data-state','saved')
+        print('Draft',page.inner_text('#b-name'))
+        page.evaluate("location.hash='home'")
+        trigger.click()
+    else:
+        expect(trigger).to_have_attribute('data-state','saved')
+    expect(name).to_have_value('Alex Chen')
+    picture(page,device+'-profile')
+    page.click('.ac-close')
+    page.evaluate("location.hash='builder'")
+    expect(page.locator('#b-name')).to_contain_text('5 NAND')
+    page.evaluate("location.hash='home'")
+    trigger.click()
+    page.click('.ac-logout')
+    expect(trigger).to_have_attribute('data-state','guest')
+    page.wait_for_selector('#welcome',state='detached')
+    assert not errors,errors
+    page.close()
+    print(device,'passed')
+
+def wallet_login(browser,mode):
+    existing=mode=='conflict'
+    reverse=mode=='wallet-first'
+    page=browser.new_page(reduced_motion='reduce',viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    page.set_default_timeout(10000)
+    page.route('**/*',lambda route:intercept(route,'second' if reverse else 'fixture'))
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    trigger=page.locator('.tm-account')
+    name=page.locator('.ac-content input')
+
+    def session():
+        return page.request.get(base+'/api/auth/session').json()['user']
+
+    def logout():
+        page.click('.ac-logout')
+        expect(trigger).to_have_attribute('data-state','guest')
+        page.wait_for_selector('#welcome',state='detached')
+        assert session() is None
+
+    def via_google():
+        trigger.click()
+        page.locator('.ac-option').first.click()
+        expect(name).to_have_value('Alex Chen')
+        expect(trigger).to_have_attribute('data-state','saved')
+        assert session()['email']=='alex@example.com'
+
+    with subprocess.Popen(['node','scripts/qa/test-signer.mjs',base],stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,text=True) as signer:
+        address=signer.stdout.readline().strip()
+        methods=[]
+        statements=[]
+        def wallet_request(request):
+            method=request['method']
+            methods.append(method)
+            if method=='eth_requestAccounts':
+                return [address]
+            if method=='eth_chainId':
+                return '0x38'
+            assert method=='personal_sign'
+            message,who=request['params']
+            assert who.lower()==address.lower()
+            statements.append(bytes.fromhex(message[2:]).decode().splitlines()[3])
+            signer.stdin.write(message+'\n')
+            signer.stdin.flush()
+            return signer.stdout.readline().strip()
+
+        def choose_wallet(link=False,conflict=False):
+            methods.clear()
+            statements.clear()
+            if link:
+                page.click('.ac-link-wallet')
+            else:
+                trigger.click()
+                page.locator('.ac-option').last.click()
+            wallet=page.locator('.ac-list button')
+            expect(wallet).to_be_visible()
+            assert not methods
+            if existing and not link:
+                picture(page,'mobile-wallet-choice')
+            with page.expect_response(base+'/api/auth/verify') as response:
+                wallet.click()
+            assert response.value.status==(409 if conflict else 200)
+            assert methods==['eth_requestAccounts','eth_chainId','personal_sign']
+            assert statements==[('Link this wallet to my TapeMind account.' if link else
+                                 'Sign in to TapeMind.')+' No transactions or payments.']
+            if conflict:
+                expect(page.locator('.ac-message')).to_contain_text('already')
+            else:
+                expect(name).to_be_enabled()
+                page.wait_for_selector('#welcome',state='detached')
+                assert session()['address']==address
+
+        try:
+            page.expose_function('testWalletRequest',wallet_request)
+            page.add_init_script("""window.addEventListener('eip6963:requestProvider',()=>{
+              window.dispatchEvent(new CustomEvent('eip6963:announceProvider',{detail:{
+                info:{uuid:'e91c1bf1-504e-4da5-bfdb-11af87bae175',name:'Test wallet'},
+                provider:{request:window.testWalletRequest}}}))
+            })""")
+            page.goto(base+'/?lang=en')
+            page.wait_for_selector('#welcome',state='detached')
+            if existing or reverse:
+                choose_wallet()
+                expect(name).to_have_value('')
+                expect(page.locator('.ac-sub')).to_contain_text(address[:8])
+                expect(trigger).to_have_attribute('data-state','empty')
+                independent=session()
+                page.click('.ac-link-google')
+                if reverse:
+                    expect(page.locator('.ac-sub')).to_contain_text('second@example.com')
+                    expect(page.locator('.ac-address')).to_contain_text(address[:8])
+                    assert session()['id']==independent['id']
+                    logout()
+                    trigger.click()
+                    page.locator('.ac-option').first.click()
+                    expect(page.locator('.ac-address')).to_contain_text(address[:8])
+                    linked=session()
+                    assert linked['id']==independent['id'] and linked['provider']=='google'
+                    assert linked['address']==address and linked['email']=='second@example.com'
+                    print('Wallet-to-Google linking and return via Google passed')
+                    return
+                # Independent accounts must never be silently merged in either direction.
+                expect(page.locator('.ac-message')).to_contain_text('already')
+                assert session()==independent
+                logout()
+            via_google()
+            owner=session()
+            choose_wallet(link=True,conflict=existing)
+            if existing:
+                assert session()==owner and owner['id']!=independent['id']
+                print('Separate accounts and conflicting links passed')
+            else:
+                # Sign out and sign in through the newly linked wallet. Confirm the
+                # original cloud profile and draft are restored under the same ID.
+                assert session()['id']==owner['id']
+                logout()
+                choose_wallet()
+                linked=session()
+                assert linked['id']==owner['id'] and linked['email']==owner['email']
+                assert linked['provider']=='wallet'
+                expect(name).to_have_value('Alex Chen')
+                expect(trigger).to_have_attribute('data-state','saved')
+                expect(page.locator('.ac-sub')).to_contain_text(owner['email'])
+                expect(page.locator('.ac-address')).to_contain_text(address[:8])
+                picture(page,'mobile-profile-linked')
+                page.click('.ac-close')
+                page.evaluate("location.hash='builder'")
+                expect(page.locator('#b-name')).to_contain_text('5 NAND')
+                print('Google-to-wallet linking and cloud restore passed')
+            assert not errors,errors
+        finally:
+            signer.terminate()
+            page.close()
+
+with subprocess.Popen(['node','scripts/qa/account-fixture.mjs'],stdout=subprocess.PIPE,text=True) as fixture:
+    try:
+        base=fixture.stdout.readline().strip()
+        with sync_playwright() as driver:
+            browser=driver.chromium.launch(executable_path=shutil.which('chromium'))
+            exercise(browser,'desktop',1440,960)
+            exercise(browser,'mobile',390,844)
+            exercise(browser,'chinese',375,812,'zh')
+            exercise(browser,'bangla',360,800,'bn')
+            wallet_login(browser,'conflict')
+            wallet_login(browser,'google-first')
+            wallet_login(browser,'wallet-first')
+            assert not errors,errors
+    finally:
+        fixture.terminate()

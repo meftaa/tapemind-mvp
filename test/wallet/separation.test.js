@@ -46,7 +46,7 @@ test('wallet code never signs by itself, asks for keys, switches chains, adds pe
   for (const f of walletFiles) assert.doesNotMatch(read(f), banned, rel(f));
 });
 
-test('the only send request in the whole tree is the one in submitConfirmedTransfer; the only permission request is in connect', () => {
+test('the only send request in the whole tree is the one in submitConfirmedTransfer; account access is limited to connect and SIWE login', () => {
   const sendSites = all.flatMap((f) => [...read(f).matchAll(/eth_sendTransaction/g)].map(() => rel(f)));
   const transfer = read(join(WALLET, 'transfer.js'));
   const codeSends = [...transfer.matchAll(/method:\s*'eth_sendTransaction'/g)];
@@ -55,7 +55,7 @@ test('the only send request in the whole tree is the one in submitConfirmedTrans
   assert.ok(fnStart > 0 && transfer.indexOf("method: 'eth_sendTransaction'") > fnStart, 'the send call sits inside submitConfirmedTransfer');
   assert.ok(sendSites.every((s) => s === rel(join(WALLET, 'transfer.js'))), sendSites.join());
   const reqSites = all.filter((f) => /eth_requestAccounts/.test(read(f))).map(rel);
-  assert.deepEqual(reqSites, [rel(join(WALLET, 'connection.js'))]);
+  assert.deepEqual(reqSites.sort(), [rel(join(WALLET, 'connection.js')), rel(join(ROOT,'src','web','account-wallet.js'))].sort());
   const rawUsers = all.filter((f) => /rawProviderOf/.test(read(f))).map(rel).sort();
   assert.deepEqual(rawUsers, [rel(join(WALLET, 'connection.js')), rel(join(WALLET, 'transfer.js'))]);
   assert.equal([...transfer.matchAll(/raw\.request\(/g)].length, 1, 'one wallet request in the send path, no retry loop');

@@ -38,7 +38,7 @@ test('network table has expected primary-source values', () => {
   assert.equal(NETWORKS.xlayer.factory, '0x1f09daefa827f02cbb40967cc91b259763760761');
 });
 
-test('source tree contains no signing, key handling or transaction sending', () => {
+test('source tree permits only isolated account login outside the separate wallet feature', () => {
   const files = [...listJs(join(ROOT, 'src')), ...listJs(join(ROOT, 'bin'))];
   assert.ok(files.length >= 15, `expected the source tree to be scanned, found ${files.length} files`);
   const banned = /eth_sendRawTransaction|eth_sendTransaction|personal_sign|eth_signTypedData|privateKey|mnemonic|seed ?phrase|signTransaction|window\.ethereum|eth_requestAccounts/i;
@@ -47,6 +47,14 @@ test('source tree contains no signing, key handling or transaction sending', () 
     if (f.endsWith('rpc.js')) continue; // the allow-list file names nothing outside it
     if (f.endsWith('secret-words.js')) continue; // detection-only pattern list (refuse/flag); checked by test/os/secret-words.test.js
     if (f.includes(join('src', 'wallet') + sep)) continue; // the separate wallet feature; its own narrower rules are in test/wallet/separation.test.js
+    if(f===join(ROOT,'src','web','account-wallet.js')){
+      // Only the login client can request an address and sign the verified SIWE challenge.
+      const methods=[...src.matchAll(/['"](personal_sign|eth_requestAccounts)['"]/g)];
+      assert.deepEqual(methods.map(m=>m[1]).sort(),['eth_requestAccounts','personal_sign']);
+      assert.doesNotMatch(src.replace('window.ethereum','').replace(/['"](?:personal_sign|eth_requestAccounts)['"]/g,''),banned);
+      assert.doesNotMatch(src,/eth_sign\b|wallet_switchEthereumChain|wallet_addEthereumChain|wallet_requestPermissions|0x095ea7b3/);
+      continue;
+    }
     assert.ok(!banned.test(src), f);
   }
 });
