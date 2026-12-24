@@ -46,7 +46,7 @@ export default async function generate(req,context){
     let body;
     try{body=JSON.parse(raw)}catch{return reply({error:'request'},400)}
     const {prompt,provider,mode='build',language='en'}=body||{};
-    if(!['groq','openrouter'].includes(provider)||typeof prompt!=='string'||!prompt.trim()||!['build','answer','auto'].includes(mode)||
+    if(!['groq','openrouter','qwen'].includes(provider)||typeof prompt!=='string'||!prompt.trim()||!['build','answer','auto'].includes(mode)||
        !['en','zh','bn'].includes(language)||prompt.length>(mode==='answer'?500:160)||
        /https?:|[a-z0-9_-]{30,}|password|private key|seed phrase|api[_ -]?key|密码|私钥|助记词|পাসওয়ার্ড/i.test(prompt))
       return reply({error:'request'},400);
@@ -58,6 +58,14 @@ export default async function generate(req,context){
     // The second request still needs its own IP and provider reservations.
     if(!await reserve(store,'daily-'+provider,Math.floor(minute/1440),20))
       return reply({error:provider==='groq'?'capacity':'limit'},429);
+    if(provider==='qwen'){
+      try{
+        const runtime=new URL('file://'+process.cwd()+'/inference/respond.mjs');
+        const {respond}=await import(runtime.href);
+        const result=await respond(prompt,language);
+        return reply({provider,...result},result.answer?200:503);
+      }catch{return reply({error:'runtime'},503)}
+    }
     const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(24500),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({prompt,provider,mode,language})});

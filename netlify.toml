@@ -1,12 +1,15 @@
 # Netlify deploy for the TapeMind web workbench (read-only local-sandbox demo).
 [build]
   publish = "public"
-  command = "npm install --prefix .build-tools --ignore-scripts --no-save --no-audit --no-fund esbuild@0.25.12 && node scripts/publish.mjs"
+  command = "npm ci --prefix inference --ignore-scripts --omit=optional --no-audit --no-fund && npm install --prefix .build-tools --ignore-scripts --no-save --no-audit --no-fund esbuild@0.25.12 && node scripts/publish.mjs"
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
   included_files = [".build-output/language-worker.js", "src/**", "examples/**", "fixtures/**", "docs/role-matrix.json"]
+
+[functions.generate]
+  included_files = ["inference/**", "!inference/node_modules/node-llama-cpp/llama/gitRelease.bundle", "src/web/circuit-context.js", "package.json"]
 
 [[redirects]]
   from = "/src/*"
