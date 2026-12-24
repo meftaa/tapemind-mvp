@@ -1,5 +1,6 @@
 """Check production with bilingual prompts. CHECK_21=true also tests the former daily cutoff."""
 import os
+from urllib.parse import parse_qs, urlsplit
 import time
 import re
 from playwright.sync_api import sync_playwright, expect
@@ -64,11 +65,38 @@ def accounts():
     page.locator('.ac-guest').tap()
     expect(page.locator('.tm-account-dialog')).to_be_hidden()
     print('::notice::Guest mode, sign-in dialog and anonymous data protections verified',flush=True)
-    if state['googleConfigured']:
-        start = page.request.get(site+'api/auth/google',max_redirects=0)
-        assert start.status == 303 and start.headers['location'].startswith('https://accounts.google.com/o/oauth2/v2/auth?')
-        print('::notice::Google OAuth redirect verified',flush=True)
-    assert state['googleConfigured'] and state['walletConnectProjectId'], 'Missing provider settings'
+    assert state['walletConnectProjectId'], 'Missing WalletConnect project ID'
+
+
+def google_login():
+    # Use a fresh guest context. Do not log OAuth URLs or enter any credentials.
+    origin='https://tapemind.xyz'
+    guest=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,locale='en-US')
+    try:
+        assert guest.request.get(origin+'/assets/revision.txt').text().strip()==expected
+        guest.goto(origin+'/?lang=en',wait_until='domcontentloaded')
+        guest.locator('.tm-account').tap(timeout=12000)
+        with guest.expect_response(origin+'/api/auth/google',timeout=15000) as pending:
+            guest.locator('.ac-option').first.tap()
+        start=pending.value
+        target=urlsplit(start.headers.get('location',''))
+        params=parse_qs(target.query)
+        assert start.status==303 and target.scheme=='https' and target.hostname=='accounts.google.com'
+        assert params.get('redirect_uri')==[origin+'/api/auth/callback']
+        assert params.get('code_challenge_method')==['S256'] and params.get('state')
+        print('::notice::Live Google button, OAuth redirect, HTTPS callback address and PKCE verified',flush=True)
+        guest.wait_for_url('https://accounts.google.com/**',wait_until='domcontentloaded',timeout=18000)
+        guest.wait_for_function('''document.querySelector('input[type=email],#identifierId,[data-identifier]') ||
+            /redirect_uri_mismatch|invalid_client|access blocked|invalid_request|deleted_client/i.test(document.body.innerText)''',timeout=18000)
+        if not guest.locator('input[type=email],#identifierId,[data-identifier]').first.is_visible():
+            for code in ('redirect_uri_mismatch','invalid_client','invalid_request','deleted_client','access blocked'):
+                if code in guest.locator('body').inner_text().lower():
+                    print('::error::Google OAuth error '+code,flush=True)
+            raise AssertionError('Google sign-in form unavailable')
+        assert urlsplit(guest.url).hostname=='accounts.google.com'
+        print('::notice::Google displayed the sign-in form or account chooser for tapemind.xyz',flush=True)
+    finally:
+        guest.close()
 
 
 def question(prompt):
@@ -239,7 +267,8 @@ with sync_playwright() as driver:
     assert page.url.startswith(site)
     print('::notice::Testing '+site,flush=True)
     check('Language selection and persistence', language)
-    check('Account sign-in readiness', accounts)
+    check('Google sign-in handoff', google_login)
+    check('Guest and WalletConnect readiness', accounts)
     check('Bilingual local solver', wiring)
     check('Fast bilingual answers', fast_questions)
     check('Chinese server answer', lambda: server_question('zh','电容器两块极板之间的能量存储在哪种场里？请用一句话回答。','电场'))
