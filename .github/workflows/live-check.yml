@@ -16,3 +16,20 @@ jobs:
         run: pip install playwright==1.55.0
       - name: Check live Chinese popup and AI response
         run: python scripts/check-live.py
+  railway-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the Railway service with no provider keys
+        run: |
+          docker build -f railway/Dockerfile -t tapemind-railway .
+          key=$(openssl rand -hex 32)
+          fingerprint=$(printf %s "$key" | sha256sum | cut -d' ' -f1)
+          docker run -d --name api -p 127.0.0.1:3010:8080 -e PROXY_SHA256="$fingerprint" -e RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" tapemind-railway
+          trap 'docker rm -f api' EXIT
+          site=http://127.0.0.1:3010
+          curl --retry 5 --retry-connrefused -fsS "$site/health" | jq -e '.protocol=="studio-answers-v2" and .revision==env.GITHUB_SHA'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$site/generate")" = 403
+          curl -fsS "$site/generate" -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
+            -d '{"prompt":"What does a capacitor store? Answer in one sentence.","mode":"answer","provider":"qwen","language":"en"}' | jq -e '.answer|test("energy|charge";"i")'

@@ -10,8 +10,8 @@ test('Railway rejects untrusted calls and separates replies from bounded proposa
   const token='a'.repeat(64);
   const digest=createHash('sha256').update(token).digest('hex');
   const env={AI_FREE_ONLY:'true',GROQ_FREE_ONLY:'true',GROQ_API_KEY:'test',OPENROUTER_API_KEY:'test',PROXY_SHA256:digest};
-  const Bun={serve:o=>handler=o.fetch,CryptoHasher:class{constructor(){return createHash('sha256')}}};
-  vm.runInNewContext(source('railway/generate.mjs'),{Bun,process:{env},URL,Response,AbortSignal,fetch:async(url,opts)=>{
+  const railway=source('railway/generate.mjs').replace(/^import .*$/gm,'').replace('export async','async');
+  handler=vm.runInNewContext(railway+'\nhandler',{createHash,process:{env},URL,Response,AbortSignal,fetch:async(url,opts)=>{
     calls++;
     body=JSON.parse(opts.body);
     const {model}=body;
@@ -20,7 +20,7 @@ test('Railway rejects untrusted calls and separates replies from bounded proposa
   }});
   env.RAILWAY_GIT_COMMIT_SHA='f'.repeat(40);
   const health=await handler(new Request('https://test.invalid/health'));
-  assert.deepEqual(await health.json(),{alive:true,protocol:'studio-answers-v1',revision:env.RAILWAY_GIT_COMMIT_SHA});
+  assert.deepEqual(await health.json(),{alive:true,protocol:'studio-answers-v2',revision:env.RAILWAY_GIT_COMMIT_SHA});
   const send=(provider,auth=token,extra={})=>handler(new Request('https://test.invalid/generate',{method:'POST',
     headers:{Authorization:'Bearer '+auth},body:JSON.stringify({prompt:'Build XOR',provider,...extra})}));
   assert.equal((await send('groq','')).status,403);

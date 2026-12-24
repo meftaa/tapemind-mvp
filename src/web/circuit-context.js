@@ -1,4 +1,4 @@
-// Supply physical laws and design constraints to the small browser model.
+// Supply physical laws and design constraints to the small server model.
 // Unknown topics still go to the model with the original question.
 const concepts=[
   [/直流|交流电|direct current|alternating current|\bDC\b/i,

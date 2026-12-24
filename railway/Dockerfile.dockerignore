@@ -1,3 +1,9 @@
 **
 !railway/
-!railway/generate.mjs
+!railway/*.mjs
+!inference/
+!inference/respond.mjs
+!inference/package*.json
+!src/
+!src/web/
+!src/web/circuit-context.js

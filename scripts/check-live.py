@@ -27,7 +27,7 @@ def revision(host, value):
 
 def railway():
     result = page.request.get(health, timeout=15000)
-    print('::notice::Railway answer protocol available' if result.json().get('protocol')=='studio-answers-v1' else '::warning::Railway answer protocol unconfirmed')
+    print('::notice::Railway answer protocol available' if result.json().get('protocol')=='studio-answers-v2' else '::warning::Railway answer protocol unconfirmed')
     assert result.ok and result.json()['alive']
     revision('Railway', result.json().get('revision'))
 
