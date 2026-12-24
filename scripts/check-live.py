@@ -47,10 +47,13 @@ def language():
 def question(prompt):
     page.locator('.tm-compose textarea').fill(prompt)
     expect(page.locator('#studio-local-ai')).to_have_count(0)
+    start=time.monotonic()
     page.locator('.tm-create').tap()
     reply=page.locator('#compose-tip.tm-reply')
     reply.wait_for(timeout=40000)
-    return reply.inner_text()
+    visible=reply.inner_text()
+    timings.append(round((time.monotonic()-start)*1000))
+    return visible
 
 
 def wiring():
@@ -95,6 +98,7 @@ def extended_check():
     print('::notice::20 server replies displayed. Checking the next question.',flush=True)
 
 
+timings=[]
 downloads=[]
 def expect_no_downloads():
     assert not downloads
@@ -137,5 +141,6 @@ with sync_playwright() as driver:
         assert replies==21
         assert page.request.get(site+'assets/revision.txt',headers={'Cache-Control':'no-cache'}).text().strip()==deployed
         print('::notice::21 real Qwen responses displayed on the same Netlify release',flush=True)
+    print('::notice::Generate tap to visible answer (ms) '+str(timings),flush=True)
     browser.close()
     assert not failures, failures
