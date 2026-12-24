@@ -1,6 +1,7 @@
 // Server-only. Supabase is opt-in. Never retry a failed database write against Blobs.
 import {getStore} from '@netlify/blobs';
 import postgres from 'postgres';
+import supabaseCA from './supabase-ca.mjs';
 import {createCodec} from './record-codec.mjs';
 import {postgresStore} from './postgres-store.mjs';
 
@@ -20,7 +21,7 @@ export function databaseOptions(value) {
   }
   return {
     host:url.hostname, port:6543, username:url.username, password:decodeURIComponent(url.password),
-    database:'postgres', ssl:{rejectUnauthorized:true}, prepare:false, max:1,
+    database:'postgres', ssl:{rejectUnauthorized:true,ca:supabaseCA}, prepare:false, max:1,
     idle_timeout:10, connect_timeout:8, max_lifetime:300, fetch_types:false, onnotice:()=>{}
   };
 }

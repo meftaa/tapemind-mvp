@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomBytes,randomUUID} from 'node:crypto';
+import {randomBytes,randomUUID,X509Certificate} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -26,6 +26,9 @@ test('secure pooler settings only, explicit opt-in, no fallback on errors',()=>{
   const options=databaseOptions(url);
   assert.equal(options.password,'s@fe');
   assert.equal(options.ssl.rejectUnauthorized,true);
+  const root=new X509Certificate(options.ssl.ca);
+  assert.ok(root.ca);
+  assert.equal(root.fingerprint256,'80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA');
   assert.equal(options.prepare,false);
   for(const bad of [url+'?sslmode=disable',url.replace('tapemind_app','postgres'),
     url.replace('.com:','.com.evil.org:'),url.replace('6543','5432'),'bad']){
