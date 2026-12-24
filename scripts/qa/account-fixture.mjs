@@ -8,11 +8,15 @@ import {accountHandler} from '../../netlify/lib/account.mjs';
 
 // Fetch only public assets. Cookies, API calls and test accounts never leave loopback.
 const deployed=process.env.QA_PUBLIC_ASSETS==='true';
+const cache=new Map();
 async function asset(file){
   if(!deployed)return readFile('public'+file);
+  if(cache.has(file))return cache.get(file);
   const response=await fetch('https://tapemind.xyz'+(file==='/index.html'?'/':file),{redirect:'error'});
   if(!response.ok)throw Error('Missing deployed asset');
-  return Buffer.from(await response.arrayBuffer());
+  const data=Buffer.from(await response.arrayBuffer());
+  cache.set(file,data);
+  return data;
 }
 if(deployed && (await asset('/assets/revision.txt')).toString().trim()!==process.env.GITHUB_SHA){
   throw Error('Deployment revision mismatch');
@@ -56,6 +60,9 @@ const server=createServer(async(req,res)=>{
     const data=path==='/' && req.headers.cookie?.includes('qaSource=1')?await readFile('src/web/studio.html'):await asset(file);
     res.writeHead(200,{'Content-Type':{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.webm':'video/webm'}[extname(file)]||'application/octet-stream'});
     res.end(data);
-  }catch{res.writeHead(404);res.end()}
+  }catch(error){
+    if(deployed)console.error('::warning::Fixture request failed '+new URL(req.url,'http://localhost').pathname.replace(/[^a-zA-Z0-9./_-]/g,'')+' '+error.name);
+    res.writeHead(404);res.end()
+  }
 });
 server.listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port));

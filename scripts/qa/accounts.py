@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
-import os, shutil, subprocess, sys
+import traceback, os, shutil, subprocess, sys
 
 out=Path(sys.argv[1] if len(sys.argv)>1 else '.build-output')
 out.mkdir(parents=True,exist_ok=True)
@@ -32,8 +32,9 @@ def exercise(browser,device,width,height,language='en',fresh=False):
     page.set_default_timeout(15000)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/*',lambda route:intercept(route,'subject-'+language if os.environ.get('QA_PUBLIC_ASSETS')=='true' else 'fixture'))
-    page.goto(base+'/?lang='+language)
+    page.goto(base+'/?lang='+language,wait_until='domcontentloaded')
     page.wait_for_selector('#welcome',state='detached')
+    expect(page.locator('html')).to_have_attribute('data-locale',language)
     trigger=page.locator('.tm-account')
     expect(trigger).to_be_visible()
     page.screenshot(path=out/(device+'-home.png'))
@@ -247,8 +248,13 @@ with subprocess.Popen(['node','scripts/qa/account-fixture.mjs'],stdout=subproces
                 browser=driver.chromium.launch(channel='chrome')
                 for lang in ('en','zh','bn'):
                     # Separate simulated Google subjects, sharing the same isolated store.
-                    exercise(browser,lang+'-write',390,844,lang,True)
-                    exercise(browser,lang+'-restore',390,844,lang)
+                    for phase in ('write','restore'):
+                        try:
+                            exercise(browser,lang+'-'+phase,390,844,lang,phase=='write')
+                        except Exception as error:
+                            lines=[str(frame.lineno) for frame in traceback.extract_tb(error.__traceback__) if frame.filename==__file__]
+                            print(f"::error::Isolated {lang} {phase} {type(error).__name__} at accounts.py lines {','.join(lines)} with {len(errors)} browser errors",flush=True)
+                            raise
                     print(f'::notice::{lang} deployed UI with isolated auth and storage passed username claim, draft save and fresh browser restore',flush=True)
                 sys.exit(0)
             browser=driver.chromium.launch(executable_path=shutil.which('chromium'))

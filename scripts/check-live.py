@@ -82,7 +82,7 @@ def google_login(lang):
         assert params.get('scope')==['openid email profile']
         assert params.get('redirect_uri')==[origin+'/api/auth/callback']
         assert params.get('code_challenge_method')==['S256'] and params.get('state')
-        print('::notice::Live Google button, OAuth redirect, HTTPS callback address and PKCE verified',flush=True)
+        print('Live Google button, OAuth redirect, HTTPS callback address and PKCE verified',flush=True)
         guest.wait_for_url('https://accounts.google.com/**',wait_until='domcontentloaded',timeout=18000)
         guest.wait_for_function('''document.querySelector('input[type=email],#identifierId,[data-identifier]') ||
             /redirect_uri_mismatch|invalid_client|access blocked|invalid_request|deleted_client/i.test(document.body.innerText)''',timeout=18000)
@@ -263,7 +263,7 @@ with sync_playwright() as driver:
     if site=='https://tapemind-demo.netlify.app/' and page.url.startswith('https://tapemind.xyz/'):
         site='https://tapemind.xyz/'
     assert page.url.startswith(site)
-    print('::notice::Testing '+site,flush=True)
+    print('Testing '+site,flush=True)
     check('Language selection and persistence', language)
     for locale in ('en','zh','bn'):
         check('Google sign-in handoff '+locale, lambda: google_login(locale))
