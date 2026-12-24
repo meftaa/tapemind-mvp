@@ -45,7 +45,7 @@ export default async function community(req){
   const url=new URL(req.url);
   if(!['GET','POST'].includes(req.method))return reply({error:'method'},405);
   try{
-    const prod=url.hostname==='tapemind-demo.netlify.app';
+    const prod=['tapemind-demo.netlify.app','tapemind.xyz','www.tapemind.xyz'].includes(url.hostname);
     const store=getStore({name:prod?'tm-exchange-v1':'tm-preview-exchange-v1',consistency:'strong'});
     let key,value;
     if(req.method==='POST'){

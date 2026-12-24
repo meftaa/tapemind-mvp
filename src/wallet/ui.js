@@ -18,7 +18,7 @@ const config = mode === 'testnet' ? BEM_TESTNET_CONFIG : BEM_TRANSFER_CONFIG;
 // the earlier origin warning is reviewed. No query or form can lift the hold.
 const host = window.location.hostname.toLowerCase().replace(/\.+$/, '');
 const demo = 'tapemind-demo.netlify.app';
-const held = host === demo || host.endsWith('--' + demo);
+const held = host === 'tapemind.xyz' || host === 'www.tapemind.xyz' || host === demo || host.endsWith('--' + demo);
 const $ = (id) => document.getElementById(id);
 let list = { wallets: [] };
 let chosenId = null;

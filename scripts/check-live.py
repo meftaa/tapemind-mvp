@@ -4,7 +4,7 @@ import time
 import re
 from playwright.sync_api import sync_playwright, expect
 
-site = 'https://tapemind-demo.netlify.app/'
+site = 'https://tapemind.xyz/' if os.environ.get('CHECK_XYZ')=='true' else 'https://tapemind-demo.netlify.app/'
 health = 'https://tapemind-generate-production.up.railway.app/health'
 failures = []
 
@@ -197,6 +197,10 @@ with sync_playwright() as driver:
     assert not expected or deployed == expected, 'Waiting for matching Netlify deployment'
     home = page.goto(site, wait_until='domcontentloaded')
     assert home.ok
+    if site=='https://tapemind-demo.netlify.app/' and page.url.startswith('https://tapemind.xyz/'):
+        site='https://tapemind.xyz/'
+    assert page.url.startswith(site)
+    print('::notice::Testing '+site,flush=True)
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)
     check('Fast bilingual answers', fast_questions)

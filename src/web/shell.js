@@ -369,7 +369,7 @@ if (os) {
   field.maxLength=500;
   field.required=true;
   field.placeholder=t('Describe a circuit or logic rule…','描述你想要的电路或逻辑规则…','আপনার সার্কিট বা লজিকের বর্ণনা দিন…');
-  const cloud=location.hostname==='tapemind-demo.netlify.app';
+  const cloud=['tapemind-demo.netlify.app','tapemind.xyz','www.tapemind.xyz'].includes(location.hostname);
   const ideas=node(form,'div','tm-ideas');
   for(const example of [t('XOR gate','异或门','XOR গেট'),t('4-input AND','4 输入与门','৪ ইনপুট AND'),t('Limit 10','上限 10','সীমা ১০')]){
     button(ideas,example,()=>{

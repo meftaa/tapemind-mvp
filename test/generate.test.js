@@ -66,7 +66,7 @@ test('production proxy checks origin, rate, secret handling and fixed destinatio
       return Response.json({provider:'qwen',answer:language+' '+prompt});
     }
   });
-  const ask=(prompt,language='en',origin=site)=>studio(new Request(site+'/api/generate',{
+  const ask=(prompt,language='en',origin=site,target=site)=>studio(new Request(target+'/api/generate',{
     method:'POST',headers:{origin,'content-type':'application/json'},
     body:JSON.stringify({prompt,language,provider:'qwen',mode:'answer'})
   }),{ip:'same-visitor'});
@@ -81,6 +81,14 @@ test('production proxy checks origin, rate, secret handling and fixed destinatio
     assert.deepEqual(await res.json(),{provider:'qwen',answer:lang+' '+prompt});
   }
   assert.equal(calls,50);
+  for(const host of ['https://tapemind.xyz','https://www.tapemind.xyz']){
+    assert.equal((await ask('电路问题','zh',host,host)).status,200);
+    assert.equal((await ask('why?','en',site,host)).status,403);
+  }
+  for(const host of ['http://tapemind.xyz','https://tapemind.xyz.example.org','https://test.tapemind.xyz']){
+    assert.equal((await ask('why?','en',host,host)).status,403);
+  }
+  assert.equal(calls,52);
   const send=(prompt,origin=site,extra={})=>generate(new Request(site+'/api/generate',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({prompt,provider:'groq',...extra})}),{ip:'test'});
   assert.equal((await send('AND','https://other.invalid')).status,403);
   assert.equal((await send('api key')).status,400);

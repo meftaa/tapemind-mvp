@@ -2,7 +2,7 @@ import { createHash, randomBytes, createHmac } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 
 export const config = { path:'/api/generate', rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
-const origin='https://tapemind-demo.netlify.app';
+const origins=new Set(['https://tapemind-demo.netlify.app','https://tapemind.xyz','https://www.tapemind.xyz']);
 const endpoint='https://tapemind-generate-production.up.railway.app/generate';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 
@@ -47,7 +47,8 @@ function legacyStore(){
 
 export default async function generate(req,context){
   const url=new URL(req.url);
-  if(url.origin!==origin||url.search)return reply({error:'origin'},403);
+  const origin=url.origin;
+  if(!origins.has(origin)||url.search)return reply({error:'origin'},403);
   try{
     if(req.method==='GET'){
       const key=await credential(legacyStore());

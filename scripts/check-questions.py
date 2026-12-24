@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-site = 'https://tapemind-demo.netlify.app/'
+site = 'https://tapemind.xyz/' if os.environ.get('CHECK_XYZ')=='true' else 'https://tapemind-demo.netlify.app/'
 endpoint = site+'api/generate'
 groups = ['digital','analog','product','applied']
 cases = [(group,*case) for group in groups for case in
@@ -93,6 +93,10 @@ with sync_playwright() as driver:
             break
         time.sleep(5)
     assert current()==revision, 'Netlify deployment pending'
+    if client.get(site).url.startswith('https://tapemind.xyz/'):
+        site='https://tapemind.xyz/'
+        endpoint=site+'api/generate'
+        assert current()==revision
     for outage in (True,False):
         for lang in ('en','zh'):
             run(browser,lang,outage)

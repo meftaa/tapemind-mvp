@@ -2,6 +2,10 @@ name: TapeMind production check
 on:
   workflow_dispatch:
     inputs:
+      xyz:
+        description: Check tapemind.xyz with HTTPS and AI replies
+        type: boolean
+        default: false
       extended:
         description: Verify 21 real Studio replies on production
         type: boolean
@@ -12,6 +16,35 @@ on:
 permissions:
   contents: read
 jobs:
+  domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect DNS and check the custom domain's TLS and deployment
+        env:
+          CHECK_XYZ: ${{ inputs.xyz }}
+        run: |
+          node --input-type=module <<'JS'
+          import {resolve} from 'node:dns/promises';
+          for (const [host,types] of [['tapemind.xyz',['NS','A','AAAA','CAA']],['www.tapemind.xyz',['CNAME','A']]]) {
+            for (const type of types) {
+              const values = await resolve(host,type).catch(e=>e.code);
+              console.log('::notice::',host,type,JSON.stringify(values).replace(/[^a-zA-Z0-9.:-]/g,' '));
+            }
+          }
+          JS
+          for host in tapemind.xyz www.tapemind.xyz; do
+            if curl -fsS --max-time 15 --proto '=https' -L -o revision.txt "https://$host/assets/revision.txt" && grep -qx "$GITHUB_SHA" revision.txt; then
+              echo "::notice::$host HTTPS and revision verified"
+            else
+              echo "::warning::$host HTTPS or deployed revision unconfirmed"
+            fi
+          done
+          if [ "$CHECK_XYZ" = true ]; then
+            for url in http://tapemind.xyz/ https://www.tapemind.xyz/; do
+              test "$(curl --max-time 20 -sSfL -o /dev/null -w '%{url_effective}' "$url")" = https://tapemind.xyz/
+            done
+          fi
   mobile:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -21,6 +54,7 @@ jobs:
         run: pip install playwright==1.55.0
       - name: Check live Chinese popup and AI response
         env:
+          CHECK_XYZ: ${{ inputs.xyz }}
           CHECK_21: ${{ inputs.extended || contains(github.event.head_commit.message, '[check-21]') }}
         run: python scripts/check-live.py
   railway-image:
