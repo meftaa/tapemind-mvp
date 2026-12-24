@@ -1,0 +1,35 @@
+name: Storage readiness
+on: workflow_dispatch
+permissions:
+  id-token: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify deployed release and compare stores without writes
+        run: |
+          node --input-type=module <<'JS'
+          const url='https://tapemind.xyz/api/storage-plan';
+          const get=(url,opts={})=>fetch(url,{...opts,redirect:'error',signal:AbortSignal.timeout(45000)});
+          for(let i=0;i<45;i++){
+            const rev=await get('https://tapemind.xyz/assets/revision.txt',{headers:{'Cache-Control':'no-cache'}});
+            if(rev.ok&&(await rev.text()).trim()===process.env.GITHUB_SHA)break;
+            if(i===44)throw Error('Waiting for Netlify');
+            await new Promise(resolve=>setTimeout(resolve,5000));
+          }
+          const unauth=await get(url,{method:'POST'});
+          if(unauth.status!==404)throw Error('Unexpected guest response');
+          const endpoint=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          endpoint.searchParams.set('audience',url);
+          const identity=await get(endpoint,{headers:{authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          if(!identity.ok)throw Error('No workload identity');
+          const {value}=await identity.json();
+          const check=await get(url,{method:'POST',headers:{authorization:'Bearer '+value}});
+          const result=await check.text();
+          if(!check.ok)throw Error('Readiness request returned HTTP '+check.status);
+          if(!/^[a-z-]{2,24}$/.test(result))throw Error('Unexpected response');
+          if(result!=='ready')throw Error('Storage check stopped at '+result);
+          console.log('::notice::Verified Netlify source, Supabase connection and empty destination. No records written.');
+          JS
