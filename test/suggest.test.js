@@ -45,6 +45,14 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.match(relatedGuide('我的 MOSFET 为什么会过热？','zh'),/栅|散热|电流/);
   assert.match(clarification('求值','zh'),/单位/);
   assert.match(clarification('my custom device','en'),/inputs/);
+  assert.match(solveCircuit('Charge on a 10 µF capacitor at 3 V?'),/30 µC/);
+  assert.match(solveCircuit('2微法电容在10伏时储存多少能量？','zh'),/100 µJ/);
+  assert.match(solveCircuit('Total power at 8 V with 2 Ω and 6 Ω in series?'),/8 W/);
+  assert.equal(solveCircuit('Power in each resistor at 8 V with 2 Ω and 6 Ω in series?'),null);
+  assert.match(directAnswer('How many rows are in a 6-input truth table?', 'en'),/64 rows/);
+  assert.match(directAnswer('什么是格雷码？','zh'),/一位/);
+  assert.match(directAnswer('Why is my op-amp clipping?', 'en'),/output swing/);
+  assert.match(directAnswer('如何在构建器里退出全屏？','zh'),/Esc/);
   assert.equal(replyLanguage('请用英文解释电容'),'en');
   assert.equal(replyLanguage('Explain voltage in Chinese'),'zh');
   assert.match(circuitFact('为什么电阻可以限制电流？用一句话回答。','zh'),/I=V\/R.*电压一定/);

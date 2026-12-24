@@ -13,6 +13,57 @@ export function tapeMindGuide(prompt,lang='en'){
   if(!product&&/\b(?:python|windows|android|iphone|excel|word|chrome|safari|photoshop|javascript|html|css)\b/.test(q))return null;
   if(!help&&!product&&!/^(?:builder|templates|copilot|settings|my projects|language|website|features|模板|构建器|我的项目|设置|语言)$/.test(q))return null;
 
+  // Handle precise actions before the general page descriptions.
+  const builder=product||/\bbuilder\b|构建器|编辑器/.test(q);
+  if(builder&&/\b(?:limits?|maximum|max|how many)\b|上限|最多/.test(q)&&/inputs?|gates?|输入|逻辑门|与非门/.test(q))
+    return say('Builder accepts 1 to 8 inputs and 1 to 64 NAND gates. Each gate can use only constants, input pins or earlier gates.',
+      '构建器支持 1 至 8 个输入和 1 至 64 个与非门。每个门只能接常量、输入端或前面的门。');
+  if((product||/shortcut|快捷键/.test(q))&&/search|搜索/.test(q))
+    return say('Select Search at the top or press Ctrl + K (Command + K on Mac). Type a page name and press Enter to open the first result.',
+      '点击顶部的“搜索”或按 Ctrl + K（Mac 上按 Command + K），输入页面名称，按回车打开首条结果。');
+  if(/(?:share|copy).*(?:design link|circuit link)|(?:复制|分享).*(?:电路|设计).*链接/.test(q))
+    return say('Open Circuit passport and choose Copy design link. Anyone with the link can read the design and rule, so share only public designs.',
+      '打开电路护照，点击“复制设计链接”。链接中包含设计与规则，请只分享可公开的内容。');
+  if(/(?:download|offline|standalone|export).*(?:app|html)|(?:下载|离线|导出).*(?:应用|html)/.test(q)&&
+     (builder||/circuit|电路/.test(q)))
+    return say('In Builder, choose Build an app. Check the inputs in App builder and choose Download HTML. Open the downloaded file in a browser to run the calculator offline.',
+      '在构建器中选择“构建应用”，检查输入，再点击“下载 HTML”。在浏览器中打开下载的文件即可离线运行。');
+  if(/(?:favorite|star).*(?:project|version)|(?:项目|版本).*收藏|收藏.*(?:项目|版本)/.test(q))
+    return say('In My projects, use the star beside a saved version to mark it as a favorite. Select the star again to remove the mark.',
+      '在“我的项目”中点击已保存版本旁的星形按钮即可收藏，再点一次可取消收藏。');
+  if(/delete.*(?:project version|saved version)|删除.*(?:项目|版本)/.test(q))
+    return say('In My projects, find the version, select Delete version and confirm the project name and version number before accepting.',
+      '打开“我的项目”，找到要删除的版本，点击“删除版本”，核对项目名称和版本号后再确认。');
+  if(builder&&/delete.*gate|删除.*门/.test(q))
+    return say('Disconnect the gate from later gates by changing their inputs first. Then select it and choose Delete gate. A circuit must keep at least one gate.',
+      '请先更改后续门的输入，断开它们与该门的连接。再选中该门并点击“删除门”。电路至少要保留一个门。');
+  if(builder&&/\b(?:undo|redo)\b|撤销|重做/.test(q))
+    return say('On the Builder toolbar, select Undo to revert the last edit or Redo to restore it. Making another edit clears the redo history.',
+      '在构建器工具栏中点击“撤销”可还原上一步，点击“重做”可恢复该操作。进行新编辑会清空重做记录。');
+  if(builder&&/auto(?:matic(?:ally)?)?[- ]?(?:layout|arrange)|自动(?:排列|布局|整理)/.test(q))
+    return say('Select Auto layout on the Builder toolbar to rearrange the gate positions without changing their wiring.',
+      '点击构建器工具栏的“自动布局”，可重新排列逻辑门的位置，接线保持不变。');
+  if(builder&&/step through|next gate|play gates|逐门|逐个.*门|播放/.test(q))
+    return say('Below the board, choose Next gate to inspect one gate at a time. Play gates advances automatically. The readout shows the selected gate’s inputs and output.',
+      '在画布下方点击“下一门”可逐门查看输入和输出，点击“播放”可自动依次查看。');
+  if(builder&&/reset.*(?:view|zoom)|重置.*(?:缩放|视图)/.test(q))
+    return say('In 2D, click the zoom percentage between − and + to return to 100%. In 3D, use Reset view to restore the camera.',
+      '在 2D 视图中点击减号与加号之间的缩放百分比可恢复到 100%。在 3D 视图中点击“重置视图”可恢复初始视角。');
+  if(/(?:replay|recheck).*passport|电路护照.*(?:重放|重新检查|导入)/.test(q))
+    return say('Open Circuit passport, select Replay JSON and choose the file from Export passport. Use the passport JSON rather than the text report.',
+      '打开电路护照，点击“重放 JSON”，选择之前通过“导出护照”保存的 JSON 文件。文本报告不能用于重放。');
+  if(/circuit doctor|电路诊断/.test(q))
+    return say('Circuit Doctor in Circuit passport shows the first mismatching input combination and the expected and actual outputs. It also flags unused gates.',
+      '电路护照中的“电路诊断”会列出首次不匹配的输入组合、预期输出和实际输出，也会标出未使用的门。');
+  if(/(?:download|export).*report|下载.*报告/.test(q)&&(builder||/passport|circuit|电路/.test(q)))
+    return say('Choose Check passport in Builder, then Download report to save the verification results as text.',
+      '在构建器中选择“检查护照”，再点击“下载报告”，即可将验证结果保存为文本文件。');
+  if(/counter|计数器/.test(q)&&/template|tick clock|模板|时钟步进/.test(q))
+    return say('In Templates, choose Tick clock on the 2-bit counter to step through 00, 01, 10 and 11. Reset returns it to 00.',
+      '在模板的“2 位计数器”中点击“时钟步进”，状态依次从 00 变为 01、10、11，再回到 00。点击“重置”即可回到 00。');
+  if(builder&&/add.*gate|添加.*门/.test(q))
+    return say('Click + NAND on the Builder toolbar. Select the new gate and choose its two inputs using IN 1 and IN 2.',
+      '在构建器工具栏点击“+ NAND”，选中新门，再用 IN 1 和 IN 2 选择它的两个输入。');
   if(product&&/\b(?:analog|analogue|spice|transistor|capacitor|resistor)\b|模拟电路|晶体管|电容|电阻/.test(q))
     return say('TapeMind Builder simulates digital logic using NAND gates. It can check a truth table, but it cannot simulate analog voltages, currents or component waveforms. Studio can explain components and calculate simple resistor networks.',
       'TapeMind 构建器用与非门模拟数字逻辑，可验证真值表，无法仿真模拟电压、电流或元件波形。电路工作室可解释元件原理并计算简单的电阻网络。');
@@ -27,7 +78,10 @@ export function tapeMindGuide(prompt,lang='en'){
   if(/\b(?:dark mode|light mode|theme|appearance|settings)\b|深色模式|浅色模式|主题|外观|^设置$/.test(q))
     return say('In Settings, choose Light, Dark or System under Appearance. The theme button at the top switches between light and dark.',
       '打开设置，在“外观”中选择浅色、深色或跟随系统。顶部的主题按钮也可以切换浅色和深色。');
-  if(/\b(?:autosave|drafts?|my projects|saved versions?)\b|自动保存|草稿|我的项目|保存版本/.test(q)||
+  if(/(?:export|import|transfer|move).*(?:circuit|design|json)|(?:导入|导出|迁移).*(?:电路|设计|json)|电路.*(?:导入|导出|迁移)/.test(q)&&!/passport|护照/.test(q))
+    return say('In Builder, choose Export JSON and transfer the file to the other device. There, open Builder and select Import JSON. Save the current draft as a version first if you need it.',
+      '在原设备的构建器中点击“导出 JSON”，将文件传到另一台设备。在新设备的构建器中选择“导入 JSON”。如果需要保留当前草稿，请先保存版本。');
+  if(/\b(?:autosave|drafts?|my projects|named versions?|saved versions?)\b|自动保存|草稿|我的项目|保存版本/.test(q)||
      (/\b(?:save|saving|restore|reopen|export|import|download)\b|保存|恢复|导出|导入/.test(q)&&
       (product||/\b(?:circuit|project|design|work|progress|builder|json)\b|电路|项目|设计|进度|构建器/.test(q)))||
      /^(?:how (?:do|can) i save|怎么保存|如何保存)$/.test(q))
@@ -47,7 +101,7 @@ export function tapeMindGuide(prompt,lang='en'){
      /\b(?:wire|wiring|pins?|zoom|rotate|2d|3d|full ?screen|connect)\b|接线|连接|全屏|缩放|旋转|二维|三维/.test(q))
     return say('In Builder, choose 2D to drag gates. Tap an output pin, then an input on a later gate to connect them. Switch to 3D and drag to rotate the board. Use the fullscreen button for more space and Esc to exit.',
       '在构建器中选择 2D 即可拖动门。先点输出端，再点后续门的输入端完成接线。切换到 3D 后拖动可旋转电路板。点击全屏按钮可扩大工作区，按 Esc 退出。');
-  if(/\b(?:get started$|start building|open builder|use (?:the )?builder|build (?:my first|a|my) (?:digital |logic )?circuit)\b|^builder$|^构建器$|如何(?:开始|搭建电路|构建电路)|怎么(?:开始|搭建电路|构建电路)/.test(q)||
+  if(/\b(?:get started(?: with tapemind)?$|start building|open builder|use (?:the )?builder|build (?:my first|a|my) (?:digital |logic )?circuit)\b|^builder$|^构建器$|如何(?:开始|搭建电路|构建电路)|怎么(?:开始|搭建电路|构建电路)/.test(q)||
      (product&&/\b(?:use|start|begin|build a circuit)\b|使用|入门|开始/.test(q)))
     return say('Open Builder and load XOR. Switch A on and B off to see OUT = 1. Turn both on to see OUT = 0. To edit the design, select + NAND and choose the new gate’s two inputs.',
       '打开构建器并载入 XOR。打开 A、关闭 B，输出为 1。再打开 B，输出变为 0。要修改电路，点击“+ NAND”并选择新门的两个输入。');

@@ -33,6 +33,15 @@ export function circuitFact(question,language='en'){
     return say('Power is the rate of energy transfer, measured in watts. Instantaneous electrical power is P = VI.',
       '功率是单位时间内传递的能量，单位是瓦特。瞬时电功率等于电压与电流的乘积，P=VI。');
   if(/^(?:ohm['’]?s law|欧姆定律)$/.test(topic))return note('ohm');
+  if(/^(?:(?:electrical )?impedance|阻抗)$/.test(topic))
+    return say('Impedance is the complex ratio of sinusoidal voltage to current at a given frequency, measured in ohms. Its real part is resistance and its imaginary part is reactance.',
+      '阻抗是给定频率下正弦电压与电流的相量之比，单位是欧姆。阻抗的实部为电阻，虚部为电抗。');
+  if(/^(?:equivalent series resistance|esr|等效串联电阻)$/.test(topic))
+    return say('Equivalent series resistance (ESR) models energy losses in a real component as a resistor in series with an ideal component. Its value depends on frequency and temperature.',
+      '等效串联电阻（ESR）用与理想元件串联的电阻表示实际元件的能量损耗，其值与频率和温度有关。');
+  if(/^(?:(?:voltage )?ripple|纹波(?:电压)?)$/.test(topic))
+    return say('Ripple is a repeating variation superimposed on a DC level, often due to rectification or switching. State whether the measured amplitude is peak-to-peak or RMS.',
+      '纹波是叠加在直流电平上的周期性波动，常由整流或开关动作产生。测量时要注明幅值是峰峰值还是有效值。');
   if(/^(?:(?:electrical )?resistance|resistors?|电阻器?)$/.test(topic)||
      /^(?:(?:why|how) (?:does a resistor|do resistors) (?:limit|reduce|restrict) (?:the )?(?:current|current flow|flow of current)|what does a resistor do|(?:为什么)?电阻器?(?:为什么|如何|怎么)?(?:能|可以|会)?(?:限流|限制电流|减小电流)(?:的大小)?|电阻器?的作用是什么)$/.test(text))
     return say('A resistor opposes current flow, so at a fixed voltage V a higher resistance R gives a smaller current I = V/R.',

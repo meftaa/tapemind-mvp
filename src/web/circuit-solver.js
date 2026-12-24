@@ -59,7 +59,9 @@ function network(parts,volts,divider,parallel,t){
   const answer=result+`\nReq = (${formula}) Ω = ${display(equivalent,'Ω')}`;
   if(volts===undefined)return answer;
   const current=volts/equivalent;
-  return Number.isFinite(current)?answer+`\nI = V / Req = ${display(current,'A')}`:null;
+  const watts=volts*current;
+  if(!Number.isFinite(current)||!Number.isFinite(watts))return null;
+  return answer+`\nI = V / Req = ${display(current,'A')}\nP = V × I = ${display(watts,'W')}`;
 }
 
 export function solveCircuit(prompt,lang='en'){
@@ -95,13 +97,20 @@ export function solveCircuit(prompt,lang='en'){
   if(/\d|[±%°]|(?:\bor\b|或者|还是|或是)|\bper\b|\/\s*(?:s|h|ms|Ω|A|V)\b/i.test(rest))return null;
   const {V,A,F}=values;
   if((series||parallel||divider)&&F===undefined){
-    if(A!==undefined||/\b(?:power|branch|drop across|upper|lower|top|bottom)\b|功率|支路|压降|上臂|下臂/i.test(q))return null;
+    if(A!==undefined||/\b(?:branch|each|individual|drop across|upper|lower|top|bottom)\b|支路|各自|每个|分别|压降|上臂|下臂/i.test(q))return null;
+    if(/\bpower\b|功率/i.test(q)&&(divider||V===undefined||!/\b(?:total|overall|combined)\b|总功率|总共/i.test(q)))return null;
     return network(parts,V,divider,parallel,t);
   }
   if(parts.length>1||parts.length+Object.keys(values).length!==2||parallel||divider)return null;
   const R=parts[0]?.value;
   if(R<=0)return null;
   if(F!==undefined){
+    if(F>0&&V!==undefined&&!series&&/charge|energy|电荷|电量|能量|储能/i.test(q)){
+      const charge=F*V,energy=charge*V/2;
+      if(!Number.isFinite(charge)||!Number.isFinite(energy))return null;
+      return t('Ideal capacitor at the stated voltage','给定电压下的理想电容器','নির্দিষ্ট ভোল্টেজে আদর্শ ধারক')+
+        `\nQ = C × V = ${display(charge,'C')}\nE = C × V² / 2 = ${display(energy,'J')}`;
+    }
     if(!(F>0&&R>0)||!/\brc\b|filter|cut[ -]?off|time constant|low[ -]?pass|high[ -]?pass|滤波|截止|时间常数|ফিল্টার|কাটঅফ|সময় ধ্রুবক/i.test(q))return null;
     const tau=R*F,fc=1/(2*Math.PI*tau);
     if(!Number.isFinite(fc)||fc<=0)return null;

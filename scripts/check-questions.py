@@ -20,7 +20,6 @@ for _,lang,q,patterns in cases:
 
 results=[]
 downloads=[]
-baseline=os.getenv('BASELINE')=='true'
 revision=os.environ['GITHUB_SHA']
 
 
@@ -50,6 +49,7 @@ def run(browser,lang,outage):
         before=len(calls)
         reply=''
         issues=[]
+        source="local"
         start=time.monotonic()
         try:
             field=page.locator('.tm-compose textarea')
@@ -67,6 +67,10 @@ def run(browser,lang,outage):
                 issues.append('language')
             if re.search('withheld|已隐藏|unavailable|当前无法使用|Thinking…|思考中…',reply,re.I):
                 issues.append('no usable answer')
+            if model.count():
+                source="model"
+            elif len(calls)>before:
+                source="guide"
             if outage and model.count():
                 issues.append('unexpected model')
         except Exception as exc:
@@ -75,7 +79,7 @@ def run(browser,lang,outage):
         issues.extend(errors)
         errors.clear()
         results.append(dict(group=group,lang=lang,question=q,reply=reply,issues=issues,
-                            outage=outage,requests=len(calls)-before,ms=round((time.monotonic()-start)*1000)))
+                            outage=outage,source=source,requests=len(calls)-before,ms=round((time.monotonic()-start)*1000)))
     page.close()
 
 
@@ -89,7 +93,7 @@ with sync_playwright() as driver:
             break
         time.sleep(5)
     assert current()==revision, 'Netlify deployment pending'
-    for outage in ([True] if baseline else [True,False]):
+    for outage in (True,False):
         for lang in ('en','zh'):
             run(browser,lang,outage)
     browser.close()
@@ -97,22 +101,22 @@ with sync_playwright() as driver:
 
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as report:
     print('## TapeMind mobile Generate ·',revision[:8],file=report)
-    for outage in ([True] if baseline else [True,False]):
+    for outage in (True,False):
         rows=[r for r in results if r['outage']==outage]
         fails=[i+1 for i,r in enumerate(rows) if r['issues']]
         assert len(rows)==100
         mode='Simulated HTTP 503' if outage else 'Normal'
-        line=f"{mode} · {100-len(fails)}/100 passed · {sum(r['requests'] for r in rows)} API calls · failed IDs {fails}"
+        line=f"{mode} · {100-len(fails)}/100 passed · {sum(r['requests'] for r in rows)} API calls · {sum(r['source']=='model' for r in rows)} model replies · failed IDs {fails}"
         print('::notice::'+line)
         print('### '+line,file=report)
-        print('| ID | Question | Visible reply | Result |\n|---|---|---|---|',file=report)
+        print('| ID | Question | Visible reply | Source | Result |\n|---|---|---|---|---|',file=report)
         def clean(text):
             return html.escape(text).replace('|','&#124;').replace('\n','<br>')
         for i,row in enumerate(rows,1):
-            print(f"|{i}|{clean(row['question'])}|{clean(row['reply'])}|{clean(str(row['issues'])) if row['issues'] else 'Pass'}|",file=report)
-            if row['issues'] and not baseline:
+            print(f"|{i}|{clean(row['question'])}|{clean(row['reply'])}|{row['source']}|{clean(str(row['issues'])) if row['issues'] else 'Pass'}|",file=report)
+            if row['issues']:
                 print(f"::error::Case {i} {row['question']} {row['issues']} {row['reply'][:240]}".replace('\n',' '))
 assert not downloads
-if not baseline:
-    assert all(not row['issues'] for row in results)
-    assert any(row['requests'] for row in results if row['outage'])
+assert all(not row['issues'] for row in results)
+for lang in ('en','zh'):
+    assert any(r['lang']==lang and r['requests'] and r['outage'] and r['source']=='guide' for r in results)

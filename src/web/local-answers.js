@@ -1,12 +1,13 @@
 import {circuitFact} from './circuit-facts.js';
-import {circuitGuide} from './circuit-guide.js';
+import {digitalHelp} from './digital-help.js';
+import {analogHelp,circuitGuide} from './circuit-guide.js';
 import {tapeMindGuide} from './tapemind-guide.js';
 import {studioHelp} from './studio-help.js';
 
 // Only complete definition questions and product help should bypass inference.
 // A bare gate name is a build command in Studio.
 export function directAnswer(prompt,lang){
-  const fact=circuitFact(prompt,lang);
+  const fact=circuitFact(prompt,lang)||digitalHelp(prompt,lang)||analogHelp(prompt,lang);
   if(fact)return fact;
   const q=prompt.normalize('NFKC').trim();
   if(/^(?:(?:what (?:is|are)|explain|define|describe) (?:an? |the )?(?:(?:and|or|not|x?nor|nand|xor)(?: gate)?|logic gates?|truth tables?|circuits?)|(?:什么是|解释|介绍)(?:真值表|电路|逻辑门|(?:异或|同或|与非|或非|与|或|非)门))[?!.。]*$/i.test(q))
