@@ -6,6 +6,17 @@ import {handleAuth} from '../../netlify/functions/auth.mjs';
 import {getUser,trustedOrigin} from '../../netlify/lib/session.mjs';
 import {accountHandler} from '../../netlify/lib/account.mjs';
 
+// Fetch only public assets. Cookies, API calls and test accounts never leave loopback.
+const deployed=process.env.QA_PUBLIC_ASSETS==='true';
+async function asset(file){
+  if(!deployed)return readFile('public'+file);
+  const response=await fetch('https://tapemind.xyz'+(file==='/index.html'?'/':file),{redirect:'error'});
+  if(!response.ok)throw Error('Missing deployed asset');
+  return Buffer.from(await response.arrayBuffer());
+}
+if(deployed && (await asset('/assets/revision.txt')).toString().trim()!==process.env.GITHUB_SHA){
+  throw Error('Deployment revision mismatch');
+}
 const rows=new Map();
 let version=0;
 const store={
@@ -23,7 +34,7 @@ const deps={open:()=>store,accounts:()=>store,env:{GOOGLE_CLIENT_ID:'fixture',GO
   request:async (url,options)=>{
     if(url.endsWith('/token'))return Response.json({access_token:options.body.get('code')});
     const second=options.headers.Authorization==='Bearer second';
-    return Response.json({name:'Alex Chen',picture:'https://example.invalid/not-loaded',sub:second?'second':'example',email:second?'second@example.com':'alex@example.com',email_verified:true});
+    return Response.json({name:'Alex Chen',picture:'https://example.invalid/not-loaded',sub:options.headers.Authorization.slice('Bearer '.length),email:second?'second@example.com':'alex@example.com',email_verified:true});
   }};
 const server=createServer(async(req,res)=>{
   try{
@@ -42,7 +53,7 @@ const server=createServer(async(req,res)=>{
     if(path==='/api/community')return res.end('{"items":[]}');
     if(path!=='/'&&!/^\/assets\/[a-zA-Z0-9_.-]+$/.test(path))throw Error();
     const file=path==='/'?'/index.html':path;
-    const data=await readFile(path==='/' && req.headers.cookie?.includes('qaSource=1')?'src/web/studio.html':'public'+file);
+    const data=path==='/' && req.headers.cookie?.includes('qaSource=1')?await readFile('src/web/studio.html'):await asset(file);
     res.writeHead(200,{'Content-Type':{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.webm':'video/webm'}[extname(file)]||'application/octet-stream'});
     res.end(data);
   }catch{res.writeHead(404);res.end()}

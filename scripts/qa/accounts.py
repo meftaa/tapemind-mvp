@@ -1,8 +1,8 @@
-"""Run from repo root after the static build. All services and identities are fixtures."""
+"""Run from repo root after the static build. QA_PUBLIC_ASSETS=true loads deployed static files. All accounts are fixtures."""
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
-import shutil, subprocess, sys
+import os, shutil, subprocess, sys
 
 out=Path(sys.argv[1] if len(sys.argv)>1 else '.build-output')
 out.mkdir(parents=True,exist_ok=True)
@@ -27,11 +27,11 @@ def picture(p,key):
     assert p.evaluate('document.querySelector("dialog[open]").scrollWidth <= innerWidth')
     p.screenshot(path=out/(key+'.png'))
 
-def exercise(browser,device,width,height,language='en'):
+def exercise(browser,device,width,height,language='en',fresh=False):
     page=browser.new_page(reduced_motion='reduce',viewport={'width':width,'height':height},is_mobile=width<600,has_touch=width<600)
-    page.set_default_timeout(6000)
+    page.set_default_timeout(15000)
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('**/*',lambda route:intercept(route))
+    page.route('**/*',lambda route:intercept(route,'subject-'+language if os.environ.get('QA_PUBLIC_ASSETS')=='true' else 'fixture'))
     page.goto(base+'/?lang='+language)
     page.wait_for_selector('#welcome',state='detached')
     trigger=page.locator('.tm-account')
@@ -45,24 +45,25 @@ def exercise(browser,device,width,height,language='en'):
     expect(page.locator('.ac-option')).to_have_count(1)
     expect(page.locator('#wallet,[data-dest="wallet"]')).to_have_count(0)
     page.locator('.ac-option').first.click()
+    username='alex_12'+(language if os.environ.get('QA_PUBLIC_ASSETS')=='true' else '')
     name=page.locator('.ac-content input')
     expect(name).to_be_enabled(timeout=10000)
     page.wait_for_selector('#welcome',state='detached')
-    if device=='desktop':
+    if device=='desktop' or fresh:
         expect(name).to_have_value('')
-        picture(page,'desktop-optional')
+        picture(page,device+'-optional')
         page.click('.ac-close')
         trigger.click()
         expect(name).to_be_enabled()
         name.fill('a-')
         page.click('.ac-save')
-        expect(page.locator('.ac-hint')).to_contain_text('3–20')
+        expect(page.locator('.ac-hint')).to_contain_text('৩–২০' if language=='bn' else '3–20')
         name.fill('ADMIN')
         page.click('.ac-save')
-        expect(page.locator('.ac-hint')).to_contain_text('reserved')
-        name.fill('Alex_12')
+        expect(page.locator('.ac-hint.ac-error')).to_contain_text({'en':'reserved','zh':'保留','bn':'সংরক্ষিত'}[language])
+        name.fill(username.upper())
         page.click('.ac-save')
-        expect(name).to_have_value('alex_12')
+        expect(name).to_have_value(username)
         page.click('.ac-close')
         page.evaluate("location.hash='builder'")
         page.click('#b-add')
@@ -72,7 +73,7 @@ def exercise(browser,device,width,height,language='en'):
         trigger.click()
     else:
         expect(trigger).to_have_attribute('data-state','saved')
-    expect(name).to_have_value('alex_12')
+    expect(name).to_have_value(username)
     expect(page.locator('.ac-avatar')).to_have_text('AC')
     expect(page.locator('#account-title')).to_have_text('Alex Chen')
     expect(page.locator('.ac-sub')).to_have_text('alex@example.com')
@@ -242,6 +243,14 @@ with subprocess.Popen(['node','scripts/qa/account-fixture.mjs'],stdout=subproces
     try:
         base=fixture.stdout.readline().strip()
         with sync_playwright() as driver:
+            if os.environ.get('QA_PUBLIC_ASSETS')=='true':
+                browser=driver.chromium.launch(channel='chrome')
+                for lang in ('en','zh','bn'):
+                    # Separate simulated Google subjects, sharing the same isolated store.
+                    exercise(browser,lang+'-write',390,844,lang,True)
+                    exercise(browser,lang+'-restore',390,844,lang)
+                    print(f'::notice::{lang} deployed UI with isolated auth and storage passed username claim, draft save and fresh browser restore',flush=True)
+                sys.exit(0)
             browser=driver.chromium.launch(executable_path=shutil.which('chromium'))
             exercise(browser,'desktop',1440,960)
             exercise(browser,'mobile',390,844)

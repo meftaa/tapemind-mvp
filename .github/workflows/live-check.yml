@@ -57,6 +57,13 @@ jobs:
           CHECK_XYZ: ${{ inputs.xyz }}
           CHECK_21: ${{ inputs.extended || contains(github.event.head_commit.message, '[check-21]') }}
         run: python scripts/check-live.py
+      - name: Test deployed profile UI with isolated identities and in-memory account stores
+        if: always() && !cancelled()
+        env:
+          QA_PUBLIC_ASSETS: 'true'
+        run: |
+          npm ci --omit=dev --ignore-scripts --no-fund --no-audit
+          python scripts/qa/accounts.py
   railway-image:
     runs-on: ubuntu-latest
     timeout-minutes: 6

@@ -60,14 +60,19 @@ def accounts():
     print('::notice::Guest mode, wallet hold and anonymous data protections verified',flush=True)
 
 
-def google_login():
+def google_login(lang):
     # Use a fresh guest context. Do not log OAuth URLs or enter any credentials.
     origin='https://tapemind.xyz'
     guest=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,locale='en-US')
     try:
         assert guest.request.get(origin+'/assets/revision.txt').text().strip()==expected
-        guest.goto(origin+'/?lang=en',wait_until='domcontentloaded')
+        guest.goto(origin+'/?lang='+lang,wait_until='domcontentloaded')
+        expect(guest.locator('html')).to_have_attribute('data-locale',lang)
+        for resource in ('profile','workspace'):
+            assert guest.request.get(origin+'/api/account/'+resource).status==401
         guest.locator('.tm-account').tap(timeout=12000)
+        expect(guest.locator('.ac-option')).to_have_count(1)
+        expect(guest.locator('#wallet,[data-dest="wallet"],.ac-qr')).to_have_count(0)
         with guest.expect_response(origin+'/api/auth/google',timeout=15000) as pending:
             guest.locator('.ac-option').first.tap()
         start=pending.value
@@ -87,7 +92,7 @@ def google_login():
                     print('::error::Google OAuth error '+code,flush=True)
             raise AssertionError('Google sign-in form unavailable')
         assert urlsplit(guest.url).hostname=='accounts.google.com'
-        print('::notice::Google displayed the sign-in form or account chooser for tapemind.xyz',flush=True)
+        print(f'::notice::{lang} tapemind.xyz Google form, wallet hold and private endpoints verified',flush=True)
     finally:
         guest.close()
 
@@ -260,7 +265,8 @@ with sync_playwright() as driver:
     assert page.url.startswith(site)
     print('::notice::Testing '+site,flush=True)
     check('Language selection and persistence', language)
-    check('Google sign-in handoff', google_login)
+    for locale in ('en','zh','bn'):
+        check('Google sign-in handoff '+locale, lambda: google_login(locale))
     check('Guest access and production wallet hold', accounts)
     check('Bilingual local solver', wiring)
     check('Fast bilingual answers', fast_questions)
