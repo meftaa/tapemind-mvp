@@ -27,7 +27,7 @@ jobs:
           key=$(openssl rand -hex 32)
           fingerprint=$(printf %s "$key" | sha256sum | cut -d' ' -f1)
           docker run -d --name api -p 127.0.0.1:3010:8080 -e PROXY_SHA256="$fingerprint" -e RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" tapemind-railway
-          trap 'docker logs api 2>&1 | tail -12 | sed "s/^/::notice::Container /"; docker rm -f api' EXIT
+          trap 'docker logs api 2>&1 | head -8 | sed "s/^/::notice::Container /"; docker rm -f api' EXIT
           site=http://127.0.0.1:3010
           curl --retry 5 --retry-all-errors -fsS "$site/health" -o health.json
           echo '::notice::Container started'
