@@ -1,6 +1,6 @@
 // Tokens never enter JS storage or URLs. The store holds only SHA-256 lookup keys.
 import { createHash, randomBytes } from 'node:crypto';
-import { getStore } from '@netlify/blobs';
+import { storage } from './storage.mjs';
 
 const production = new Set(['https://tapemind.xyz', 'https://www.tapemind.xyz', 'https://tapemind-demo.netlify.app']);
 export function isLoopback(url) {
@@ -10,8 +10,8 @@ export function trustedOrigin(url) {
   return production.has(url.origin) || isLoopback(url);
 }
 
-export const authStore = () => getStore({ name: 'tm-auth-v1', consistency: 'strong' });
-export const accountStore = () => getStore({ name: 'tm-account-v1', consistency: 'strong' });
+export const authStore = () => storage('tm-auth-v1');
+export const accountStore = () => storage('tm-account-v1');
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const token = () => randomBytes(32).toString('hex');
 

@@ -1,3 +1,4 @@
+import {paused} from '../lib/storage.mjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { getAddress, verifyMessage } from 'viem';
 import { createSiweMessage } from 'viem/siwe';
@@ -203,5 +204,5 @@ export async function handleAuth(req, { open = authStore, accounts = accountStor
 }
 
 export default async function auth(req) {
-  return handleAuth(req);
+  return paused()??handleAuth(req);
 }

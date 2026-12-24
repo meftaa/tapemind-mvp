@@ -1,5 +1,6 @@
 // Content-addressed, append-only listings. No accounts, prices, files or free-text fields.
 import { createHash } from 'node:crypto';
+import { storage, paused } from '../lib/storage.mjs';
 import { getStore } from '@netlify/blobs';
 
 export const config = { path: '/api/community', rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
@@ -46,7 +47,9 @@ export default async function community(req){
   if(!['GET','POST'].includes(req.method))return reply({error:'method'},405);
   try{
     const prod=['tapemind-demo.netlify.app','tapemind.xyz','www.tapemind.xyz'].includes(url.hostname);
-    const store=getStore({name:prod?'tm-exchange-v1':'tm-preview-exchange-v1',consistency:'strong'});
+    const maintenance=prod&&paused();
+    if(maintenance)return maintenance;
+    const store=prod?storage('tm-exchange-v1'):getStore({name:'tm-preview-exchange-v1',consistency:'strong'});
     let key,value;
     if(req.method==='POST'){
       if(req.headers.get('origin')!==url.origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return reply({error:'origin'},403);

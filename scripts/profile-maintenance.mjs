@@ -1,4 +1,5 @@
 // Operator-only. See docs/ACCOUNTS.md before applying any changes.
+import {database,checkReady} from '../netlify/lib/storage.mjs';
 import {getStore} from '@netlify/blobs';
 import {pathToFileURL} from 'node:url';
 import {migrateProfile,releaseUsernameOnDeletion} from '../netlify/lib/username.mjs';
@@ -51,10 +52,19 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const apply=args.at(-1)==='--apply';
   if(apply)args.pop();
   const {NETLIFY_SITE_ID:siteID,NETLIFY_AUTH_TOKEN:token}=process.env;
-  if(!siteID||!token)throw Error('Missing Netlify operator environment');
-  const open=name=>getStore({name,siteID,token,consistency:'strong'});
-  const accounts=open('tm-account-v1');
-  if(args.length===1 && args[0]==='migrate')console.log(await migrateProfiles(accounts,apply));
-  else if(args.length===2 && args[0]==='delete')console.log(await eraseAccount(open('tm-auth-v1'),accounts,args[1],apply));
-  else throw Error('Expected migrate or delete <primary-id>, optionally followed by --apply');
+  const mode=process.env.TM_STORAGE;
+  if(!siteID||!['netlify','supabase'].includes(mode))throw Error('Specify site and active storage explicitly');
+  if(mode==='netlify'&&!token)throw Error('Missing operator token');
+  const db=mode==='supabase'?database(process.env):null;
+  try {
+    if(db)await checkReady(db.open,siteID);
+    const open=db?.open??(name=>getStore({name,siteID,token,consistency:'strong'}));
+    const accounts=open('tm-account-v1');
+    if(args.length===1 && args[0]==='migrate')console.log(await migrateProfiles(accounts,apply));
+    else if(args.length===2 && args[0]==='delete')console.log(await eraseAccount(open('tm-auth-v1'),accounts,args[1],apply));
+    else throw Error('Expected migrate or delete <primary-id>, optionally followed by --apply');
+  } catch {
+    console.error('Account maintenance failed. Verify configuration and target before retrying.');
+    process.exitCode=1;
+  } finally {await db?.close()}
 }

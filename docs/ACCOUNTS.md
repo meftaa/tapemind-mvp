@@ -20,7 +20,9 @@ The Studio header opens a localized sign-in dialog. Guest mode needs no account.
 
 ## Operator maintenance
 
-Run only after authorization, from a trusted operator shell with NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN set for the intended site. Keep credentials out of source and browser code. The web app has no account deletion endpoint.
+For the optional PostgreSQL backend follow [the Supabase migration and recovery guide](SUPABASE.md). Set the operator shell variable `TM_STORAGE` explicitly to the authoritative backend (`netlify` or `supabase`). The Supabase backend requires `TM_SUPABASE_URL`, `TM_DATA_KEY` and the site ID.
+
+Run only after authorization, from a trusted operator shell with NETLIFY_SITE_ID set for the intended site and NETLIFY_AUTH_TOKEN for Blobs operations. Keep credentials out of source and browser code. The web app has no account deletion endpoint.
 
 - Profile access rewrites legacy display name and bio data out of the profile. After rollout, run `node scripts/profile-maintenance.mjs migrate` to count remaining records including dormant accounts. Append `--apply` to scrub them. Repeat the dry run to verify zero legacy rows.
 - For a verified deletion request, pause account and authentication traffic and drain in-flight requests. Blobs cannot transact across stores. Confirm the primary account ID and run `node scripts/profile-maintenance.mjs delete <primary-id>` for a dry run. Append `--apply` only for an authorized permanent deletion. This removes sessions, linked sign-in flows, aliases, cloud workspace, profile and primary identity, and releases the username. Retry interrupted operations before reopening traffic. Browser-local copies and provider accounts are separate.
