@@ -57,6 +57,11 @@ jobs:
           CHECK_XYZ: ${{ inputs.xyz }}
           CHECK_21: ${{ inputs.extended || contains(github.event.head_commit.message, '[check-21]') }}
         run: python scripts/check-live.py
+      - name: Test live wallet login and private cloud saves with a disposable identity
+        if: always() && !cancelled() && github.event_name == 'push' && contains(github.event.head_commit.message, '[check-login]')
+        run: |
+          npm ci --omit=dev --ignore-scripts --no-fund --no-audit
+          python scripts/qa/live-account.py
   railway-image:
     runs-on: ubuntu-latest
     timeout-minutes: 6
