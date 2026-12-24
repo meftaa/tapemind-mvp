@@ -106,6 +106,7 @@ def server_question(lang,prompt,pattern=None):
 def english_and_repeat():
     prompt='In a substation, what does a step-down transformer do to AC voltage? Answer in one sentence.'
     visible=server_question('en',prompt,r'lower|decreas|reduc|steps? down')
+    assert not re.search(r'step[- ]up transformer',visible,re.I)
     before=len(api_calls)
     assert question(prompt)==visible and len(api_calls)==before
 

@@ -2,8 +2,8 @@
 // Unknown topics still go to the model with the original question.
 const concepts=[
   [/变压器|transformer/i,
-    '变压器通过电磁感应改变交流电压。降压变压器的次级匝数较少，输出电压较低，理想情况下 V₂/V₁=N₂/N₁。',
-    'Transformers use electromagnetic induction. A step-down transformer reduces AC voltage with fewer secondary turns. Ideally V₂/V₁=N₂/N₁.'],
+    '变压器通过电磁感应改变交流电压。降压变压器的次级匝数少于初级匝数，输出交流电压低于输入交流电压，理想情况下 V₂/V₁=N₂/N₁。',
+    'Transformers use electromagnetic induction. A step-down transformer reduces AC voltage because its secondary winding has fewer turns than its primary winding. Ideally V₂/V₁=N₂/N₁.'],
   [/直流|交流电|direct current|alternating current|\bDC\b/i,
     '直流电是方向不随时间改变的电流，大小可以变化。直流电源（例如电池）有电压。交流电的方向周期性改变。',
     'Direct current flows in one direction and may vary in magnitude. DC sources such as batteries have voltage. Alternating current reverses direction periodically.'],
@@ -71,6 +71,11 @@ export function reviewAnswer(question,lang,answer){
   const short=/一句话|简述|one (?:english )?sentence|in brief/i.test(question);
   const sentence=short&&answer.trim().match(/^.*?(?:[。！？]|[.!?](?=\s|$))/s)?.[0];
   const result=sentence?.length>12?sentence:answer;
+  // Turns ratios compare two windings on the same transformer.
+  if(/step[- ]down transformer|降压变压器/i.test(question) &&
+     /(?:fewer|less|more).{0,45}(?:than|compared (?:to|with)) (?:an? |the )?step[- ]up transformer|比升压变压器.{0,15}(?:多|少)/i.test(result)){
+    return circuitNotes('transformer',lang)[0];
+  }
   const invalidDC=/直流电.{0,15}(没有电压|无电压|电压为零)|direct current.{0,20}(no voltage|zero voltage)/i;
   const invalidCapacitance=/capacitance (?:of a capacitor )?is the amount of charge(?! per unit voltage)/i;
   // Reject answers that change a timing question into an unrelated discussion

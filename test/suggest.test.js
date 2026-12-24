@@ -39,6 +39,8 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.equal(circuitFact('电阻为什么会烧坏？','zh'),null);
   assert.match(solveCircuit('分压器输入12伏，R1=2千欧，R2=1千欧，输出电压是多少？','zh'),/4 V/);
   assert.match(solveCircuit('How do I calculate the equivalent resistance of 300 Ω and 600 Ω in parallel?'),/200 Ω/);
+  assert.match(reviewAnswer('What does a step-down transformer do?', 'en',
+    'It has fewer secondary turns compared to a step-up transformer.'), /fewer turns than its primary/);
   assert.match(reviewAnswer('什么是直流电？','zh','直流电无方向性。'),/隐藏/);
   assert.match(reviewAnswer('Why do propagation delays cause glitches?','en','Noise causes errors.'),/withheld/);
   assert.match(reviewAnswer('电阻','zh','功率是电流与电阻的乘积。'),/隐藏/);
