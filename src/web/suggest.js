@@ -45,23 +45,13 @@ async function localReply(prompt,language,signal){
 
 // Retry only service failures. A refused request or conflicting proposal must stay refused.
 export async function generateCircuit(prompt,t,signal,cloud,ask=suggest,language='en',mode=studioMode(prompt,t)){
-  if(!cloud)return mode==='build'?{route:describeCircuit(prompt,t)}:localReply(prompt,language,signal);
+  signal.throwIfAborted();
+  if(mode==='build')return {route:describeCircuit(prompt,t)};
+  if(!cloud)return localReply(prompt,language,signal);
   try{
-    return await remoteReply(prompt,t,signal,ask,language,mode);
+    return await ask(prompt,'qwen',t,signal,mode,language);
   }catch(error){
-    if(mode==='build'||signal.aborted||!globalThis.LanguageModel||!['capacity','unavailable','unconfigured','limit'].includes(error.message))throw error;
+    if(signal.aborted||!globalThis.LanguageModel||['request','invalid','conflict','unsupported'].includes(error.message))throw error;
     return localReply(prompt,language,signal).catch(()=>{throw error});
-  }
-}
-
-async function remoteReply(prompt,t,signal,ask,language,mode){
-  try{
-    return await ask(prompt,'groq',t,signal,mode,language);
-  }catch(error){
-    if(signal.aborted||!['capacity','unavailable','unconfigured','limit'].includes(error.message))throw error;
-    const route=describeCircuit(prompt,t);
-    if(route)return {route};
-    if(error.message==='limit')throw error;
-    return ask(prompt,'openrouter',t,signal,mode,language);
   }
 }

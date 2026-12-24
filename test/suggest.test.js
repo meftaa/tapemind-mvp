@@ -61,18 +61,20 @@ test('automatic selection preserves rejections and falls back only on availabili
   let reason='capacity';
   const ask=async(prompt,p)=>{
     calls.push(p);
-    if(p==='groq')throw Error(reason);
+    if(reason)throw Error(reason);
     return {route:checkedRoute('AND 2',prompt),spec:'AND 2'};
   };
   const run=p=>generateCircuit(p,undefined,controller.signal,true,ask);
   assert.equal((await run('XOR gate')).route,checkedRoute('XOR 2','XOR gate'));
+  await assert.rejects(run('Why does a circuit heat up?'),{message:'capacity'});
+  reason=null;
   assert.equal((await run('both switches on')).spec,'AND 2');
-  assert.deepEqual(calls,['groq','groq','openrouter']);
+  assert.deepEqual(calls,['qwen','qwen']);
   for(reason of ['conflict','invalid','request','limit'])await assert.rejects(run('both switches on'),{message:reason});
   reason='unavailable';
   controller.abort();
   await assert.rejects(run('XOR gate'));
-  assert.equal(calls.filter(x=>x==='openrouter').length,1);
+  assert.equal(calls.filter(x=>x!=='qwen').length,0);
   const original=globalThis.LanguageModel;
   let destroyed=false;
   try{

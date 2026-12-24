@@ -1,6 +1,5 @@
-import {circuitMessages,reviewAnswer} from './circuit-context.js';
-export async function loadLocalModel(multilingual=false){
- const engine=new Worker('/api/language-worker.js'+(multilingual?'?model=qwen':''),{type:'module'});
+export async function loadLocalModel(){
+ const engine=new Worker('/api/language-worker.js',{type:'module'});
  let active=false;
  function request(payload){
    if(active)return Promise.reject(Error('Busy'));
@@ -11,7 +10,7 @@ export async function loadLocalModel(multilingual=false){
      function fail(message){finish();reject(Error(message))}
      engine.onerror=()=>fail('Browser worker unavailable');
      engine.onmessage=({data})=>{
-       if(data.error){if(payload.type==='load')console.error('Model loading failed',data.error);return fail(data.error)}
+       if(data.error)return fail(data.error);
        finish();resolve(data.text??data.ready);
      };
      engine.postMessage(payload);
@@ -20,10 +19,6 @@ export async function loadLocalModel(multilingual=false){
  try{await request({type:'load'})}catch(e){engine.terminate();throw e}
  return {
    close(){engine.terminate()},
-   async answer(question,lang){
-     const text=await request({messages:circuitMessages(question,lang)});
-     return reviewAnswer(question,lang,text);
-   },
    async create(){
      let history=[];
      return {

@@ -44,54 +44,47 @@ def language():
     expect(popup).to_be_hidden()
 
 
-def question(prompt, local=False):
+def question(prompt):
     page.locator('.tm-compose textarea').fill(prompt)
-    page.locator('#studio-local-ai' if local else '.tm-create').tap()
-    reply = page.locator('#compose-tip.tm-reply')
-    reply.wait_for(timeout=280000)
-    model = reply.locator('.tm-model-answer')
-    text = model.inner_text() if model.count() else reply.inner_text()
-    if local or '本地 AI' in text: print(('::warning::Withheld ' if '已隐藏' in text or 'withheld' in text else '::notice::Studio result ') + re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', text[:180]), flush=True)
-    return text
+    expect(page.locator('#studio-local-ai')).to_have_count(0)
+    page.locator('.tm-create').tap()
+    reply=page.locator('#compose-tip.tm-reply')
+    reply.wait_for(timeout=40000)
+    return reply.inner_text()
 
 
 def wiring():
     page.goto(site+'?lang=zh', wait_until='domcontentloaded')
-    answer = question('如何用与非门实现非门？请用中文说明两个输入端的接法。')
+    answer=question('如何用与非门实现非门？请用中文说明两个输入端的接法。')
     assert '输入' in answer and 'NAND(A, A)' in answer
     assert '12 mA' in question('What current flows through 1 kΩ at 12 V?')
 
 
-def multilingual():
-    answer = question('为什么电阻可以限制电流？用一句话回答。', True)
-    expect(page.locator('#compose-tip')).to_contain_text('I=V/R')
-    assert '电流与电阻的乘积' not in answer
-    assert '本地 AI' in answer and '电阻' in answer and '电流' in answer
-    assert '关闭本地 AI' in page.locator('#studio-local-ai').inner_text()
-    answer = question('What does a capacitor store? Answer in one English sentence.')
-    assert '本地 AI' in answer and re.search('energy|charge',answer,re.I)
-    assert not cloud_calls
-    answer = question('什么是直流电？')
-    expect(page.locator('#compose-tip')).to_contain_text('方向不随时间改变')
-    assert not re.search('没有电压|无方向性|改变大小和方向', answer)
-    assert '已隐藏' in answer or ('直流' in answer and '电流' in answer)
-    answer = question('请用中文简述移位寄存器的用途。')
-    assert '移位' in answer and re.search('数据|时钟|转换|传输|延时|存储|触发器', answer)
-    assert '通常是模拟信号源' not in answer
-    expect(page.locator('#compose-tip')).to_contain_text('串并转换')
-    answer = question('Why can propagation delays cause glitches in logic circuits?')
-    expect(page.locator('#compose-tip')).to_contain_text('Unequal propagation delays')
-    assert 'withheld' in answer or re.search('delay|timing|arrival',answer,re.I)
-    answer = question('What is an electrical transformer used for?')
-    assert re.search('voltage|power|energy|current',answer,re.I) and not cloud_calls
+def server_question(lang,prompt,pattern):
+    page.goto(site+'?lang='+lang, wait_until='domcontentloaded')
+    with page.expect_response(lambda r:r.url==site+'api/generate',timeout=40000) as pending:
+        visible=question(prompt)
+    response=pending.value
+    print(f'::notice::{lang} Generate HTTP {response.status}',flush=True)
+    data=response.json()
+    if not response.ok:
+        error=data.get('error','unknown')
+        if re.fullmatch('[a-z]+',error): print(f'::warning::Server stage {error}',flush=True)
+    assert response.ok and data.get('provider')=='qwen'
+    answer=data['answer']
+    assert answer in visible and not downloads
+    print('::notice::Reply '+re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', answer[:180]),flush=True)
+    assert re.search(pattern,answer,re.I)
 
 
-cloud_calls = []
-def report(response):
-    if response.url == site+'api/generate':
-        cloud_calls.append(response.status)
-    if '/api/language-worker.js' in response.url or response.status >= 400:
-        print(f'::notice::Resource {response.url.split("?")[0].split("/")[-1][:60]} HTTP {response.status}', flush=True)
+downloads=[]
+def expect_no_downloads():
+    assert not downloads
+
+
+def record(req):
+    if any(part in req.url for part in ('huggingface.co','hf.co/','language-worker.js','.onnx','.gguf','/ml/')):
+        downloads.append(req.url)
 
 
 with sync_playwright() as driver:
@@ -99,7 +92,7 @@ with sync_playwright() as driver:
     page = browser.new_page(viewport={'width': 390, 'height': 844}, locale='en-US',
                             is_mobile=True, has_touch=True)
     page.set_default_timeout(12000)
-    page.on('response', report)
+    page.on('request', record)
     page.on('console', lambda msg: print('::warning::Model '+re.sub('[^a-zA-Z0-9 ._-]',' ',msg.text[:170])) if msg.type=='error' else None)
     page.on('pageerror', lambda err: print('::warning::Browser error '+str(err)[:100]))
     page.on('requestfailed', lambda req: print('::warning::Resource error '+req.url.split('?')[0].split('/')[-1][:50]))
@@ -116,6 +109,8 @@ with sync_playwright() as driver:
     assert home.ok
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)
-    check('On-device Chinese and English model', multilingual)
+    check('Chinese server answer', lambda: server_question('zh','为什么电阻可以限制电流？用一句话回答。','电阻.*电流|电流.*电阻'))
+    check('English server answer', lambda: server_question('en','What does a capacitor store? Answer in one sentence.','energy|charge'))
+    check('No model download', lambda: expect_no_downloads())
     browser.close()
     assert not failures, failures
