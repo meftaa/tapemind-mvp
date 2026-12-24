@@ -1,6 +1,9 @@
 // Supply physical laws and design constraints to the small server model.
 // Unknown topics still go to the model with the original question.
 const concepts=[
+  [/变压器|transformer/i,
+    '变压器通过电磁感应改变交流电压。降压变压器的次级匝数较少，输出电压较低，理想情况下 V₂/V₁=N₂/N₁。',
+    'Transformers use electromagnetic induction. A step-down transformer reduces AC voltage with fewer secondary turns. Ideally V₂/V₁=N₂/N₁.'],
   [/直流|交流电|direct current|alternating current|\bDC\b/i,
     '直流电是方向不随时间改变的电流，大小可以变化。直流电源（例如电池）有电压。交流电的方向周期性改变。',
     'Direct current flows in one direction and may vary in magnitude. DC sources such as batteries have voltage. Alternating current reverses direction periodically.'],
@@ -39,6 +42,14 @@ const concepts=[
     'TapeMind Builder supports 2D and 3D NAND wiring, truth-table checks and local draft autosave. It does not simulate analog components.']
 ];
 
+export function replyLanguage(prompt,fallback='en'){
+  if(/用英文|用英语|\bin english\b/i.test(prompt))return 'en';
+  if(/用中文|用汉语|\bin (?:simplified )?chinese\b/i.test(prompt))return 'zh';
+  if(/[一-鿿]/u.test(prompt))return 'zh';
+  if(/[অ-৿]/u.test(prompt))return 'bn';
+  return /[a-z]{3}/i.test(prompt)?'en':fallback;
+}
+
 export function circuitNotes(question,lang){
   return concepts.filter(([pattern])=>pattern.test(question)).slice(0,3).map(row=>row[lang==='zh'?1:2]);
 }
@@ -46,8 +57,8 @@ export function circuitNotes(question,lang){
 export function circuitMessages(question,lang){
   const zh=lang==='zh';
   const context=circuitNotes(question,lang);
-  const system=zh?'你是一位电子电路老师。用简体中文简洁准确地回答电路问题。只使用相关原理，信息不足时请提问。':
-    'You teach electronics. Give a concise and accurate answer in '+(lang==='bn'?'Bengali':'English')+'. Use relevant principles only. Ask for missing information if needed.';
+  const system=zh?'你是电子电路老师。用简体中文直接回答，最多两句。缺少条件时请先提问，不要猜测或索取密码。':
+    'Teach electronics in '+(lang==='bn'?'Bengali':'English')+'. Answer in at most two sentences. Ask for missing information. Never request credentials.';
   const content=context.length?[zh?'已知事实：':'Facts:',...context,zh?'请引用上面的原理，简短回答下面的问题。':'Use the facts above to answer briefly.',question].join('\n'):question;
   return [{role:'system',content:system},{role:'user',content}];
 }

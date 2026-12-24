@@ -12,7 +12,7 @@ failures = []
 def check(name, fn):
     try:
         fn()
-        print(f'::notice::{name} passed', flush=True)
+        print(f'{name} passed', flush=True)
     except Exception as exc:
         failures.append(name)
         print(f'::error::{name} failed ({type(exc).__name__})', flush=True)
@@ -63,6 +63,20 @@ def wiring():
     assert '12 mA' in question('What current flows through 1 kΩ at 12 V?')
 
 
+api_calls=[]
+def fast_questions():
+    page.goto(site+'?lang=zh', wait_until='domcontentloaded')
+    answer=question('为什么电阻可以限制电流？用一句话回答。')
+    assert 'I=V/R' in answer and '电压一定' in answer
+    page.goto(site+'?lang=en', wait_until='domcontentloaded')
+    answer=question('What does a capacitor store? Answer in one sentence.')
+    assert 'electric field' in answer and 'CV²/2' in answer
+    assert '200 Ω' in question('How do I calculate the equivalent resistance of 300 Ω and 600 Ω in parallel?')
+    assert '4 V' in question('分压器输入12伏，R1=2千欧，R2=1千欧，输出电压是多少？')
+    assert not api_calls
+    print('::notice::Bilingual concepts and calculations passed locally',flush=True)
+
+
 replies=0
 def server_question(lang,prompt,pattern=None):
     global replies
@@ -84,7 +98,16 @@ def server_question(lang,prompt,pattern=None):
     if pattern:
         print('::notice::Reply '+re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', answer[:180]),flush=True)
         assert re.search(pattern,answer,re.I)
+    expect(page.locator('#compose-tip .tm-model-answer')).to_contain_text(answer)
     replies+=1
+    return visible
+
+
+def english_and_repeat():
+    prompt='In a substation, what does a step-down transformer do to AC voltage? Answer in one sentence.'
+    visible=server_question('en',prompt,r'lower|decreas|reduc|steps? down')
+    before=len(api_calls)
+    assert question(prompt)==visible and len(api_calls)==before
 
 
 def extended_check():
@@ -105,6 +128,8 @@ def expect_no_downloads():
 
 
 def record(req):
+    if req.url==site+'api/generate':
+        api_calls.append(req.url)
     if any(part in req.url for part in ('huggingface.co','hf.co/','language-worker.js','.onnx','.gguf','/ml/')):
         downloads.append(req.url)
 
@@ -131,11 +156,12 @@ with sync_playwright() as driver:
     assert home.ok
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)
-    check('Chinese server answer', lambda: server_question('zh','为什么电阻可以限制电流？用一句话回答。','电阻.*电流|电流.*电阻'))
+    check('Fast bilingual answers', fast_questions)
+    check('Chinese server answer', lambda: server_question('zh','电容器两块极板之间的能量存储在哪种场里？请用一句话回答。','电场'))
     extended=os.environ.get('CHECK_21')=='true'
     if extended:
         extended_check()
-    check('English server answer', lambda: server_question('en','What does a capacitor store? Answer in one sentence.','energy|charge'))
+    check('English server answer', english_and_repeat)
     check('No model download', lambda: expect_no_downloads())
     if extended:
         assert replies==21

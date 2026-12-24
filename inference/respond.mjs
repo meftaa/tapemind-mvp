@@ -44,9 +44,12 @@ export async function respond(prompt,language){
   let context,stage='download';
   try{
     if(!model){
-      await weights(signal);
-      stage='runtime';
-      const llama=await getLlama({gpu:false,build:'never',maxThreads:2});
+      const [runtime,download]=await Promise.allSettled([
+        getLlama({gpu:false,build:'never',maxThreads:2}),weights(signal)
+      ]);
+      if(download.status==='rejected')return {error:signal.aborted?'timeout':'download'};
+      if(runtime.status==='rejected')return {error:'runtime'};
+      const llama=runtime.value;
       stage='load';
       model=await llama.loadModel({modelPath:path,useMmap:true,gpuLayers:0});
     }
@@ -54,10 +57,32 @@ export async function respond(prompt,language){
     context=await model.createContext({contextSize:1536,batchSize:128,threads:2});
     const [system,user]=circuitMessages(prompt,language);
     const chat=new LlamaChatSession({contextSequence:context.getSequence(),
-      systemPrompt:system.content+' Stay on electronics and TapeMind. Answer in at most two sentences. Never ask for credentials.'});
+      systemPrompt:system.content});
     stage='inference';
-    const text=await chat.prompt(user.content,{temperature:0,maxTokens:100,signal,stopOnAbortSignal:true});
-    if(!text.trim())return {error:'empty'};
+    // End generation once the requested number of sentences is complete.
+    // An actual deadline must never turn an unfinished reply into a success.
+    const done=new AbortController();
+    const count=/一句话|简述|one (?:english )?sentence|in brief/i.test(prompt)?1:2;
+    let output='',complete='';
+    const result=await chat.promptWithMeta(user.content,{
+      temperature:0,maxTokens:100,signal:AbortSignal.any([signal,done.signal]),stopOnAbortSignal:true,
+      onTextChunk(chunk){
+        output+=chunk;
+        const ends=[...output.matchAll(/[。！？]|[.!?](?=\s)/g)];
+        if(ends.length>=count&&!complete){
+          complete=output.slice(0,ends[count-1].index+1);
+          done.abort();
+        }
+      }
+    });
+    signal.throwIfAborted();
+    let text=(complete||result.responseText).trim();
+    if(!complete&&result.stopReason==='maxTokens'){
+      const ends=[...text.matchAll(/[。！？]|[.!?](?=\s|$)/g)];
+      if(!ends.length)return {error:'incomplete'};
+      text=text.slice(0,ends.at(-1).index+1);
+    }
+    if(!text)return {error:'empty'};
     return {answer:reviewAnswer(prompt,language,text.trim())};
   }catch{
     return {error:signal.aborted?'timeout':stage};

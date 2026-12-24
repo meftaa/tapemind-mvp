@@ -33,27 +33,74 @@ function display(x,unit){
   return format(x/10**(3*power))+' '+['p','n','µ','m','','k','M','G'][power+4]+unit;
 }
 
+// The divider is unloaded. Preserve R1/R2 labels even if the question
+// lists R2 first. With no labels, state the assumed orientation explicitly.
+function network(parts,volts,divider,parallel,t){
+  if(parts.length<2||parts.length>12||parts.some(p=>!(p.value>0)))return null;
+  const labels=parts.map(p=>p.label).filter(Boolean);
+  if(new Set(labels).size!==labels.length)return null;
+  const numbers=parts.map(p=>p.value);
+  if(divider){
+    if(parts.length!==2||volts===undefined||labels.some(n=>n!=='1'&&n!=='2'))return null;
+    if(parts[0].label==='2'||parts[1].label==='1')numbers.reverse();
+    const [top,bottom]=numbers;
+    const total=top+bottom,output=volts*(bottom/total);
+    if(!Number.isFinite(total)||!Number.isFinite(output))return null;
+    return t('Unloaded divider. R1 connects to Vin, R2 to ground.',
+      '空载分压器。R1 接输入电压，R2 接地。','লোডবিহীন বিভাজক। R1 ইনপুটে ও R2 গ্রাউন্ডে।')+
+      `\nVin = ${display(volts,'V')}, R1 = ${display(top,'Ω')}, R2 = ${display(bottom,'Ω')}`+
+      `\nVout = Vin × R2 / (R1 + R2) = ${display(output,'V')}`;
+  }
+  const sum=numbers.reduce((acc,r)=>acc+(parallel?1/r:r),0);
+  const equivalent=parallel?1/sum:sum;
+  if(!Number.isFinite(equivalent)||equivalent<=0)return null;
+  const formula=parallel?'1 / ('+numbers.map(r=>'1/'+format(r)).join(' + ')+')':numbers.map(format).join(' + ');
+  const result=parallel?t('Parallel resistors','并联电阻','সমান্তরাল রোধ'):t('Series resistors','串联电阻','শ্রেণি সংযোগ');
+  const answer=result+`\nReq = (${formula}) Ω = ${display(equivalent,'Ω')}`;
+  if(volts===undefined)return answer;
+  const current=volts/equivalent;
+  return Number.isFinite(current)?answer+`\nI = V / Req = ${display(current,'A')}`:null;
+}
+
 export function solveCircuit(prompt,lang='en'){
   if(typeof prompt!=='string'||prompt.length>1000)return null;
   const t=(en,zh,bn)=>lang==='zh'?zh:lang==='bn'?bn:en;
   const q=prompt.normalize('NFKC').replace(/[০-৯]/g,c=>String(c.charCodeAt(0)-0x9e6)).replace(/−/g,'-')
     .replace(/\b(?:milli|micro|nano|pico|kilo|mega)(?=amps?|amperes?|volts?|farads?|ohms?)/gi,p=>({milli:'m',micro:'u',nano:'n',pico:'p',kilo:'k',mega:'M'})[p.toLowerCase()])
+    .replace(/兆欧姆?/g,'MΩ').replace(/毫欧姆?/g,'mΩ').replace(/毫伏/g,'mV').replace(/微安/g,'μA')
     .replace(/千欧姆?|কিলোওহম|kiloo?hms?/gi,'kΩ').replace(/欧姆?|ওহম/g,'Ω')
-    .replace(/伏特?|ভোল্ট/g,'V').replace(/毫安|মিলিঅ্যাম্পিয়ার/g,'mA').replace(/安培|অ্যাম্পিয়ার/g,'A')
+    .replace(/伏特?|ভোল্ট/g,'V').replace(/毫安|মিলিঅ্যাম্পিয়ার/g,'mA').replace(/安培|安(?!全)|অ্যাম্পিয়ার/g,'A')
     .replace(/微法拉?|মাইক্রোফ্যারাড/g,'uF').replace(/纳法拉?|ন্যানোফ্যারাড/g,'nF');
   if(/\bnands?\b|与非门/i.test(q))return synthesis(q,t);
-  if(/\b(?:parallel|divider|impedance|inductor|diode|led|ripple|transistor|bandpass|rlc)\b|并联|串联|সমান্তরাল|শ্রেণি সংযোগ/i.test(q))return null;
-  const values={};
-  const rest=q.replace(/([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*([pnuμmkK]?)(Ω|ohms?|volts?|amps?|amperes?|farads?|[VAF])(?![a-z])/gi,
-    (_,num,prefix,unit)=>{
+  if(/\b(?:impedance|inductor|diode|led|ripple|transistor|bandpass|rlc|load|loaded|ac|safe|battery life|tolerance|wattage rating)\b|负载|阻抗|电感|二极管|交流|安全|误差|\d,\d|\d\s*[-–—]\s*\d/i.test(q))return null;
+  const parallel=/\bparallel\b|并联|並聯|সমান্তরাল/i.test(q);
+  const series=/\bseries\b|串联|串聯|শ্রেণি সংযোগ/i.test(q);
+  const divider=/\bdivider\b|\bvout\b|分压|分壓/i.test(q);
+  if(parallel&&(series||divider))return null;
+  if(divider&&/(?:Vout|output(?: voltage)?|输出(?:电压)?)\s*(?:is|=|:|为|是)?\s*[+-]?\d|\d\s*[mμ]?V\s*(?:output|输出)/i.test(q))return null;
+  const values={},parts=[];
+  // Consume only explicitly dimensioned terms. A bare number, unknown unit
+  // or duplicated source must not be silently dropped from the problem.
+  const terms=series||parallel||divider?q.replace(/(\d)\s*([kKM])(?![A-Za-zΩ])/g,'$1$2Ω'):q;
+  const rest=terms.replace(/(?:\bR(\d+)\s*(?:=|:|is|为|是)\s*)?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*([pnuμmkK]?)(Ω|ohms?|volts?|amps?|amperes?|farads?|[VAF])(?![a-z])/gi,
+    (_,label,num,prefix,unit)=>{
       const key=/^(Ω|o)/i.test(unit)?'R':unit[0].toUpperCase();
       const value=Number(num)*(prefix?scale[prefix]:1);
-      values[key]=Object.hasOwn(values,key)?NaN:value;
+      if(!Number.isFinite(value)||(label&&key!=='R'))return '0';
+      if(key==='R')parts.push({label,value});
+      else if(Object.hasOwn(values,key))return '0';
+      else values[key]=value;
       return ' ';
     });
-  if(/\d/.test(rest)||Object.keys(values).length!==2||!Object.values(values).every(Number.isFinite))return null;
-  const {R,V,A,F}=values;
-  if(R<=0||(F===undefined&&/\bseries\b/i.test(q)))return null;
+  if(/\d|[±%°]|(?:\bor\b|或者|还是|或是)|\bper\b|\/\s*(?:s|h|ms|Ω|A|V)\b/i.test(rest))return null;
+  const {V,A,F}=values;
+  if((series||parallel||divider)&&F===undefined){
+    if(A!==undefined||/\b(?:power|branch|drop across|upper|lower|top|bottom)\b|功率|支路|压降|上臂|下臂/i.test(q))return null;
+    return network(parts,V,divider,parallel,t);
+  }
+  if(parts.length>1||parts.length+Object.keys(values).length!==2||parallel||divider)return null;
+  const R=parts[0]?.value;
+  if(R<=0)return null;
   if(F!==undefined){
     if(!(F>0&&R>0)||!/\brc\b|filter|cut[ -]?off|time constant|low[ -]?pass|high[ -]?pass|滤波|截止|时间常数|ফিল্টার|কাটঅফ|সময় ধ্রুবক/i.test(q))return null;
     const tau=R*F,fc=1/(2*Math.PI*tau);

@@ -1,4 +1,5 @@
-import {circuitNotes} from './circuit-context.js';
+import {circuitFact} from './circuit-facts.js';
+import {circuitNotes,replyLanguage} from './circuit-context.js';
 import {studioHelp} from './studio-help.js';
 import { chainBar, mountInspector, factoryPanel } from './public-inspector.js';
 import { icon } from './icons.js';
@@ -397,6 +398,9 @@ if (os) {
   $('#apps').prepend(receipt);
   receipt.hidden=true;
   let pending;
+  // Reuse a few successful answers only in this page, never across visitors.
+  const recentAnswers=new Map();
+  window.addEventListener('pagehide',()=>recentAnswers.clear());
   window.addEventListener('hashchange',()=>{
     if(pending)pending.abort();
     if(!location.hash.startsWith('#apps?'))receipt.hidden=true;
@@ -421,27 +425,48 @@ if (os) {
     const timeout=setTimeout(()=>controller.abort(),35000);
     generate.disabled=ideas.inert=field.readOnly=true;
     let mode;
-    const replyLang=/[一-鿿]/u.test(prompt)?'zh':/[অ-৿]/u.test(prompt)?'bn':/[a-z]{3}/i.test(prompt)?'en':lang;
+    const replyLang=replyLanguage(prompt,lang);
     const notes=replyLang==='bn'?'':circuitNotes(prompt,replyLang).join('\n');
     const basics=replyLang==='zh'?'电路原理':'Circuit principles';
-    tip.textContent=t('Thinking…','思考中…','ভাবছি…');
+    const showModel=text=>{
+      tip.classList.add('tm-reply');
+      tip.textContent=notes?basics+'\n'+notes+'\n\n':'';
+      node(tip,'span','tm-model-answer',t('AI reply · Check important details.','AI 回答 · 请核实重要信息。','AI উত্তর · গুরুত্বপূর্ণ তথ্য যাচাই করুন।')+'\n'+text);
+    };
     try{
-      const {generateCircuit,studioMode}=await import('./suggest.js');
+      const fact=circuitFact(prompt,replyLang);
+      if(fact){
+        tip.classList.add('tm-reply');
+        tip.textContent=fact;
+        return;
+      }
+      const key=replyLang+'\n'+prompt;
+      const cached=recentAnswers.get(key);
+      if(cached&&Date.now()<cached.expires){showModel(cached.text);return}
+      const thinking=t('Thinking…','思考中…','ভাবছি…');
+      tip.textContent=thinking;
+      const [{generateCircuit,studioMode},{solveCircuit}]=await Promise.all([
+        import('./suggest.js'),import('./circuit-solver.js')
+      ]);
+      controller.signal.throwIfAborted();
       mode=studioMode(prompt,t);
-      const {solveCircuit}=await import('./circuit-solver.js');
       const solved=mode!=='build'&&solveCircuit(prompt,replyLang);
       if(solved){
         tip.classList.add('tm-reply');
         tip.textContent=solved;
         return;
       }
+      if(notes&&mode!=='build')tip.textContent=notes+' · '+thinking;
       const {route,spec,answer}=await generateCircuit(prompt,t,controller.signal,cloud,undefined,replyLang,mode);
       const local=!spec;
       if(controller.signal.aborted)throw Error('aborted');
       if(answer){
-        tip.classList.add('tm-reply');
-        tip.textContent=notes?basics+'\n'+notes+'\n\n':'';
-        node(tip,'span','tm-model-answer',t('AI reply · Check important details.','AI 回答 · 请核实重要信息。','AI উত্তর · গুরুত্বপূর্ণ তথ্য যাচাই করুন।')+'\n'+answer);
+        if(!/withheld|已隐藏/.test(answer)){
+          recentAnswers.delete(key);
+          if(recentAnswers.size>=12)recentAnswers.delete(recentAnswers.keys().next().value);
+          recentAnswers.set(key,{text:answer,expires:Date.now()+300000});
+        }
+        showModel(answer);
         return;
       }
       if(route){

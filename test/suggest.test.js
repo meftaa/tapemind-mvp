@@ -1,4 +1,5 @@
-import {reviewAnswer} from '../src/web/circuit-context.js';
+import {circuitFact} from '../src/web/circuit-facts.js';
+import {replyLanguage,reviewAnswer} from '../src/web/circuit-context.js';
 import {solveCircuit} from '../src/web/circuit-solver.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,6 +30,15 @@ test('Studio distinguishes help from example chips in all three languages',async
   assert.equal(studioMode('RC filter cutoff'),'auto');
   assert.equal(studioMode('both switches on'),'auto');
   assert.equal(studioMode('生成异或门'),'build');
+  assert.equal(replyLanguage('请用英文解释电容'),'en');
+  assert.equal(replyLanguage('Explain voltage in Chinese'),'zh');
+  assert.match(circuitFact('为什么电阻可以限制电流？用一句话回答。','zh'),/I=V\/R.*电压一定/);
+  assert.match(circuitFact('What does a capacitor store? Answer in one sentence.'),/electric field.*CV²/);
+  assert.match(circuitFact('什么是直流电？','zh'),/方向不变/);
+  assert.equal(circuitFact('Why does my capacitor overheat?'),null);
+  assert.equal(circuitFact('电阻为什么会烧坏？','zh'),null);
+  assert.match(solveCircuit('分压器输入12伏，R1=2千欧，R2=1千欧，输出电压是多少？','zh'),/4 V/);
+  assert.match(solveCircuit('How do I calculate the equivalent resistance of 300 Ω and 600 Ω in parallel?'),/200 Ω/);
   assert.match(reviewAnswer('什么是直流电？','zh','直流电无方向性。'),/隐藏/);
   assert.match(reviewAnswer('Why do propagation delays cause glitches?','en','Noise causes errors.'),/withheld/);
   assert.match(reviewAnswer('电阻','zh','功率是电流与电阻的乘积。'),/隐藏/);
