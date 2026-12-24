@@ -1,0 +1,18 @@
+[
+  ["en","What current flows through a 2.2 kΩ resistor at 11 V?",["I = V / R = 5 mA","55 mW"]],
+  ["zh","通过 470 欧姆电阻的电流为 20 毫安，压降是多少？",["9\\.4 V","188 mW"]],
+  ["en","What resistance would draw 250 mA at 5 volts?",["R = V / I = 20 Ω","1\\.25 W"]],
+  ["zh","1 兆欧电阻两端有 3 伏，消耗多少功率？",["3 µA","9 µW"]],
+  ["en","What is the total series resistance of 33 Ω, 47 Ω and 120 Ω?",["Series","= 200 Ω"]],
+  ["zh","100欧、150欧和300欧并联，等效电阻是多少？",["并联","= 50 Ω"]],
+  ["en","In a 9 V divider, R2 = 3 kΩ and R1 = 6 kΩ. What is Vout?",["R1 = 6 kΩ","Vout = .* = 3 V"]],
+  ["zh","5 伏电源接 1 千欧和 4 千欧串联，总电流是多少？",["5 kΩ","= 1 mA"]],
+  ["en","What is the cutoff frequency of an RC low-pass filter with 10 kΩ and 100 nF?",["159\\.155 Hz","1 ms"]],
+  ["zh","2千欧和47微法的RC电路时间常数是多少？",["τ = .* = 94 ms"]],
+  ["en","How much charge is stored on a 22 µF capacitor at 5 V?",["Q = .* = 110 µC"]],
+  ["zh","100 微法电容在 12 伏时储存多少能量？",["E = .* = 7\\.2 mJ"]],
+  ["en","How much power do two parallel resistors of 60 Ω and 30 Ω dissipate in total at 12 V?",["20 Ω","7\\.2 W"]],
+  ["zh","两个电阻 2 千欧和 3 千欧并联接 6 伏，电源总电流是多少？",["1\\.2 kΩ","= 5 mA"]],
+  ["en","In a substation, what does a step-down transformer do to AC voltage? Answer in one sentence.",["reduc|lower|decreas|steps? down","voltage"]],
+  ["zh","电容器两块极板之间的能量存储在哪种场里？请用一句话回答。",["电场"]]
+]

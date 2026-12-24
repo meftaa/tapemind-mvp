@@ -1,0 +1,19 @@
+name: Bilingual live questions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/questions-*.json', 'scripts/check-questions.py', '.github/workflows/questions.yml']
+permissions:
+  contents: read
+jobs:
+  questions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright==1.55.0
+      - name: Check deployed answers
+        env:
+          BASELINE: ${{ contains(github.event.head_commit.message, '[baseline]') }}
+        run: python scripts/check-questions.py
