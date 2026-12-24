@@ -31,7 +31,9 @@ def exercise(browser,device,width,height,language='en',fresh=False):
     page=browser.new_page(reduced_motion='reduce',viewport={'width':width,'height':height},is_mobile=width<600,has_touch=width<600)
     page.set_default_timeout(15000)
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('**/*',lambda route:intercept(route,'subject-'+language if os.environ.get('QA_PUBLIC_ASSETS')=='true' else 'fixture'))
+    if os.environ.get('QA_PUBLIC_ASSETS')=='true':
+        page.context.add_cookies([dict(name='qaLocale',value=language,url=base)])
+    page.route('**/*',lambda route:intercept(route))
     page.goto(base+'/?lang='+language,wait_until='domcontentloaded')
     page.wait_for_selector('#welcome',state='detached')
     expect(page.locator('html')).to_have_attribute('data-locale',language)
