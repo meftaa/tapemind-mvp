@@ -30,13 +30,27 @@ async function reserve(store,name,period,max){
   return false;
 }
 
+// This model runs on the function host. It has no third-party API budget.
+// Netlify's per-IP rate limit still protects the endpoint.
+async function answerWithQwen(prompt,language){
+  try{
+    const runtime=new URL('file://'+process.cwd()+'/inference/respond.mjs');
+    const {respond}=await import(runtime.href);
+    const result=await respond(prompt,language);
+    return reply({provider:'qwen',...result},result.answer?200:503);
+  }catch{return reply({error:'runtime'},503)}
+}
+
+function legacyStore(){
+  return getStore({name:'tm-generate-v1',consistency:'strong'});
+}
+
 export default async function generate(req,context){
   const url=new URL(req.url);
   if(url.origin!==origin||url.search)return reply({error:'origin'},403);
   try{
-    const store=getStore({name:'tm-generate-v1',consistency:'strong'});
     if(req.method==='GET'){
-      const key=await credential(store);
+      const key=await credential(legacyStore());
       return reply({fingerprint:createHash('sha256').update(key).digest('hex')});
     }
     if(req.method!=='POST'||req.headers.get('origin')!==origin||
@@ -50,6 +64,9 @@ export default async function generate(req,context){
        !['en','zh','bn'].includes(language)||prompt.length>(mode==='answer'?500:160)||
        /https?:|[a-z0-9_-]{30,}|password|private key|seed phrase|api[_ -]?key|密码|私钥|助记词|পাসওয়ার্ড/i.test(prompt))
       return reply({error:'request'},400);
+    if(provider==='qwen')return answerWithQwen(prompt,language);
+
+    const store=legacyStore();
     const key=await credential(store);
     const minute=Math.floor(Date.now()/60000);
     const slot=createHmac('sha256',key).update(context.ip||'unknown').digest('hex').slice(0,3);
@@ -58,14 +75,6 @@ export default async function generate(req,context){
     // The second request still needs its own IP and provider reservations.
     if(!await reserve(store,'daily-'+provider,Math.floor(minute/1440),20))
       return reply({error:provider==='groq'?'capacity':'limit'},429);
-    if(provider==='qwen'){
-      try{
-        const runtime=new URL('file://'+process.cwd()+'/inference/respond.mjs');
-        const {respond}=await import(runtime.href);
-        const result=await respond(prompt,language);
-        return reply({provider,...result},result.answer?200:503);
-      }catch{return reply({error:'runtime'},503)}
-    }
     const res=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(24500),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({prompt,provider,mode,language})});

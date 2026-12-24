@@ -56,6 +56,31 @@ test('production proxy checks origin, rate, secret handling and fixed destinatio
     return Response.json({provider:'groq',spec:'AND 2',unexpected:'ignore'});
   }});
   const site='https://tapemind-demo.netlify.app';
+  // Stub inference only, run the actual HTTP admission path with no
+  // credentials, storage or network available.
+  let calls=0;
+  const studio=vm.runInNewContext(code+'\nanswerWithQwen=mockQwen;generate',{
+    URL,Response,
+    mockQwen:async(prompt,language)=>{
+      calls++;
+      return Response.json({provider:'qwen',answer:language+' '+prompt});
+    }
+  });
+  const ask=(prompt,language='en',origin=site)=>studio(new Request(site+'/api/generate',{
+    method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({prompt,language,provider:'qwen',mode:'answer'})
+  }),{ip:'same-visitor'});
+  assert.equal((await ask('password')).status,400);
+  assert.equal((await ask('why?','en','https://other.invalid')).status,403);
+  assert.equal(calls,0);
+  for(let i=0;i<50;i++){
+    const lang=i%2?'zh':'en';
+    const prompt=(i%2?'电路问题':'Circuit question')+' '+i;
+    const res=await ask(prompt,lang);
+    assert.equal(res.status,200);
+    assert.deepEqual(await res.json(),{provider:'qwen',answer:lang+' '+prompt});
+  }
+  assert.equal(calls,50);
   const send=(prompt,origin=site,extra={})=>generate(new Request(site+'/api/generate',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({prompt,provider:'groq',...extra})}),{ip:'test'});
   assert.equal((await send('AND','https://other.invalid')).status,403);
   assert.equal((await send('api key')).status,400);

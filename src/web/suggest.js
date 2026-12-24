@@ -24,6 +24,7 @@ export function studioMode(prompt,t){
 export async function suggest(prompt,provider,t,signal,mode='build',language='en'){
   const response=await fetch('/api/generate',{method:'POST',credentials:'omit',redirect:'error',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,prompt,mode,language}),signal});
+  if(response.status===429)throw Error('limit');
   const data=await response.json();
   if(!response.ok||data.provider!==provider)throw Error(data.error||'unavailable');
   if(mode!=='build'&&typeof data.answer==='string'&&data.answer.trim()&&data.answer.length<=3000)return {answer:data.answer.trim()};

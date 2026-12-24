@@ -457,7 +457,7 @@ if (os) {
         tip.classList.add('tm-reply');
         tip.textContent=err.message==='request'
           ?t('Remove links and sensitive information, then try again.','请删除链接和敏感信息后重试。','লিংক ও গোপন তথ্য সরিয়ে আবার চেষ্টা করুন।')
-          :err.message==='limit'?t('AI request limit reached. Try again later.','已达到 AI 请求上限，请稍后再试。','AI অনুরোধের সীমা শেষ। পরে চেষ্টা করুন।')
+          :err.message==='limit'?t('Too many requests. Try again in a minute.','请求过于频繁，请一分钟后重试。','অনুরোধ বেশি হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।')
           :t('Open-ended AI answers are unavailable right now.','当前无法使用 AI 自由问答。','এখন AI উত্তর পাওয়া যাচ্ছে না।');
         if(hint)tip.textContent+='\n'+t('Related guide · ','相关指南 · ','সহায়িকা · ')+hint;
         const ask=link(tip,'copilot',t('Ask on-device Copilot','询问本地助手','স্থানীয় কোপাইলটকে জিজ্ঞাসা করুন'));

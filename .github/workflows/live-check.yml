@@ -1,6 +1,11 @@
 name: TapeMind production check
 on:
   workflow_dispatch:
+    inputs:
+      extended:
+        description: Verify 21 real Studio replies on production
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['.github/workflows/live-check.yml', 'scripts/check-live.py']
@@ -9,12 +14,14 @@ permissions:
 jobs:
   mobile:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Install browser test runner
         run: pip install playwright==1.55.0
       - name: Check live Chinese popup and AI response
+        env:
+          CHECK_21: ${{ inputs.extended || contains(github.event.head_commit.message, '[check-21]') }}
         run: python scripts/check-live.py
   railway-image:
     runs-on: ubuntu-latest

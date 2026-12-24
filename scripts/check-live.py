@@ -1,4 +1,4 @@
-"""Run against production with one Studio question and no deployment credentials."""
+"""Check production with bilingual prompts. CHECK_21=true also tests the former daily cutoff."""
 import os
 import time
 import re
@@ -60,21 +60,39 @@ def wiring():
     assert '12 mA' in question('What current flows through 1 kΩ at 12 V?')
 
 
-def server_question(lang,prompt,pattern):
+replies=0
+def server_question(lang,prompt,pattern=None):
+    global replies
+    if replies and os.environ.get('CHECK_21')=='true':
+        time.sleep(6)  # Stay below the per-IP burst limit.
     page.goto(site+'?lang='+lang, wait_until='domcontentloaded')
     with page.expect_response(lambda r:r.url==site+'api/generate',timeout=40000) as pending:
         visible=question(prompt)
     response=pending.value
-    print(f'::notice::{lang} Generate HTTP {response.status}',flush=True)
+    if not response.ok: print(f'::error::Generate request {replies+1} HTTP {response.status}',flush=True)
     data=response.json()
     if not response.ok:
         error=data.get('error','unknown')
         if re.fullmatch('[a-z]+',error): print(f'::warning::Server stage {error}',flush=True)
     assert response.ok and data.get('provider')=='qwen'
     answer=data['answer']
-    assert answer in visible and not downloads
-    print('::notice::Reply '+re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', answer[:180]),flush=True)
-    assert re.search(pattern,answer,re.I)
+    assert answer.strip() and answer in visible and not downloads
+    assert 'withheld' not in answer and '已隐藏' not in answer
+    if pattern:
+        print('::notice::Reply '+re.sub(r'[^\w 一-鿿.,，。Ω]', ' ', answer[:180]),flush=True)
+        assert re.search(pattern,answer,re.I)
+    replies+=1
+
+
+def extended_check():
+    assert replies==1
+    for unit in ('voltage','current','electrical resistance','capacitance','inductance',
+                 'electric charge','power','energy','frequency','conductance'):
+        server_question('en',f'What is the SI unit of {unit}? Give only the unit name.')
+    for term in ('电压','电流','电阻','电容','电感','电荷','功率','能量','频率'):
+        server_question('zh',f'{term}的国际单位是什么？只回答单位名称。')
+    assert replies==20
+    print('::notice::20 server replies displayed. Checking the next question.',flush=True)
 
 
 downloads=[]
@@ -110,7 +128,14 @@ with sync_playwright() as driver:
     check('Language selection and persistence', language)
     check('Bilingual local solver', wiring)
     check('Chinese server answer', lambda: server_question('zh','为什么电阻可以限制电流？用一句话回答。','电阻.*电流|电流.*电阻'))
+    extended=os.environ.get('CHECK_21')=='true'
+    if extended:
+        extended_check()
     check('English server answer', lambda: server_question('en','What does a capacitor store? Answer in one sentence.','energy|charge'))
     check('No model download', lambda: expect_no_downloads())
+    if extended:
+        assert replies==21
+        assert page.request.get(site+'assets/revision.txt',headers={'Cache-Control':'no-cache'}).text().strip()==deployed
+        print('::notice::21 real Qwen responses displayed on the same Netlify release',flush=True)
     browser.close()
     assert not failures, failures

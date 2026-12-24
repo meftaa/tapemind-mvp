@@ -6,7 +6,14 @@ Press Generate for a circuit question in English or Chinese. Supported gate buil
 
 Netlify runs Qwen2.5-0.5B-Instruct with llama.cpp on Linux x64. The first request on a cold instance streams a pinned 429 MB GGUF file from the official Qwen repository into temporary server storage. The SHA-256 digest and length are checked before loading. Only model weights are fetched. The model host receives no user prompts. Warm instances reuse the model with a fresh context per request. Model responses are advisory. Short circuit principles are presented separately when available.
 
-The model requires no paid inference API. Compute, bandwidth and builds count toward hosting quotas. Allow at least 512 MB of temporary disk and sufficient memory for weights and context. Startup can take several seconds. The production proxy limits each hashed IP bucket to four requests per minute and each provider to 20 attempts per UTC day across the site. It rejects links and common credential patterns. Keep secrets out of prompts. The existing Groq and OpenRouter routes remain available for legacy clients only.
+Qwen requires no paid inference API. Compute, bandwidth and builds still count toward hosting quotas. Traffic can exhaust a free plan's allowance. Allow at least 512 MB of temporary disk and sufficient memory for weights and context. Startup can take several seconds.
+
+## Request limits
+
+Netlify limits `/api/generate` to 12 requests per 60 seconds for each IP address and domain pair. This applies to every provider. The function rejects links and common credential patterns. Keep secrets out of prompts.
+
+- **Qwen** has no additional application-level per-minute limit or site-wide daily cap. Hosting quotas and the Netlify rate limit still apply.
+- **Groq and OpenRouter** remain available for legacy clients. They share an additional limit of four requests per minute per hashed IP bucket. Each provider also has its own site-wide cap of 20 attempts per UTC day.
 
 ## Deployment and verification
 
