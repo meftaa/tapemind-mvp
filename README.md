@@ -8,7 +8,7 @@
 [![Node.js 20 or newer](https://img.shields.io/badge/Node.js-20%2B-166534)](package.json)
 [![MIT license](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
 
-[![Watch the TapeMind walkthrough with Chinese subtitles](preview/tapemind.jpg)](https://x.com/mefta_/status/2136196247338000502)
+[![Watch the full TapeMind video on X — a circuit fails the fourth test, then passes after rewiring](preview/tapemind-preview.gif)](https://x.com/mefta_/status/2136196247338000502)
 
 **[▶ Watch the full video on X](https://x.com/mefta_/status/2136196247338000502)** · [Download MP4](https://raw.githubusercontent.com/meftaa/tapemind-mvp/main/preview/tapemind.mp4) · 720p · 16.4 MiB
 
