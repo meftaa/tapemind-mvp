@@ -2,15 +2,15 @@
 
 **Build a logic circuit, test every input, and share a result anyone can replay.**
 
-[Open Circuit Studio](https://tapemind.xyz/) · [Watch the video (1:35)](preview/tapemind.mp4) · [Run locally](#run-locally) · [Developer SDK](sdk/README.md)
+[Open Circuit Studio](https://tapemind.xyz/) · [Watch the full video on X (1:35)](https://x.com/mefta_/status/2136196247338000502) · [Run locally](#run-locally) · [Developer SDK](sdk/README.md)
 
 [![CI](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml/badge.svg)](https://github.com/meftaa/tapemind-mvp/actions/workflows/ci.yml)
 [![Node.js 20 or newer](https://img.shields.io/badge/Node.js-20%2B-166534)](package.json)
 [![MIT license](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
 
-[![Watch the TapeMind walkthrough with Chinese subtitles](preview/tapemind.jpg)](preview/tapemind.mp4)
+[![Watch the TapeMind walkthrough with Chinese subtitles](preview/tapemind.jpg)](https://x.com/mefta_/status/2136196247338000502)
 
-**[▶ Watch the walkthrough](preview/tapemind.mp4)** · [Download MP4](https://raw.githubusercontent.com/meftaa/tapemind-mvp/main/preview/tapemind.mp4) · 720p · 16.4 MiB
+**[▶ Watch the full video on X](https://x.com/mefta_/status/2136196247338000502)** · [Download MP4](https://raw.githubusercontent.com/meftaa/tapemind-mvp/main/preview/tapemind.mp4) · 720p · 16.4 MiB
 
 Three input combinations pass. The fourth exposes a wiring mistake. The video follows that failure from the 3D board to the truth table, then shows how a second person can replay the check with a circuit passport.
 
