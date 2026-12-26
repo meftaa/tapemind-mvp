@@ -85,6 +85,7 @@ export function mount(root,zh=false){
     <select id="b-template" aria-label="${t('Load circuit','载入电路','সার্কিট খুলুন')}">
     <option value="">${t('Load circuit…','载入电路…','সার্কিট খুলুন…')}</option>
     <option value="1">${t('Start with one gate','从一个门开始','একটি গেট দিয়ে শুরু করুন')}</option><option value="2">XOR</option><option value="3">${t('4-bit spending cap','4 位消费上限','৪-বিট খরচের সীমা')}</option></select>
+    <button id="b-review">${glyph('M3 6h4c5 0 5 12 10 12h4m-3-3 3 3-3 3M3 18h4c5 0 5-12 10-12h4m-3-3 3 3-3 3')}<span>${t('Review chip','芯片推演','চিপ যাচাই')}</span></button>
     <button id="b-full" title="${expand}" aria-label="${expand}">${glyph(expandPath)}<span>${expand}</span></button>
     </div>
     <div class="b-display">
@@ -180,6 +181,10 @@ export function mount(root,zh=false){
     }
     toggle.focus({preventScroll:true});
   }
+  el('review').onclick=()=>{
+    if(dialog.open)fullscreen(false);
+    window.dispatchEvent(new CustomEvent('tm-review'));
+  };
   el('full').onclick=()=>fullscreen(!dialog.open);
   dialog.oncancel=e=>{e.preventDefault();fullscreen(false)};
   window.addEventListener('hashchange',()=>{if(dialog.open)fullscreen(false)});

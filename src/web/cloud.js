@@ -3,6 +3,7 @@ import {cleanWorkspace} from './workspace.js';
 
 let active;
 export const workspace=()=>active?.data;
+export const cloudUser=()=>active?.id;
 export const cloudStatus=()=>active?.status;
 const notify=()=>window.dispatchEvent(new Event('tm-workspace'));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

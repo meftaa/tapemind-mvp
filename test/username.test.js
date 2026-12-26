@@ -189,7 +189,10 @@ test('dormant profile migration and scoped account erasure support dry runs',asy
   auth.setJSON('session/1',{user:{id}});
   auth.setJSON('session/2',{user:{id:other}});
   auth.setJSON('flow/3',{link:{id}});
-  for(const key of [id,other])store.setJSON('workspace/'+key,{revision:1});
+  for(const key of [id,other]){
+    store.setJSON('workspace/'+key,{revision:1});
+    store.setJSON('reviews/'+key,{revision:1,reviews:[]});
+  }
   await assert.rejects(eraseAccount(auth,store,alias,true));
   await eraseAccount(auth,store,id);
   assert.ok(auth.get('session/1'));
@@ -197,6 +200,8 @@ test('dormant profile migration and scoped account erasure support dry runs',asy
   await eraseAccount(auth,store,id,true);
   for(const key of ['identity/'+id,'identity/'+alias,'session/1','flow/3'])assert.equal(auth.get(key),null);
   assert.ok(auth.get('session/2'));
+  assert.ok(store.get('reviews/'+other));
+  assert.equal(store.get('reviews/'+id),null);
   assert.ok(store.get('workspace/'+other));
   assert.equal(store.get('workspace/'+id),null);
   assert.equal(store.get('profile/'+id),null);

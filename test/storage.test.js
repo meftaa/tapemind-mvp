@@ -45,7 +45,7 @@ test('maintenance suspends all three APIs before any data access',async t=>{
   const before=process.env.TM_STORAGE;
   t.after(()=>{if(before===undefined)delete process.env.TM_STORAGE;else process.env.TM_STORAGE=before});
   process.env.TM_STORAGE='maintenance';
-  for(const [handler,path] of [[account,'account/profile'],[auth,'auth/session'],[community,'community']]){
+  for(const [handler,path] of [[account,'account/profile'],[account,'account/reviews'],[auth,'auth/session'],[community,'community']]){
     const response=await handler(new Request(origin+'/api/'+path));
     assert.equal(response.status,503);
     assert.equal(response.headers.get('x-tapemind-storage'),'paused');
@@ -89,7 +89,7 @@ test('cross-store conflicts, wrong site and loss of maintenance never authorize 
 });
 
 const url=process.env.TAPEMIND_MIGRATION_TEST_URL;
-test('encrypted archive to PostgreSQL preserves session, username and draft through a subsequent edit', {skip:!url},async t=>{
+test('encrypted archive to PostgreSQL preserves session, username, workspace and reviews through edits', {skip:!url},async t=>{
   const cfg=new URL(url);
   assert.equal(cfg.hostname,'127.0.0.1');
   assert.equal(cfg.username,'tapemind_app');
@@ -116,6 +116,19 @@ test('encrypted archive to PostgreSQL preserves session, username and draft thro
     const workspace={draft,projects};
     const revision=randomUUID();
     await accounts.setJSON('workspace/'+id,{workspace,revision});
+    const client=open=>{
+      const handler=accountHandler(req=>getUser(req,open(scopes[0])),trustedOrigin,()=>open(scopes[1]));
+      return (part,value)=>handler(new Request(origin+'/api/account/'+part,{
+        method:value?'PUT':'GET',headers:{origin,cookie:'__Host-tm-session='+cookie,'x-tapemind-user':id,'Content-Type':'application/json'},
+        body:JSON.stringify(value)
+      }));
+    };
+    const review={name:'পিন পরীক্ষা',chipName:'NAND',design:draft.design,target:draft.target,width:8,
+      scenario:{type:'multi',values:[1,null,null,0,1,null,1,1]},samples:[0,1,1,2,255]};
+    const original=await client(source)('reviews',{revision:null,review});
+    assert.equal(original.status,200);
+    const saved=await original.json();
+    assert.deepEqual(saved.reviews[0].samples,review.samples);
     await exchange.setJSON('mission/xor/4',{task:'xor',limit:4});
     const file=join(dir,'snapshot'),secret=key();
     await writeArchive(file,createCodec(secret),source,scopes,site);
@@ -126,11 +139,13 @@ test('encrypted archive to PostgreSQL preserves session, username and draft thro
     assert.equal(await target(control).get('ready'),null);
     await migrate({source,target,site,archive,apply:true,guard:async()=>{}});
     await checkReady(target,site);
-    const handler=accountHandler(req=>getUser(req,target(scopes[0])),trustedOrigin,()=>target(scopes[1]));
-    const request=(part,value)=>handler(new Request(origin+'/api/account/'+part,{
-      method:value?'PUT':'GET',headers:{origin,cookie:'__Host-tm-session='+cookie,'x-tapemind-user':id,'Content-Type':'application/json'},
-      body:JSON.stringify(value)
-    }));
+    const request=client(target);
+    assert.deepEqual(await (await request('reviews')).json(),saved);
+    const remove={revision:saved.revision,deleteId:saved.reviews[0].id};
+    assert.equal((await request('reviews',remove)).status,200);
+    assert.equal((await request('reviews',remove)).status,409);
+    assert.deepEqual((await (await request('reviews')).json()).reviews,[]);
+    assert.deepEqual(await (await client(source)('reviews')).json(),saved);
     assert.equal((await (await request('profile')).json()).profile.username,'test_123');
     assert.equal((await saveUsername(target(scopes[1]),'other',{username:'test_123'})).error,'taken');
     assert.deepEqual(await (await request('workspace')).json(),{workspace,revision});

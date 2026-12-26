@@ -1,4 +1,5 @@
 // Run from a clean checkout. Never publish source directories or arbitrary build inputs.
+import {checkAssets} from './check-assets.mjs';
 import {cpSync, mkdirSync, readFileSync, writeFileSync, readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {handleOsApi} from '../src/os/web-api.js';
@@ -31,7 +32,7 @@ write('404.html','<!doctype html><title>Not found</title><h1>404</h1><a href="/"
 for(const [,file] of (studio+bench).matchAll(/href="\/assets\/([\w-]+\.css)"/g)){
   write('assets/'+file,(await transform(rewrite(read('src/web/'+file)),{loader:'css',minify:true})).code);
 }
-for(const file of ['mark.svg','trace.svg','forge.webp','forge.webm'])cpSync('src/web/'+file,'public/assets/'+file);
+for(const file of ['mark.svg','trace.svg','forge.webp','forge.webm','parallel-agents.webp'])cpSync('src/web/'+file,'public/assets/'+file);
 for(const file of ['examples/specs/spend-cap.json','LICENSE'])cpSync(file,'public/'+file);
 cpSync('security.txt','public/.well-known/security.txt');
 const {body:{roles}}=await handleOsApi('/api/os/roles');
@@ -62,3 +63,4 @@ for(const p of readdirSync('public',{recursive:true})){
   if(/^src[\\/]|\.map$/.test(p))throw Error('Unexpected asset '+p);
   if(/\.(css|html|js)$/.test(p)&&!p.startsWith('ml')&&read('public/'+p).includes('/src/web/'))throw Error('Legacy path in '+p);
 }
+checkAssets("public");

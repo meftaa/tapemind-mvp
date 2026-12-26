@@ -54,6 +54,7 @@ const routes = [
   ['settings', 'Settings', '设置', 'সেটিংস'],
 ];
 routes.push(
+  ['parallel','Parallel Reality','平行推演','সমান্তরাল বিশ্লেষণ'],
   ['projects','My projects','我的项目','আমার প্রকল্প'],
   ['templates','Templates','模板','টেমপ্লেট'],
   ['apps','App builder','应用构建器','অ্যাপ তৈরি'],
@@ -184,13 +185,12 @@ systemTheme.addEventListener('change', () => {
   if (currentTheme() === 'system') paint('system');
 });
 const dock = node(shell, 'div', 'tm-dock');
-function renderDock(dashboard) {
+function renderDock() {
   dock.replaceChildren();
   link(dock,'home',t('Home','首页','হোম'));
   link(dock,'builder',t('Build','构建','তৈরি'));
-  if (dashboard) link(dock,'copilot',t('Copilot','智能助手','কোপাইলট'));
+  link(dock,'parallel',t('Review','推演','যাচাই'));
   link(dock,'projects',t('Projects','项目','প্রকল্প'));
-  if (!dashboard) link(dock,'templates');
   button(dock, t('More', '更多', 'আরও'), () => open(false)).prepend(icon('more'));
 }
 const dialog = node(shell, 'dialog', 'tm-dialog');
@@ -224,9 +224,9 @@ function saved() {
     return [];
   }
 }
-const dashboardMenu = ['home','projects','builder','apps','passport','copilot','radar','explore',
+const dashboardMenu = ['home','projects','builder','parallel','apps','passport','copilot','radar','explore',
   'tab-gate3','tab-verify','tab-watch',...(walletPreview?['wallet']:[]),'settings'];
-const primary = ['home','builder','projects','templates','copilot','tab-verify','settings'];
+const primary = ['home','builder','parallel','projects','templates','copilot','tab-verify','settings'];
 const byId = new Map(entries.map(entry=>[entry.id,entry]));
 const ordered = [...new Set([...primary.slice(0,5), ...byId.keys()])]
   .sort((a,b)=>byId.get(a).group-byId.get(b).group);
@@ -325,7 +325,7 @@ function sync() {
   const page = active.id==='home' ? 'home' : 'workspace';
   if(navigation.dataset.page!==page){
     navigation.dataset.page=page;
-    renderDock(page==='home');
+    renderDock();
     links(navigation);
   }
   crumb.textContent = active.label;

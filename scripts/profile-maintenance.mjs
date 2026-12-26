@@ -41,7 +41,7 @@ export async function eraseAccount(auth,accounts,id,apply=false){
   if(apply){
     for(const key of keys)await auth.delete(key);
     await releaseUsernameOnDeletion(accounts,id);
-    for(const prefix of ['workspace/','profile/'])await accounts.delete(prefix+id);
+    for(const prefix of ['workspace/','profile/','reviews/'])await accounts.delete(prefix+id);
     await auth.delete(root);
   }
   return {relatedAuthRecords:keys.length,apply};

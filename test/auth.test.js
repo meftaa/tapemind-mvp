@@ -245,7 +245,7 @@ test('linking cannot take over another account or orphan legacy workspace or pro
   assert.equal((await (await beginGoogle(other))()).headers.get('location'), '/?account=conflict');
   records.delete('identity/'+other.user.id);
   assert.equal((await session(other.token)).user,null);
-  for (const prefix of ['profile/', 'workspace/']) {
+  for (const prefix of ['profile/', 'workspace/', 'reviews/']) {
     const key = prefix + other.user.id;
     records.set(key, { data: { existing: true } });
     assert.equal((await (await beginWallet(account, primary))()).status, 409);

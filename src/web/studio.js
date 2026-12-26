@@ -19,7 +19,7 @@ if(zh){
   $('lang').textContent='English';
 }
 $('lang').onclick=()=>{location.search=zh?'?lang=en':'?lang=zh'};
-const pages=['templates','projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
+const pages=['parallel','templates','projects','apps','passport','developers','home','settings','studio','explore','activity','wallet','copilot','builder','radar','community'];
 if(!walletPreview){
   pages.splice(pages.indexOf('wallet'),1);
   $('tabs').querySelector('[href="#wallet"]')?.remove();
@@ -242,6 +242,7 @@ async function feature(id,load){
   catch(error){console.error(id,error.message);$(id).textContent=tr('Tool unavailable. Refresh to reload.','工具暂不可用，请刷新。')}
 }
 await Promise.all([
+  feature('parallel', async (...a)=>(await import('./parallel.js')).mountParallel(...a)),
   feature('developers', async (...a)=>(await import('./developers.js')).mountDevelopers(...a)),
   feature('projects', async (...a)=>(await import('./projects.js')).mountProjects(...a)),
   feature('apps', async (...a)=>(await import('./apps.js')).mountApps(...a)),

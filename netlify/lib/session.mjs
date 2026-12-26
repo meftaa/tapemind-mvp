@@ -82,10 +82,10 @@ export async function resolveIdentity(store, identity, owner, accounts) {
       if ((await writeIdentity(store, id, identity, row)).modified) return identity;
       continue;
     }
-    // Legacy releases keyed workspace/profile data directly by the provider ID.
-    // Refuse to strand either record, even when no identity index exists yet.
+    // Some releases keyed account data directly by the provider ID.
+    // Refuse to strand any record, even when no identity index exists yet.
     const data = accounts();
-    const existing = await Promise.all(['workspace/', 'profile/'].map(prefix =>
+    const existing = await Promise.all(['workspace/', 'profile/', 'reviews/'].map(prefix =>
       data.get(prefix + id, { type: 'json' })));
     if (existing.some(value => value != null)) return null;
     const claim = { owner: owner.id, identity };

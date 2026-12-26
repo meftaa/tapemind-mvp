@@ -99,6 +99,8 @@ export function mountProjects(root,t){
       note.textContent=label+' · v'+version+' ✓';
   });
   save.disabled=true;save.className='primary';
+  // Reviews use snapshots and never load a saved version over the current draft.
+  root.reviewVersions=()=>records.slice();
   const versions=make(root,'div','','tm-project-title');
   make(versions,'h2',t('Saved versions','已保存版本','সংরক্ষিত সংস্করণ'));
   const filter=make(versions,'input');filter.type='search';filter.placeholder=t('Search projects','搜索项目','খুঁজুন');filter.setAttribute('aria-label',filter.placeholder);
@@ -116,6 +118,9 @@ export function mountProjects(root,t){
       btn(row,t('Open in builder','打开设计','খুলুন'),()=>{
         name.value=r.name;
         window.dispatchEvent(new CustomEvent('tm-load',{detail:{...r.design,target:r.target,sample:r.sample,pos:r.pos}}));
+      });
+      btn(row,t('Review chip','芯片推演','চিপ যাচাই'),()=>{
+        window.dispatchEvent(new CustomEvent('tm-review',{detail:r}));
       });
       const star=btn(row,r.favorite?'★':'☆',()=>write(records.map(x=>x===r?{...x,favorite:!x.favorite}:x)));
       star.setAttribute('aria-label',t('Favorite','收藏','প্রিয়'));star.setAttribute('aria-pressed',String(r.favorite));

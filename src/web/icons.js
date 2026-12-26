@@ -1,5 +1,13 @@
 // Static path data only. All interactive labels belong to their parent control.
 const paths = {
+  rise:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7 12l3 3 7-7',
+  fall:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9l6 6m0-6-6 6',
+  parallel:'M3 6h4c5 0 5 12 10 12h4m-3-3 3 3-3 3M3 18h4c5 0 5-12 10-12h4m-3-3 3 3-3 3',
+  play:'M6 4v16l13-8z',pause:'M8 5v14M16 5v14',
+  upload:'M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5',
+  downfile:'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
+  review:'M3 4h18v14H9l-6 4zM7 12l3-3 3 3 4-5',
+
   account:'M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
   lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
   cloud:'M6 19a5 5 0 1 1 0-10a7 7 0 0 1 13 2a4 4 0 0 1-1 8H6M9 14l2 2 4-4',
