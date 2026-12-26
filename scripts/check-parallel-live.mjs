@@ -36,11 +36,10 @@ try{
   checkAssets(scratch);
   console.log('Studio assets and credential checks passed');
 }finally{rmSync(scratch,{recursive:true,force:true})}
-const ready=await get('/api/ready');
-requireOk(ready.ok,'Account storage unavailable');
-const {storage}=await ready.json();
-requireOk(['database','object-store'].includes(storage),'Unrecognized readiness response');
-console.log('::notice::Account storage read succeeded on '+storage);
+for(const method of ['GET','POST']){
+  const denied=await get('/api/ready',{method});
+  requireOk(denied.status===404,'Private deployment check accessible to guest');
+}
 const session=await get('/api/auth/session');
 const guest=await session.json();
 requireOk(session.ok&&guest.user===null&&guest.googleConfigured===true,'Google sign-in configuration unavailable');

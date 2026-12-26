@@ -27,3 +27,37 @@ jobs:
           node-version: 22
       - name: Verify the live release, private data boundary and model
         run: node scripts/check-parallel-live.mjs
+  storage:
+    needs: check
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify account storage and database connectivity without writes
+        run: |
+          node --input-type=module <<'JS'
+          process.on('unhandledRejection',()=>{console.error('::error::Storage verification failed');process.exit(1)});
+          const call=(url,options)=>fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(30000)});
+          const site='https://tapemind.xyz';
+          const revision=await call(site+'/assets/revision.txt',{headers:{'Cache-Control':'no-cache'}});
+          if(!revision.ok||(await revision.text()).trim()!==process.env.GITHUB_SHA)throw Error('Deployment changed');
+          const audience=site+'/api/ready';
+          const endpoint=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          endpoint.searchParams.set('audience',audience);
+          const identity=await call(endpoint,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          if(!identity.ok)throw Error('No workload identity');
+          const {value}=await identity.json();
+          const check=await call(audience,{method:'POST',headers:{Authorization:'Bearer '+value}});
+          if(!check.ok)throw Error('Read-only check failed with HTTP '+check.status);
+          const result=await check.text();
+          const messages=new Map([
+            ['database-active','Account reads verified on the active database'],
+            ['database-connected','Active account store and separate database read verified. No migration marker.'],
+            ['database-marker-present','Active account store and separate database marker verified.'],
+            ['object-store-only','Only the account object store is configured.']
+          ]);
+          if(!messages.has(result))throw Error('Unexpected response');
+          console.log('::notice::'+messages.get(result));
+          JS

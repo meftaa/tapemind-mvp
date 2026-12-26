@@ -56,4 +56,6 @@ The copy keeps the original NAND connections and combines the added pins with th
 
 ## Production verification
 
-The production build checks the public files for credential patterns and known secret values. The GitHub release check waits for the exact commit on the official HTTPS domain, checks deployed Studio assets, verifies anonymous access to saved records is denied, and submits a synthetic prompt to the model. The rate-limited `GET /api/ready` probes a fixed, unused key through the active account store. It reports the storage category only. Failures return an empty error response. A successful read does not prove a production write or archive migration.
+The production build checks the public files for credential patterns and known secret values. The GitHub release check waits for the exact commit on the official HTTPS domain, checks deployed Studio assets, verifies anonymous access to saved records is denied, and submits a synthetic prompt to the model.
+
+The isolated storage job obtains a short-lived GitHub Actions identity restricted to this repository, workflow, branch and endpoint. Only that job can request `POST /api/ready`. It reads a fixed unused key through the active account backend and checks the configured database connection and migration marker. It never writes data or returns account records, counts or credentials. A connection alone does not establish that live accounts have been moved.
