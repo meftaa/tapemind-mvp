@@ -2,11 +2,19 @@ import {workspace} from './cloud.js';
 import {describeCircuit,readApp,appHash} from './apps.js';
 import {assess} from './builder.js';
 import {boardModel} from './board.js';
+import './chip/tapemind-chip.js';
+import {attachSpin} from './chip/spin.js';
 
 // Procedural Strata / Lattice background, with Orbit during generation.
 export function scene(hero,t){
   const canvas=document.createElement('canvas'),toggle=document.createElement('button');
   hero.prepend(canvas);
+  const art=document.createElement('div');
+  art.className='tm-chip-art';
+  const chip=document.createElement('tapemind-chip');
+  art.append(chip);
+  hero.append(art);
+  attachSpin(art,chip,t);
   canvas.setAttribute('aria-hidden','true');
   toggle.type='button';toggle.className='tm-playback';hero.append(toggle);
   const ctx=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,6 +75,9 @@ export function scene(hero,t){
     toggle.title=pause?t('Play motion','播放动画','অ্যানিমেশন চালান'):t('Pause motion','暂停动画','অ্যানিমেশন থামান');
     toggle.setAttribute('aria-label',toggle.title);
     const run=!pause&&visible&&!document.hidden;
+    art.inert=hero.getAttribute('aria-busy')==='true';
+    chip.toggleAttribute('paused',!run||hero.getAttribute('aria-busy')==='true');
+    chip.toggleAttribute('play',!pause);
     draw();if(run)job=requestAnimationFrame(tick);
   }
   toggle.onclick=()=>{pause=!pause;sync()};

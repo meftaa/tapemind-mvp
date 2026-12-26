@@ -1,0 +1,33 @@
+:host{display:block;aspect-ratio:3/2;width:100%;position:relative;isolation:isolate;--pulse:#00edb7;pointer-events:none}
+:host([blocked]){--pulse:#ff744d}
+:host([interactive]){pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:host([dragging]){cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:host([rotated]) .stage{visibility:hidden}
+.stage,.plane,img,svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.stage{animation:float 6s ease-in-out infinite}
+.shadow{position:absolute;inset:59% 20% 4%;background:radial-gradient(ellipse,rgba(8,51,50,.29),transparent 69%);transform:rotate(5deg);filter:blur(6px)}
+.core{animation:reveal 6s ease-in-out infinite;--lift:-5%}
+.lid{animation:reveal 6s ease-in-out infinite;--lift:-12%}
+path{fill:none;stroke:var(--pulse);stroke-width:6;stroke-linecap:round;stroke-dasharray:16 200;animation:signal 3.5s linear infinite}
+svg{filter:drop-shadow(0 0 4px var(--pulse))}
+:host([blocked]) path{animation-direction:reverse}
+:host([paused]) *, :host([hidden]) *{animation-play-state:paused}
+:host([hidden]){display:none}
+@keyframes signal{0%{stroke-dashoffset:-105;opacity:0}7%,32%{opacity:1}43%,100%{stroke-dashoffset:19;opacity:0}}
+@keyframes reveal{0%,16%,85%,100%{transform:translateY(0)}45%,56%{transform:translateY(var(--lift))}}
+@keyframes float{0%,100%{transform:translateY(1%)}50%{transform:translateY(-.4%)}}
+@media(prefers-reduced-motion:reduce){
+  :host(:not([play])) *{animation:none}
+  :host(:not([play])) path{opacity:0}
+}
+path:nth-child(11n+2){animation-delay:-0.74s}
+path:nth-child(11n+3){animation-delay:-1.48s}
+path:nth-child(11n+4){animation-delay:-2.22s}
+path:nth-child(11n+5){animation-delay:-2.96s}
+path:nth-child(11n+6){animation-delay:-0.24s}
+path:nth-child(11n+7){animation-delay:-0.98s}
+path:nth-child(11n+8){animation-delay:-1.72s}
+path:nth-child(11n+9){animation-delay:-2.46s}
+path:nth-child(11n+10){animation-delay:-3.2s}
+path:nth-child(11n+11){animation-delay:-0.48s}

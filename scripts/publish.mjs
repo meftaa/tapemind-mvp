@@ -33,6 +33,10 @@ for(const [,file] of (studio+bench).matchAll(/href="\/assets\/([\w-]+\.css)"/g))
   write('assets/'+file,(await transform(rewrite(read('src/web/'+file)),{loader:'css',minify:true})).code);
 }
 for(const file of ['mark.svg','trace.svg','forge.webp','forge.webm','parallel-agents.webp'])cpSync('src/web/'+file,'public/assets/'+file);
+mkdirSync('public/assets/chip');
+for(const file of ['tapemind-chip.css','board.webp','core.webp','lid.webp','traces.webp','processor.bin']){
+  cpSync('src/web/chip/'+file,'public/assets/chip/'+file);
+}
 for(const file of ['examples/specs/spend-cap.json','LICENSE'])cpSync(file,'public/'+file);
 cpSync('security.txt','public/.well-known/security.txt');
 const {body:{roles}}=await handleOsApi('/api/os/roles');

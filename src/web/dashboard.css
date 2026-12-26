@@ -40,6 +40,14 @@ body button:disabled{cursor:not-allowed;opacity:.74}
   min-height:clamp(348px,29vw,448px);display:flex;align-content:center;align-items:center;flex-wrap:wrap;column-gap:22px
 }
 #home .tm-hero:after{display:none}
+#home .tm-chip-art{position:absolute;inset:0 1% 0 55%;display:grid;align-items:center;pointer-events:none;transition:opacity .25s;padding-bottom:24px}
+#home .tm-chip-art tapemind-chip{width:100%;max-width:600px;margin:auto}
+#home .tm-chip-art tapemind-chip:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:14px}
+#home .tm-turn-hint,#home .tm-turn-reset{position:absolute;bottom:12px;left:50%;translate:-50% 0;white-space:nowrap;font:500 12px/32px system-ui;padding:0 12px;min-height:32px;color:var(--muted)}
+#home .tm-turn-reset{pointer-events:auto;color:var(--green);background:var(--sheet);border-radius:18px;border:1px solid var(--edge);font-weight:600}
+#home .tm-chip-art [hidden]{display:none}
+#home .tm-hero[aria-busy=true] .tm-chip-art{opacity:0}
+#home .tm-hero:not([aria-busy=true]) canvas{opacity:.32}
 #home .tm-hero canvas,#home .tm-hero :is(video,.tm-backup){position:absolute;pointer-events:none;z-index:-1}
 #home .tm-hero canvas{inset:0;width:100%;height:100%;mask-image:linear-gradient(100deg,transparent 7%,#0002 40%,black 76%)}
 #home .tm-hero :is(video,.tm-backup){right:1%;top:50%;translate:0 -50%;width:46%;max-height:95%;object-fit:contain;transition:opacity .32s}
@@ -80,7 +88,10 @@ body button:disabled{cursor:not-allowed;opacity:.74}
 @media(max-width:1050px){.tm-overview{grid-template-columns:1.24fr 1fr}}
 @media(max-width:760px){
  body>main{padding:14px 12px}
- #home .tm-hero{padding:clamp(200px,53vw,285px) 17px 18px;gap:0 16px}
+ #home .tm-hero{padding:calc(clamp(200px,53vw,285px) + 34px) 17px 18px;gap:0 16px}
+ #home .tm-chip-art{inset:6px 4% auto;height:calc(clamp(185px,51vw,265px) + 34px);padding-bottom:34px}
+ #home .tm-turn-hint,#home .tm-turn-reset{bottom:1px}
+ #home .tm-chip-art tapemind-chip{max-width:clamp(277px,76.5vw,397px)}
  #home .tm-hero :is(video,.tm-backup){width:92%;height:clamp(185px,51vw,265px);top:6px;right:4%;translate:none}
  #home .tm-hero canvas{mask-image:linear-gradient(black 28%,transparent 60%)}
  #home .tm-hero h1{font-size:29px;margin-bottom:16px}

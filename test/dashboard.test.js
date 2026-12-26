@@ -20,6 +20,16 @@ test('self-hosted motion assets are published and allowed by the page policy',()
     assert.ok(readFileSync(new URL('../src/web/'+name,import.meta.url)).length>1000);
   }
 });
+test('the dashboard ships the processor styles and all four local render layers',()=>{
+  const publish=read('scripts/publish.mjs');
+  assert.ok(read('src/web/dashboard.js').includes('./chip/tapemind-chip.js'));
+  for(const name of ['tapemind-chip.css','board.webp','core.webp','lid.webp','traces.webp']){
+    assert.ok(publish.includes("'"+name+"'"),name);
+    const data=readFileSync(new URL('../src/web/chip/'+name,import.meta.url));
+    if(name.endsWith('.webp'))assert.equal(data.toString('ascii',8,12),'WEBP');
+    else assert.match(data.toString(),/prefers-reduced-motion/);
+  }
+});
 test('dashboard examples have exact simulated waveforms',()=>{
   for(const [name,expected] of [['XOR','0110'],['Majority','00010111'],['4-input AND','0000000000000001']]){
     const app=readApp(describeCircuit(name)),report=assess(app.design,app.target);
